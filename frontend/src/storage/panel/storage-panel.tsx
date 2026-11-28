@@ -23,8 +23,14 @@ export const StoragePanel: React.FC<PopoverTargetChildProps> = (popoverProps) =>
     const boxesQuery = useStorageGetBoxes({ saveId });
     const box = boxesQuery.data?.data.find(box => box.idInt === boxId);
 
-    const backgroundImageUrl = box?.wallpaperName
-        ? getBoxBackgroundUrl(box.wallpaperName)
+    // one wallpaper for the whole save: the one of its first real box (BOX 1). PKVault storage stays neutral.
+    const firstBox = saveId
+        ? boxesQuery.data?.data
+            .filter(b => b.type === BoxType.Box && b.wallpaperName)
+            .sort((b1, b2) => b1.order - b2.order)[ 0 ]
+        : undefined;
+    const backgroundImageUrl = firstBox?.wallpaperName && box?.type !== BoxType.Inventory
+        ? getBoxBackgroundUrl(firstBox.wallpaperName)
         : undefined;
 
     const storageWithoutBox = !(storage.isPending && storage.isEnabled) && saveId !== undefined && boxId === undefined;

@@ -36,3 +36,56 @@
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-xs);
 }
+
+/* one-row header: storage picker + box navigation */
+.header-row {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    min-height: 52px;
+    padding: 0 var(--mantine-spacing-xs);
+}
+
+.storage-cell {
+    flex-shrink: 0;
+    max-width: 45%;
+}
+
+.box-cell {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* the current storage looks like a picker button, not an underlined tab */
+.storage-cell [role='tab'] {
+    height: 34px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+}
+
+/* only the current storage / box shows in the row; gamepad LB/RB and LT/RT still walk through all of them */
+.header-row [role='tab']:not([data-active='true']) {
+    display: none;
+}
+
+/* the expanded lists (saves, boxes) float below the row, over the box content */
+.header-row [data-expanded-overlay] {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: var(--mantine-spacing-xs);
+    left: var(--mantine-spacing-xs);
+    max-height: 60vh;
+    overflow: auto;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+    background-color: var(--mantine-color-body);
+    box-shadow: var(--mantine-shadow-lg);
+}
+
+/* stylelint-disable-next-line selector-class-pattern */
+.storage-cell :global(.mantine-Tabs-list)::before {
+    display: none;
+}

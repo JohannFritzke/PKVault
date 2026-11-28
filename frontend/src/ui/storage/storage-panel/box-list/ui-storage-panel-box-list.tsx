@@ -1,5 +1,5 @@
 import { ActionIcon, Divider, Group, Menu, Text, Tooltip } from '@mantine/core';
-import { BackpackIcon, BoxIcon, CalendarSyncIcon, CirclePlusIcon, EllipsisVerticalIcon, SortDescIcon } from 'lucide-react';
+import { BackpackIcon, BoxIcon, CalendarSyncIcon, ChevronLeftIcon, ChevronRightIcon, CirclePlusIcon, EllipsisVerticalIcon, SortDescIcon } from 'lucide-react';
 import React from 'react';
 import type { BoxType } from '../../../../data/sdk/model';
 import { useTranslate } from '../../../../translate/i18n';
@@ -19,6 +19,8 @@ export type UIBoxData = UIExpandableTabsData & {
 
 export type UIStoragePanelBoxListProps = Pick<UIExpandableTabsProps<UIBoxData>, 'value' | 'data' | 'renderTab' | 'renderExpanded'> & {
     onSelect: (id: string) => void;
+    /** box open in the other panel: ‹ › skip it */
+    disabledId?: string;
     onCreate?: () => unknown;
     advancedActionSort: React.ReactNode;
     advancedDexSync: React.ReactNode;
@@ -26,7 +28,7 @@ export type UIStoragePanelBoxListProps = Pick<UIExpandableTabsProps<UIBoxData>, 
 };
 
 export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
-    value, data, renderTab, renderExpanded, onSelect, onCreate, advancedActionSort, advancedDexSync, openModeTooltip
+    value, data, renderTab, renderExpanded, onSelect, disabledId, onCreate, advancedActionSort, advancedDexSync, openModeTooltip
 }) => {
     const { t } = useTranslate();
 
@@ -42,6 +44,11 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
     const storageModeIcon = storageMode === 'inventory'
         ? <BackpackIcon style={{ flexShrink: 0 }} />
         : <BoxIcon style={{ flexShrink: 0 }} />;
+
+    const selectable = data.filter(item => item.id === value || item.id !== disabledId);
+    const currentIndex = selectable.findIndex(item => item.id === value);
+    const prev = currentIndex > 0 ? selectable[ currentIndex - 1 ] : undefined;
+    const next = currentIndex > -1 ? selectable[ currentIndex + 1 ] : undefined;
 
     return <Group align='flex-start' wrap='nowrap'>
         <UIExpandableTabs<UIBoxData>
@@ -73,8 +80,28 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
                     </UIActionIcon>
                 </Tooltip>
                 : storageModeIcon}
+            middleLeft={<UIActionIcon
+                name='box-prev'
+                controlLabel={t('storage.box.prev')}
+                onClick={prev && (() => onSelect(prev.id))}
+                disabled={!prev}
+                variant='default'
+                size={28}
+            >
+                <ChevronLeftIcon />
+            </UIActionIcon>}
+            middleRight={<UIActionIcon
+                name='box-next'
+                controlLabel={t('storage.box.next')}
+                onClick={next && (() => onSelect(next.id))}
+                disabled={!next}
+                variant='default'
+                size={28}
+            >
+                <ChevronRightIcon />
+            </UIActionIcon>}
             renderTab={renderTab}
-            renderExpanded={(data, opt) => <Group py='md' px='xs'>
+            renderExpanded={(data, opt) => <Group py='md' px='xs' data-expanded-overlay>
                 {renderExpanded?.(data, opt)}
 
                 {onCreate && <Tooltip label={t('storage.box.create')}>

@@ -46,7 +46,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         scoped={expanded !== true}
         renderTab={(params, opt) => <Tooltip key={params.item.id} label={renderHoverCard(params, opt)} color='transparent'>
             <Tabs.Tab
-                value={params.item.id} onClick={opt.reduce} disabled={params.item.disabled}
+                value={params.item.id} onClick={params.selected ? opt.expand : opt.reduce} disabled={params.item.disabled}
                 leftSection={<img src={params.item.imgSrc} height={16} />}
                 rightSection={params.item.hasDuplicates && <UIPokedexIcons.Duplicate />}
                 py={8}
@@ -54,7 +54,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
                 <Text component={params.selected ? 'b' : undefined} textWrap='nowrap'>{params.item.label}</Text>
             </Tabs.Tab>
         </Tooltip>}
-        renderExpanded={(data, opt) => <Card withBorder={false} bdrs={0} className={classes.expanded}>
+        renderExpanded={(data, opt) => <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>
             <Card.Section withBorder inheritPadding h={33} style={{
                 display: 'flex',
                 alignItems: 'center',

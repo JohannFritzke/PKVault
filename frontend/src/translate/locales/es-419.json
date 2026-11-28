@@ -434,6 +434,8 @@
   "storage.box.edit.type.surprisetrade": "Intercambio Sorpresa",
   "storage.box.edit.type.underground": "Subsuelo",
   "storage.box.empty": "La caja está vacía",
+  "storage.box.next": "Caja siguiente",
+  "storage.box.prev": "Caja anterior",
   "storage.dex-sync.controls-label": "Seleccionar Pokédex",
   "storage.dex-sync.description": "La Pokédex de cada selección compartirá sus datos, en ambos sentidos.",
   "storage.dex-sync.title": "Selecciona varias Pokédex para sincronizar",

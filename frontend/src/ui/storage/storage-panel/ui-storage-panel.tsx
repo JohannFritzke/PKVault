@@ -18,7 +18,7 @@ export const UIStoragePanel: React.FC<UIStoragePanelProps> = ({ gameTabs, header
 
     return <Card
         withBorder
-        radius='lg'
+        radius={6}
         shadow='none'
         h='100%'
         className={clsx(classes.panel, className)}
@@ -29,13 +29,21 @@ export const UIStoragePanel: React.FC<UIStoragePanelProps> = ({ gameTabs, header
         }}
         {...rest}
     >
-        <Card.Section className={classes.tabsSection}>
-            {gameTabs}
-        </Card.Section>
-
-        {header && <Box my='sm' mah='100%' className={classes.header}>
-            {header}
-        </Box>}
+        {header
+            // one row: storage picker on the left, current box with ‹ › in the middle, menu on the right.
+            // Both open their existing lists (saves / boxes) as an overlay below the row.
+            ? <Card.Section withBorder className={classes.headerRow}>
+                <Box className={classes.storageCell}>
+                    {gameTabs}
+                </Box>
+                <Box className={classes.boxCell}>
+                    {header}
+                </Box>
+            </Card.Section>
+            // no storage chosen yet: the save list fills the panel
+            : <Card.Section className={classes.tabsSection}>
+                {gameTabs}
+            </Card.Section>}
 
         {children && <Card.Section inheritPadding py='lg' withBorder className={classes.content} style={{
             paddingRight: getScrollPadding('md'),

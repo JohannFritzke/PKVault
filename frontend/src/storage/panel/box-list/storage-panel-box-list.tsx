@@ -51,14 +51,16 @@ export const StoragePanelBoxList: React.FC = () => {
             type,
         }))}
         onSelect={onSelect}
+        disabledId={storage.data?.disabledBoxId}
         onCreate={saveId || !bankId
             ? undefined
             : (() => boxCreateMutation.mutateAsync({ params: { bankId } }))
         }
-        renderTab={({ item, selected }, { reduce }) => <Tabs.Tab
+        renderTab={({ item, selected }, { expand, reduce }) => <Tabs.Tab
             key={item.id}
             value={item.id}
-            onClick={reduce}
+            // the current box opens the box grid; the others just switch
+            onClick={selected ? expand : reduce}
             disabled={storage.data?.disabledBoxId === item.id}
             color={getBoxTypeColor(item.type)}
             py={0}

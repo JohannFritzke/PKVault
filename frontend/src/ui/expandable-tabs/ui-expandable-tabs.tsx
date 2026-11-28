@@ -35,6 +35,10 @@ type UIExpandableTabsOwnProps<D extends UIExpandableTabsData> = {
     renderTab: (params: Params<D>, opt: Options) => React.ReactNode;
     renderExpanded?: (params: Params<D>[], opt: Options) => React.ReactNode;
     left?: React.ReactNode;
+    /** right before the tabs (e.g. a "previous" button) */
+    middleLeft?: React.ReactNode;
+    /** right after the expand chevron (e.g. a "next" button) */
+    middleRight?: React.ReactNode;
     right?: React.ReactNode;
     grow?: boolean;
 };
@@ -53,7 +57,7 @@ export type UIExpandableTabsProps<D extends UIExpandableTabsData> =
 export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTabsData>({
     id, level, controlsEnabled, controlsLabel, controlsDetailsLabel, expanded: forcedExpanded,
     value, data, onChange, renderTab, renderExpanded, scoped = true, autoScrollValue = value,
-    left, right, grow = true,
+    left, middleLeft, middleRight, right, grow = true,
     ...tabsProps
 }: UIExpandableTabsProps<D>) {
     const { t } = useTranslate();
@@ -162,6 +166,8 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
             >
                 {left}
 
+                {middleLeft}
+
                 <ScrollerControlled
                     id={id} level={level} controlsEnabled={controlsEnabled}
                     controlsLabel={controlsLabel}
@@ -182,11 +188,11 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
                     ))}
                 </ScrollerControlled>
 
-                {(renderExpanded || right) && <Group
+                {(renderExpanded || middleRight) && <Group
                     align='inherit'
                     wrap='nowrap'
                     gap='sm'
-                    ml={grow ? 'auto' : undefined}
+                    ml={grow && !right ? 'auto' : undefined}
                 >
                     {renderExpanded && <ActionIcon
                         variant='subtle'
@@ -202,6 +208,15 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
                             : <ChevronDownIcon />}
                     </ActionIcon>}
 
+                    {middleRight}
+                </Group>}
+
+                {right && <Group
+                    align='inherit'
+                    wrap='nowrap'
+                    gap='sm'
+                    ml={grow ? 'auto' : undefined}
+                >
                     {right}
                 </Group>}
             </Tabs.List>

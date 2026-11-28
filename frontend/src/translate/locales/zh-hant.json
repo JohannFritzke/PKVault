@@ -434,6 +434,8 @@
   "storage.box.edit.type.surprisetrade": "魔法交換",
   "storage.box.edit.type.underground": "地下大洞窟",
   "storage.box.empty": "盒子是空的",
+  "storage.box.next": "下一個箱子",
+  "storage.box.prev": "上一個箱子",
   "storage.dex-sync.controls-label": "選取寶可夢圖鑑",
   "storage.dex-sync.description": "所有選取的寶可夢圖鑑將雙向共用資料。",
   "storage.dex-sync.title": "選取多個寶可夢圖鑑進行同步",

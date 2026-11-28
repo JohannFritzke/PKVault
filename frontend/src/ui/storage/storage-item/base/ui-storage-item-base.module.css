@@ -5,11 +5,13 @@
   height: auto;
   border: none;
   padding: 0;
-  box-shadow: none;
+
+  /* light theme: a thin inner ring so empty slots stay visible on white */
+  box-shadow: inset 0 0 0 1px light-dark(var(--mantine-color-gray-3), transparent);
 
   /* slightly translucent so box wallpapers still show through */
   background: light-dark(
-    color-mix(in srgb, var(--mantine-color-gray-1), transparent 10%),
+    color-mix(in srgb, var(--mantine-color-gray-2), transparent 10%),
     color-mix(in srgb, var(--mantine-color-dark-6), transparent 10%)
   );
 }
