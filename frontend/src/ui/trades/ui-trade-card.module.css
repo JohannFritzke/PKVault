@@ -5,7 +5,7 @@
     min-width: 0;
     padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
     border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
+    border-radius: 6px;
     background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-8));
 }
 
@@ -151,6 +151,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-top: auto;
     gap: var(--mantine-spacing-sm);
 }
 

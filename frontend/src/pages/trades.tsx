@@ -1,7 +1,7 @@
-import { Alert, Anchor, EmptyState, Group, Loader } from '@mantine/core';
+import { Alert, Group, Loader } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeftRightIcon, CheckIcon, GiftIcon, InfoIcon, PackageOpenIcon, PlusIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { ArrowLeftRightIcon, CheckIcon, CloudIcon, GiftIcon, LogInIcon, PackageOpenIcon, PlusIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
 import React from 'react';
 import { CloudApprovalNotice } from '../cloud/cloud-approval-notice';
 import { CloudSessionExpiredNotice } from '../cloud/cloud-session-expired-notice';
@@ -20,6 +20,7 @@ import { UISavesContent } from '../ui/saves/ui-saves-content';
 import { UISavesHeader, UISavesScroll } from '../ui/saves/ui-saves-layout';
 import { UITradeCard, UITradeStatus, type UITradeTone } from '../ui/trades/ui-trade-card';
 import { renderDate, renderTime } from '../util/render-date-time';
+import classes from './trades.module.css';
 
 type Tab = 'all' | 'received' | 'sent' | 'history';
 
@@ -71,6 +72,7 @@ const renderDateTime = (value: string) => {
 export const TradesPage: React.FC = withErrorCatcher('default', () => {
     const { t } = useTranslate();
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     const [ tab, setTab ] = React.useState<Tab>('all');
     const [ lastResult, setLastResult ] = React.useState<TradeActionResultDTO>();
@@ -188,24 +190,50 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
             <UISavesHeader
                 title={t('trades.title')}
                 description={t('trades.subtitle')}
-                actions={<UIButton
-                    name='trades-refresh'
-                    controlLabel={t('trades.refresh')}
-                    onClick={() => statusQuery.refetch()}
-                    loading={statusQuery.isFetching}
-                    leftSection={<RefreshCwIcon />}
-                    variant='default'
-                >
-                    {t('trades.refresh')}
-                </UIButton>}
+                actions={status?.loggedIn && !notApproved && <>
+                    <UISegmentedControl<Tab>
+                        name='trades-tab'
+                        controlLabel={t('trades.title')}
+                        value={tab}
+                        onChange={setTab}
+                        className={classes.tabs}
+                        data={[
+                            { value: 'all', label: `${t('trades.tab.all')} (${trades.length})` },
+                            { value: 'received', label: `${t('trades.tab.received')} (${received.length})` },
+                            { value: 'sent', label: `${t('trades.tab.sent')} (${sent.length})` },
+                            { value: 'history', label: t('trades.tab.history') },
+                        ]}
+                    />
+
+                    <UIButton
+                        name='trades-refresh'
+                        controlLabel={t('trades.refresh')}
+                        onClick={() => statusQuery.refetch()}
+                        loading={statusQuery.isFetching}
+                        leftSection={<RefreshCwIcon />}
+                        variant='default'
+                    >
+                        {t('trades.refresh')}
+                    </UIButton>
+                </>}
             />
 
             {status?.sessionExpired && <CloudSessionExpiredNotice />}
 
-            {status && !status.loggedIn && !status.sessionExpired && <Alert variant='outline' icon={<InfoIcon />}>
-                {t('trades.logged-out')}{' '}
-                <Anchor renderRoot={props => <Link {...props} to='/settings' search={{ subMenu: 'cloud' }} />}>{t('trades.logged-out.link')}</Anchor>
-            </Alert>}
+            {status && !status.loggedIn && !status.sessionExpired && <div className={classes.gate}>
+                <CloudIcon className={classes.gateIcon} />
+                <div className={classes.gateTitle}>{t('trades.gate.title')}</div>
+                <div className={classes.gateText}>{t('trades.gate.description')}</div>
+                <UIButton
+                    name='trades-connect'
+                    controlLabel={t('cloud.profile.connect')}
+                    onClick={() => navigate({ to: '/settings', search: { subMenu: 'cloud' } })}
+                    leftSection={<LogInIcon />}
+                    variant='filled'
+                >
+                    {t('cloud.profile.connect')}
+                </UIButton>
+            </div>}
 
             {notApproved && <CloudApprovalNotice accountStatus={accountStatus ?? CloudAccountStatus.PENDING} />}
 
@@ -225,32 +253,13 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
             </Alert>}
 
             {status?.loggedIn && !notApproved && <>
-                <UISegmentedControl<Tab>
-                    name='trades-tab'
-                    controlLabel={t('trades.title')}
-                    value={tab}
-                    onChange={setTab}
-                    data={[
-                        { value: 'all', label: `${t('trades.tab.all')} (${trades.length})` },
-                        { value: 'received', label: `${t('trades.tab.received')} (${received.length})` },
-                        { value: 'sent', label: `${t('trades.tab.sent')} (${sent.length})` },
-                        { value: 'history', label: t('trades.tab.history') },
-                    ]}
-                    style={{ alignSelf: 'flex-start' }}
-                />
+                {shown.length === 0 && <div className={classes.empty}>
+                    <ArrowLeftRightIcon />
+                    {t(emptyKeys[ tab ])}
+                </div>}
 
-                {tab === 'sent' && <Group gap='xs' c='dimmed' fz='sm'>
-                    <ArrowLeftRightIcon size={16} />
-                    {t('trades.hint.offer')}
-                </Group>}
-
-                {shown.length === 0 && <EmptyState
-                    size='sm'
-                    py='xl'
-                    icon={<ArrowLeftRightIcon />}
-                    title={t(emptyKeys[ tab ])}
-                />}
-
+                {/* 2 columns, every card as tall as the tallest, buttons at the bottom */}
+                {shown.length > 0 && <div className={classes.grid}>
                 {shown.map(trade => <UITradeCard
                     key={trade.id}
                     people={trade.isSender
@@ -291,6 +300,9 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
                     ]}
                     actions={renderActions(trade)}
                 />)}
+                </div>}
+
+                <div className={classes.hint}>{t('trades.hint.offer')}</div>
             </>}
 
             {statusQuery.isPending && <Group justify='center' py='xl'><Loader size='sm' /></Group>}
