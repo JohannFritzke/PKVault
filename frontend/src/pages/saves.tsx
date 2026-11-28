@@ -1,22 +1,23 @@
-import { ActionIcon, EmptyState, Tooltip } from '@mantine/core';
-import { DownloadIcon, FolderIcon, FolderSearchIcon, PackageOpenIcon, ScanSearchIcon, TrashIcon, TriangleAlertIcon } from 'lucide-react';
-import type React from "react";
+import { Menu } from '@mantine/core';
+import { ArrowRightIcon, DownloadIcon, FolderIcon, FolderSearchIcon, PackageOpenIcon, ScanSearchIcon, TrashIcon } from 'lucide-react';
+import React from "react";
 import { HistoryContext } from '../context/history-context';
 import { getApiFullUrl } from '../data/mutator/custom-instance';
-import { DesktopMessageType } from '../data/sdk/model';
+import { DesktopMessageType, type SaveInfosDTO } from '../data/sdk/model';
 import { getSaveInfosDownloadUrl, useSaveInfosDelete, useSaveInfosGetAll } from '../data/sdk/save-infos/save-infos.gen';
 import { useSettingsGet } from '../data/sdk/settings/settings.gen';
+import { useStorageGetActions } from '../data/sdk/storage/storage.gen';
 import { withErrorCatcher } from '../error/with-error-catcher';
 import { useStaticData } from '../hooks/use-static-data';
 import { Route } from '../routes/saves';
 import { SaveCard } from '../saves/save-item/save-card';
+import { SaveDeleteDialog } from '../saves/save-item/save-delete-dialog';
 import { SavesUploadButton } from '../saves/saves-upload-popover/saves-upload-button';
 import { useDesktopMessage } from '../settings/globs-input/hooks/use-desktop-message';
 import { useTranslate } from '../translate/i18n';
 import { UIButton } from '../ui/form/button/ui-button';
-import { UIConfirmPopover } from '../ui/popover/ui-confirm-popover';
 import { UISavesContent } from '../ui/saves/ui-saves-content';
-import { UISavesHeader, UISavesScroll, UISavesSection } from '../ui/saves/ui-saves-layout';
+import { UISavesEmpty, UISavesHeader, UISavesScroll, UISavesSection } from '../ui/saves/ui-saves-layout';
 import { filterIsDefined } from '../util/filter-is-defined';
 
 export const SavesPage: React.FC = withErrorCatcher('default', () => {
@@ -31,9 +32,12 @@ export const SavesPage: React.FC = withErrorCatcher('default', () => {
   const staticData = useStaticData();
   const saveInfosQuery = useSaveInfosGetAll();
   const saveDeleteMutation = useSaveInfosDelete();
+  const hasPendingActions = !!useStorageGetActions().data?.data.length;
 
   const settingsQuery = useSettingsGet();
   const settings = settingsQuery.data?.data;
+
+  const [ toDelete, setToDelete ] = React.useState<SaveInfosDTO>();
 
   const isLoading = saveInfosQuery.isPending && saveInfosQuery.isEnabled;
 
@@ -45,9 +49,29 @@ export const SavesPage: React.FC = withErrorCatcher('default', () => {
       return a.lastWriteTime > b.lastWriteTime ? -1 : 1;
     });
 
-  const addPathLabel = settings?.canUploadSaves
-    ? t('saves.action.add-path')
-    : t('settings.form.saves.add-path');
+  const openDiscovery = () => navigate({ to: '/saves/discovery' });
+
+  const openInStorage = (save: SaveInfosDTO) => navigate({
+    to: '/storage',
+    search: {
+      storages: [
+        storageHistoryValue?.search.storages?.[ 0 ] ?? { saveId: null },
+        {
+          saveId: save.id,
+        }
+      ],
+    },
+  });
+
+  const discoverButton = (name: string) => <UIButton
+    name={name}
+    controlLabel={t('discovery.action.open')}
+    onClick={openDiscovery}
+    leftSection={<ScanSearchIcon />}
+    variant='filled'
+  >
+    {t('discovery.action.open')}
+  </UIButton>;
 
   return <UISavesContent>
     <UISavesScroll>
@@ -55,41 +79,32 @@ export const SavesPage: React.FC = withErrorCatcher('default', () => {
         title={t('header.saves')}
         description={t('saves.subtitle')}
         actions={<>
-          <UIButton
-            name='discover-saves'
-            controlLabel={t('discovery.action.open')}
-            onClick={() => navigate({
-              to: '/saves/discovery'
-            })}
-            leftSection={<ScanSearchIcon />}
-            variant='default'
-          >
-            {t('discovery.action.open')}
-          </UIButton>
+          {discoverButton('discover-saves')}
 
           <UIButton
             name='add-game-path'
-            controlLabel={addPathLabel}
+            controlLabel={t('saves.action.add-folder')}
             onClick={() => navigate({
               to: '/settings'
             })}
             leftSection={<FolderSearchIcon />}
             variant='default'
           >
-            {addPathLabel}
+            {t('saves.action.add-folder')}
           </UIButton>
 
+          {/* web / Docker only: the app cannot read files from the user's PC */}
           {settings?.canUploadSaves && <SavesUploadButton
             disabledLabel={t('action.not-possible')}
           />}
         </>}
       />
 
-      {!isLoading && saveInfos.length === 0 && <EmptyState
-        size='sm'
-        py='md'
+      {!isLoading && saveInfos.length === 0 && <UISavesEmpty
         icon={<PackageOpenIcon />}
-        title={t('settings.form.saves.empty')}
+        title={t('saves.empty.title')}
+        description={t('saves.empty.description')}
+        action={discoverButton('discover-saves-empty')}
       />}
 
       {generations.map(generation => {
@@ -113,67 +128,62 @@ export const SavesPage: React.FC = withErrorCatcher('default', () => {
           {saves.map(save => <SaveCard
             key={save.id}
             saveId={save.id}
-            onSelect={() => navigate({
-              to: '/storage',
-              search: {
-                storages: [
-                  storageHistoryValue?.search.storages?.[ 0 ] ?? { saveId: null },
-                  {
-                    saveId: save.id,
-                  }
-                ],
-              },
-            })}
-            actions={desktopMessage.openFile
-              ? <Tooltip label={t('saves.action.open')}>
-                <ActionIcon
-                  variant='subtle'
-                  color='gray'
-                  aria-label={t('saves.action.open')}
+            onSelect={() => openInStorage(save)}
+            menu={<>
+              <Menu.Item leftSection={<ArrowRightIcon />} onClick={() => openInStorage(save)}>
+                {t('saves.action.open-storage')}
+              </Menu.Item>
+
+              {desktopMessage.openFile
+                ? <Menu.Item
+                  leftSection={<FolderIcon />}
                   onClick={() => desktopMessage.openFile!({
                     type: DesktopMessageType.OPEN_FOLDER,
                     directoryOnly: false,
                     basePath: save.path
                   })}
                 >
-                  <FolderIcon />
-                </ActionIcon>
-              </Tooltip>
-              : <>
-                <Tooltip label={t('saves.action.download')}>
-                  <ActionIcon
-                    variant='subtle'
-                    color='gray'
-                    aria-label={t('saves.action.download')}
+                  {t('saves.action.open-folder')}
+                </Menu.Item>
+                : <>
+                  <Menu.Item
+                    leftSection={<DownloadIcon />}
                     component='a'
                     target='__blank'
                     href={getApiFullUrl(getSaveInfosDownloadUrl(save.id))}
                   >
-                    <DownloadIcon />
-                  </ActionIcon>
-                </Tooltip>
+                    {t('saves.action.download')}
+                  </Menu.Item>
 
-                <UIConfirmPopover
-                  label={t('saves.action.delete')}
-                  icon={<TriangleAlertIcon />}
-                  color='red'
-                  action={() => saveDeleteMutation.mutateAsync({
-                    params: { path: save.path },
-                  })}
-                >
-                  <ActionIcon
-                    disabled={!settings?.canUpdateSettings}
-                    variant='subtle'
+                  <Menu.Divider />
+
+                  <Menu.Item
                     color='red'
-                    aria-label={t('saves.action.delete')}
+                    leftSection={<TrashIcon />}
+                    disabled={!settings?.canUpdateSettings}
+                    onClick={() => setToDelete(save)}
                   >
-                    <TrashIcon />
-                  </ActionIcon>
-                </UIConfirmPopover>
-              </>}
+                    {t('saves.action.delete')}
+                  </Menu.Item>
+                </>}
+            </>}
           />)}
         </UISavesSection>;
       })}
     </UISavesScroll>
+
+    <SaveDeleteDialog
+      path={toDelete?.path}
+      blocked={hasPendingActions}
+      onClose={() => setToDelete(undefined)}
+      onConfirm={async () => {
+        if (!toDelete)
+          return;
+        await saveDeleteMutation.mutateAsync({
+          params: { path: toDelete.path },
+        });
+        setToDelete(undefined);
+      }}
+    />
   </UISavesContent>;
 });

@@ -5,13 +5,14 @@ import { getEntityContextGenerationName } from '../../data/util/get-entity-conte
 import { useStaticData } from '../../hooks/use-static-data';
 import { getGameInfos } from '../../pokedex/details/util/get-game-infos';
 import { UISaveCard, type UISaveCardProps } from '../../ui/saves/save-card/ui-save-card';
+import { renderDate } from '../../util/render-date-time';
 import { SaveItemEdit } from './save-item-edit';
 
-type SaveCardProps = Pick<UISaveCardProps, 'onSelect' | 'actions'> & {
+type SaveCardProps = Pick<UISaveCardProps, 'onSelect' | 'menu'> & {
     saveId: number;
 };
 
-export const SaveCard: React.FC<SaveCardProps> = ({ saveId, onSelect, actions }) => {
+export const SaveCard: React.FC<SaveCardProps> = ({ saveId, onSelect, menu }) => {
     const staticData = useStaticData();
 
     const saveInfosQuery = useSaveInfosGetAll();
@@ -46,6 +47,7 @@ export const SaveCard: React.FC<SaveCardProps> = ({ saveId, onSelect, actions })
         hasDuplicates={hasDuplicates}
         onSelect={onSelect}
         editDropdown={hasEdit && <SaveItemEdit saveId={save.id} />}
-        actions={actions}
+        modified={renderDate(new Date(save.lastWriteTime))}
+        menu={menu}
     />;
 };

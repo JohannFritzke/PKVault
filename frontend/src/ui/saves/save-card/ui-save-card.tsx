@@ -1,5 +1,5 @@
-import { Badge, Button, Group } from '@mantine/core';
-import { ArrowRightIcon, CopyIcon, PenIcon, TimerIcon } from 'lucide-react';
+import { ActionIcon, Badge, Button, Group, Loader } from '@mantine/core';
+import { ClockIcon, CopyIcon, EllipsisVerticalIcon, FileIcon, PenIcon, TimerIcon } from 'lucide-react';
 import type React from 'react';
 import type { Gender } from '../../../data/sdk/model';
 import { useTranslate } from '../../../translate/i18n';
@@ -11,6 +11,7 @@ import { getSelectControl } from '../../interaction/focus-controls/common-contro
 import { useFocusControls } from '../../interaction/focus-controls/use-focus-controls';
 import { UIPathLine } from '../../path/ui-path-line';
 import { UIPokedexIcons } from '../../pokedex/icons/ui-pokedex-icons';
+import { UIMenu } from '../../popover/ui-menu';
 import { UIPopover } from '../../popover/ui-popover';
 import classes from './ui-save-card.module.css';
 
@@ -33,14 +34,16 @@ export type UISaveCardProps = {
     hasDuplicates?: boolean;
     onSelect?: () => unknown;
     editDropdown?: React.ReactNode;
-    /** Small icon buttons shown top-right (download, delete, open folder). */
-    actions?: React.ReactNode;
+    /** Last modification of the file, already formatted. */
+    modified?: string;
+    /** Items of the ⋮ menu (open, download, delete…). */
+    menu?: React.ReactNode;
 };
 
 export const UISaveCard: React.FC<UISaveCardProps> = ({
     id, generation, label, imgSrc, path, ot, otGender, tid, language,
     caughtCount, ownedCount, shinyCount, playTime,
-    loading: loadingInner, disabled, hasDuplicates, onSelect: onSelectInner, editDropdown, actions,
+    loading: loadingInner, disabled, hasDuplicates, onSelect: onSelectInner, editDropdown, modified, menu,
 }) => {
     const { t } = useTranslate();
 
@@ -93,7 +96,9 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
         })}
     >
         <div className={classes.top}>
-            <UIGameIcon src={imgSrc} />
+            <WithControlsIcons placement='out' icons={controlIcons('open')}>
+                <UIGameIcon src={imgSrc} />
+            </WithControlsIcons>
 
             <div className={classes.identity}>
                 <div className={classes.name} title={title}>
@@ -110,8 +115,37 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
                 </div>
             </div>
 
-            {!loading && actions && <div className={classes.actions}>
-                {actions}
+            {loading && <Loader size='xs' />}
+
+            {!loading && (editDropdown || menu) && <div className={classes.actions}>
+                {editDropdown && <UIPopover
+                    position='right'
+                    dropdown={editDropdown}
+                >
+                    <WithControlsIcons placement='out' icons={controlIcons('edit')}>
+                        <Button
+                            variant='light'
+                            color='blue'
+                            size='compact-sm'
+                            h={32}
+                            {...controlProps('edit')}
+                        >
+                            <Group wrap='nowrap' gap='sm'>
+                                {hasDuplicates && <CopyIcon color='var(--mantine-color-yellow-4)' />}
+                                <PenIcon />
+                            </Group>
+                        </Button>
+                    </WithControlsIcons>
+                </UIPopover>}
+
+                {menu && <UIMenu
+                    position='bottom-end'
+                    dropdown={menu}
+                >
+                    <ActionIcon variant='default' size={32} aria-label={t('action.more')}>
+                        <EllipsisVerticalIcon />
+                    </ActionIcon>
+                </UIMenu>}
             </div>}
         </div>
 
@@ -148,42 +182,11 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
         </div>
 
         <div className={classes.path}>
+            <FileIcon size={12} className={classes.pathIcon} />
             <UIPathLine>{path}</UIPathLine>
-        </div>
-
-        <div className={classes.footer}>
-            <WithControlsIcons placement='out' icons={controlIcons('open')}>
-                <Button
-                    component='span'
-                    variant='default'
-                    size='xs'
-                    rightSection={<ArrowRightIcon />}
-                    loading={loading}
-                    tabIndex={-1}
-                    data-open-hint
-                >
-                    {t('action.open')}
-                </Button>
-            </WithControlsIcons>
-
-            {!loading && editDropdown && <UIPopover
-                position='right'
-                dropdown={editDropdown}
-            >
-                <WithControlsIcons placement='out' icons={controlIcons('edit')}>
-                    <Button
-                        variant='light'
-                        color='blue'
-                        size='xs'
-                        {...controlProps('edit')}
-                    >
-                        <Group wrap='nowrap' gap='sm'>
-                            {hasDuplicates && <CopyIcon color='var(--mantine-color-yellow-4)' />}
-                            <PenIcon />
-                        </Group>
-                    </Button>
-                </WithControlsIcons>
-            </UIPopover>}
+            {modified && <span className={classes.modified}>
+                <ClockIcon size={12} /> {modified}
+            </span>}
         </div>
     </article>;
 };

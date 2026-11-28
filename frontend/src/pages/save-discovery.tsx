@@ -15,7 +15,7 @@ import { UITextInput } from '../ui/form/text-input/ui-text-input';
 import { UIDiscoveredSave } from '../ui/saves/discovery/ui-discovered-save';
 import discoveredClasses from '../ui/saves/discovery/ui-discovered-save.module.css';
 import { UISavesContent } from '../ui/saves/ui-saves-content';
-import { UISavesHeader, UISavesScroll, UISavesSection } from '../ui/saves/ui-saves-layout';
+import { UISavesHeader, UISavesScroll } from '../ui/saves/ui-saves-layout';
 
 const refusalKeys = {
     [ FolderScanRefusal.INVALID_PATH ]: 'discovery.refusal.invalid',
@@ -96,24 +96,21 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
     const refusal = lastScan?.refusal;
     const isLoading = discoverQuery.isPending && discoverQuery.isEnabled;
 
-    const generations = [ ...new Set(saves.map(save => save.generation)) ];
-
     return <UISavesContent>
         <UISavesScroll>
             <UISavesHeader
                 title={t('discovery.title')}
                 description={t('discovery.subtitle')}
+                leading={<UIButton
+                    name='discovery-back'
+                    controlLabel={t('action.back')}
+                    onClick={() => navigate({ to: '/saves' })}
+                    leftSection={<ArrowLeftIcon />}
+                    variant='default'
+                >
+                    {t('action.back')}
+                </UIButton>}
                 actions={<>
-                    <UIButton
-                        name='discovery-back'
-                        controlLabel={t('action.back')}
-                        onClick={() => navigate({ to: '/saves' })}
-                        leftSection={<ArrowLeftIcon />}
-                        variant='default'
-                    >
-                        {t('action.back')}
-                    </UIButton>
-
                     <UIButton
                         name='discovery-add'
                         controlLabel={t('discovery.add', { count: selectedPaths.length })}
@@ -128,7 +125,7 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
                 </>}
             />
 
-            <Group gap='sm' wrap='nowrap' align='flex-end' maw={720} style={{ width: '100%' }}>
+            {!pickFolder && <Group gap='sm' wrap='nowrap' align='flex-end' maw={720} style={{ width: '100%' }}>
                 <div className={discoveredClasses.folderField}>
                 <UITextInput
                     name='discovery-folder'
@@ -142,16 +139,7 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
                 />
                 </div>
 
-                {pickFolder && <UIButton
-                    name='discovery-browse'
-                    controlLabel={t('discovery.folder.browse')}
-                    onClick={pickFolder}
-                    leftSection={<FolderOpenIcon />}
-                    variant='default'
-                >
-                    {t('discovery.folder.browse')}
-                </UIButton>}
-            </Group>
+            </Group>}
 
             {refusal !== undefined && <Alert variant='outline' color='yellow' icon={<TriangleAlertIcon />}>
                 {t(refusalKeys[ refusal ])}
@@ -161,14 +149,26 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
                 {t('discovery.truncated')}
             </Alert>}
 
-            {emulators.length > 0 && <Group gap='sm'>
-                <span style={{ fontSize: 13, color: 'var(--mantine-color-dimmed)' }}>{t('discovery.emulators')}</span>
-                {emulators.map(emulator => <Badge key={emulator.installPath} variant='default' size='lg' title={emulator.installPath}>
+            {(emulators.length > 0 || pickFolder) && <Group gap='sm'>
+                {emulators.length > 0 && <span style={{ fontSize: 13, color: 'var(--mantine-color-dimmed)' }}>{t('discovery.emulators')}</span>}
+                {emulators.map(emulator => <Badge key={emulator.installPath} variant='default' size='lg' radius={4} title={emulator.installPath}>
                     {emulator.name}
                     {emulator.portable && ` (${t('discovery.emulator.portable')})`}
                     {' · '}
                     {t('discovery.emulator.folders', { count: emulator.saveFolders.length })}
                 </Badge>)}
+
+                {pickFolder && <UIButton
+                    name='discovery-browse'
+                    controlLabel={t('discovery.folder.browse')}
+                    onClick={pickFolder}
+                    loading={scanMutation.isPending}
+                    leftSection={<FolderOpenIcon />}
+                    variant='default'
+                    ml='auto'
+                >
+                    {t('discovery.folder.browse')}
+                </UIButton>}
             </Group>}
 
             {isLoading && <Group justify='center' py='xl'><Loader size='sm' /></Group>}
@@ -180,14 +180,8 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
                 title={t('discovery.empty')}
             />}
 
-            {generations.map(generation => <UISavesSection
-                key={generation}
-                title={t('saves.title', { generation })}
-                regions={staticData.generations[ generation ]?.regions ?? []}
-                count={null}
-            >
+            {saves.length > 0 && <div className={discoveredClasses.list}>
                 {saves
-                    .filter(save => save.generation === generation)
                     .map(save => <UIDiscoveredSave
                         key={save.path}
                         path={save.path}
@@ -203,7 +197,7 @@ export const SaveDiscoveryPage: React.FC = withErrorCatcher('default', () => {
                         duplicateOf={save.isDuplicateOf}
                         onToggle={() => setOverrides(value => ({ ...value, [ save.path ]: !isChecked(save) }))}
                     />)}
-            </UISavesSection>)}
+            </div>}
         </UISavesScroll>
     </UISavesContent>;
 });

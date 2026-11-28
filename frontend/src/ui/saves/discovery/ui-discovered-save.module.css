@@ -1,23 +1,21 @@
 .ui-discovered-save {
     display: flex;
+    width: 100%;
     align-items: center;
     gap: var(--mantine-spacing-md);
     min-width: 0;
-    padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
     background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-8));
     cursor: pointer;
     transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .ui-discovered-save:hover:not([data-disabled="true"]) {
-    border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
 }
 
 .ui-discovered-save[data-checked="true"] {
-    border-color: var(--mantine-color-primary-6);
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
 }
 
 .ui-discovered-save[data-disabled="true"] {
@@ -78,5 +76,22 @@
 }
 
 .folder-field > * {
+    width: 100%;
+}
+
+/* all discovered saves in one bordered list, one row each */
+.list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+}
+
+.list > * + * {
+    border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.list > * {
     width: 100%;
 }

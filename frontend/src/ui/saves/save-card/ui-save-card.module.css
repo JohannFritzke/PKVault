@@ -3,9 +3,9 @@
     flex-direction: column;
     gap: var(--mantine-spacing-md);
     min-width: 0;
-    padding: var(--mantine-spacing-lg);
+    padding: var(--mantine-spacing-md);
     border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
+    border-radius: 6px;
     background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-8));
     transition: border-color 120ms ease, background-color 120ms ease;
 }
@@ -58,14 +58,17 @@
 .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--mantine-spacing-sm);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
 }
 
 .stat {
     min-width: 0;
     padding: 8px 10px;
-    border-radius: var(--mantine-radius-md);
-    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.stat + .stat {
+    border-left: 1px solid var(--mantine-color-default-border);
 }
 
 .stat-value {
@@ -89,16 +92,24 @@
 
 .path {
     display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
     font-family: var(--mantine-font-family-monospace);
     font-size: 12px;
     color: var(--mantine-color-dimmed);
 }
 
-.footer {
-    display: flex;
+.path-icon {
+    flex-shrink: 0;
+}
+
+.modified {
+    display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: var(--mantine-spacing-sm);
-    padding-top: var(--mantine-spacing-md);
-    border-top: 1px solid var(--mantine-color-default-border);
+    gap: 4px;
+    margin-left: auto;
+    font-family: var(--mantine-font-family);
+    white-space: nowrap;
 }
