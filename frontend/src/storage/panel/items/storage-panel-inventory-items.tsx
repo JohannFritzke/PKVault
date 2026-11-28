@@ -4,7 +4,6 @@ import React from 'react';
 import { useStorageGetInventoryItems } from '../../../data/sdk/storage/storage.gen';
 import { useTranslate } from '../../../translate/i18n';
 import { useSelectContext, useSelectContextActions } from '../../../ui/interaction/select/context/use-select-context';
-import { useSpriteSizeLocalStorage } from '../../../ui/local-storage/use-storage-size-local-storage';
 import { UISpriteSizeWrapper } from '../../../ui/sprite-img/ui-sprite-size-wrapper';
 import { useSelectCallback } from '../../../util/use-select-callback';
 import { StorageMainInventoryItem } from '../../item/main/storage-main-inventory-item';
@@ -126,11 +125,9 @@ export const StoragePanelInventoryItems: React.FC = () => {
 
     const emptyBox = inventory.every(id => !id);
 
-    const [ speciesSizeRaw ] = useSpriteSizeLocalStorage('storage-sprite-size');
-
     const itemSize = useMatches({
         base: 1.5,
-        lg: speciesSizeRaw * 2,
+        lg: 2,
     });
 
     return <UISpriteSizeWrapper itemSize={itemSize}

@@ -13,6 +13,7 @@ import { StorageItemPlaceholder } from '../../item/storage-item-placeholder';
 import type { MoveContainerValue } from '../../move/move-container-fns';
 import { useCurrentStorageWithFallback } from '../hooks/use-current-storage-with-fallback';
 import { useCurrentStorage } from '../storage-panel-context';
+import { useFitBoxSize } from './use-fit-box-size';
 
 export const StoragePanelItems: React.FC = () => {
     const { t } = useTranslate();
@@ -139,7 +140,11 @@ export const StoragePanelItems: React.FC = () => {
 
     const cols = getBoxColumns(items.length);
 
+    // square slots as big as the panel allows
+    const [ fitRef, fitStyle ] = useFitBoxSize(cols, items.length);
+
     return <Group
+        ref={fitRef}
         gap='sm'
         wrap='wrap'
         mx='auto'
@@ -149,6 +154,7 @@ export const StoragePanelItems: React.FC = () => {
             ? {
                 display: 'grid',
                 gridTemplateColumns: `repeat(${cols}, 1fr)`,
+                ...fitStyle,
             }
             : undefined}
     >

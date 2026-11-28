@@ -5,7 +5,6 @@ import { WithControlsIcons } from '../../interaction/controls/icons/with-control
 import { FocusScope } from '../../interaction/focus/scope/focus-scope';
 import { useStorageMode } from '../../inventory/context/storage-mode-context';
 import { usePanelControls } from '../../layout/hooks/use-panel-controls';
-import { useSpriteSizeLocalStorage } from '../../local-storage/use-storage-size-local-storage';
 import { UISpriteSizeWrapper, type UISpriteSizeWrapperProps } from '../../sprite-img/ui-sprite-size-wrapper';
 import { CurrentPanelProvider } from './context/ui-current-panel-provider';
 import { PanelProvider } from './context/ui-panel-context';
@@ -23,7 +22,6 @@ export const UIStorageContent: React.FC<UIStorageContentProps> = ({ id, left, ri
 
     const storageMode = useStorageMode().state;
 
-    const [ speciesSizeRaw ] = useSpriteSizeLocalStorage('storage-sprite-size');
 
     const viewport = useViewportSize();
 
@@ -44,7 +42,8 @@ export const UIStorageContent: React.FC<UIStorageContentProps> = ({ id, left, ri
         xs: 0.75,
         sm: getViewportSpeciesSize(),
         // md: 0.75,
-        lg: speciesSizeRaw,
+        // box grids fit themselves to the panel (useFitBoxSize); this is the base size
+        lg: 1,
     });
 
     const itemSize: UISpriteSizeWrapperProps[ 'itemSize' ] = storageMode === 'inventory'
