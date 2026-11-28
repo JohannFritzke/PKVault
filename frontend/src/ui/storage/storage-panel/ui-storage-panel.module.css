@@ -72,7 +72,7 @@
 }
 
 /* the expanded lists (saves, boxes) float below the row, over the box content */
-.header-row [data-expanded-overlay] {
+.header-row [data-expanded-wrapper] {
     position: absolute;
     top: calc(100% + 4px);
     right: var(--mantine-spacing-xs);
@@ -91,7 +91,7 @@
 }
 
 /* the storage picker list is a narrow menu under the picker, not full width */
-.header-row [data-expanded-overlay='menu'] {
+.header-row [data-expanded-wrapper]:has([data-expanded-overlay='menu']) {
     right: auto;
 }
 

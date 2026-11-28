@@ -61,6 +61,7 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
             variant='pills'
             radius={4}
             hideExpandButton
+            overlay
             centerClassName={classes.center}
             value={value}
             data={data}

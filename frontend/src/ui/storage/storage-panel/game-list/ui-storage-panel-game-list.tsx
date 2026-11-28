@@ -47,6 +47,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         onChange={onChange}
         expanded={expanded}
         hideExpandButton
+        overlay={expanded !== true}
         scoped={expanded !== true}
         renderTab={(params, opt) => <Tooltip key={params.item.id} label={renderHoverCard(params, opt)} color='transparent' disabled={params.selected}>
             <Tabs.Tab

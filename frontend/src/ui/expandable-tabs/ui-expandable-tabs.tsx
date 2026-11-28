@@ -1,4 +1,4 @@
-import { ActionIcon, Group, Stack, Tabs, type TabsProps } from '@mantine/core';
+import { ActionIcon, Group, Stack, Tabs, Transition, type MantineTransition, type TabsProps } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import React from 'react';
@@ -10,6 +10,14 @@ import { Focus } from '../interaction/focus/provider/use-focus-context';
 import { FocusScope } from '../interaction/focus/scope/focus-scope';
 import { useFocusScopeContext } from '../interaction/focus/scope/use-focus-scope-context';
 import { ScrollerControlled, type ScrollerControlledProps } from '../scroller-controlled/scroller-controlled';
+
+// like a shadcn dropdown menu: fade + slight zoom from the top
+const overlayTransition: MantineTransition = {
+    in: { opacity: 1, transform: 'scale(1) translateY(0)' },
+    out: { opacity: 0, transform: 'scale(0.96) translateY(-4px)' },
+    common: { transformOrigin: 'top' },
+    transitionProperty: 'opacity, transform',
+};
 
 export type UIExpandableTabsData = {
     id: string;
@@ -46,6 +54,8 @@ type UIExpandableTabsOwnProps<D extends UIExpandableTabsData> = {
     hideExpandButton?: boolean;
     /** wraps middleLeft + tabs + middleRight in one element with this class (e.g. to center them) */
     centerClassName?: string;
+    /** the expanded list behaves like a dropdown menu: animated, closes on a click outside */
+    overlay?: boolean;
 };
 
 export type UIExpandableTabsProps<D extends UIExpandableTabsData> =
@@ -62,7 +72,7 @@ export type UIExpandableTabsProps<D extends UIExpandableTabsData> =
 export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTabsData>({
     id, level, controlsEnabled, controlsLabel, controlsDetailsLabel, expanded: forcedExpanded,
     value, data, onChange, renderTab, renderExpanded, scoped = true, autoScrollValue = value,
-    left, middleLeft, middleRight, right, grow = true, hideExpandButton, centerClassName,
+    left, middleLeft, middleRight, right, grow = true, hideExpandButton, centerClassName, overlay,
     ...tabsProps
 }: UIExpandableTabsProps<D>) {
     const { t } = useTranslate();
@@ -139,6 +149,24 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
         });
     }, [ autoScrollValue ]);
 
+    // dropdown behaviour: a click outside the tabs and their list closes it
+    // (clicks in portals, e.g. a box edit popover opened from the list, do not count)
+    const overlayOpened = !!overlay && expanded && forcedExpanded === undefined;
+    React.useEffect(() => {
+        if (!overlayOpened)
+            return;
+
+        const onPointerDown = (e: PointerEvent) => {
+            const target = e.target as HTMLElement | null;
+            if (!target || tabsRef.current?.contains(target) || target.closest('[data-portal]'))
+                return;
+            setExpanded(false);
+        };
+
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, [ overlayOpened ]);
+
     const renderScopedExpanded = (expandedContent: React.ReactNode) => {
         if (!scoped)
             return expandedContent;
@@ -147,6 +175,22 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
             {expandedContent}
         </FocusScope>;
     };
+
+    const renderExpandedContent = () => renderExpanded && renderScopedExpanded(
+        renderExpanded(
+            data.map((item, i) => ({
+                item,
+                i,
+                selected: item.id === value,
+                select: () => onChange(item.id),
+            })),
+            {
+                expand: () => setExpanded(true),
+                reduce: () => setExpanded(false),
+                toggle: () => setExpanded(value => !value),
+            },
+        )
+    );
 
     const tabsScroller = <ScrollerControlled
         id={id} level={level} controlsEnabled={controlsEnabled}
@@ -235,21 +279,19 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
                 </Group>}
             </Tabs.List>
 
-            {expanded && renderExpanded && renderScopedExpanded(
-                renderExpanded(
-                    data.map((item, i) => ({
-                        item,
-                        i,
-                        selected: item.id === value,
-                        select: () => onChange(item.id),
-                    })),
-                    {
-                        expand: () => setExpanded(true),
-                        reduce: () => setExpanded(false),
-                        toggle: () => setExpanded(value => !value),
-                    },
-                )
-            )}
+            {overlay && renderExpanded
+                ? <Transition
+                    mounted={expanded}
+                    transition={overlayTransition}
+                    duration={150}
+                    exitDuration={100}
+                    timingFunction='ease-out'
+                >
+                    {styles => <div data-expanded-wrapper style={styles}>
+                        {renderExpandedContent()}
+                    </div>}
+                </Transition>
+                : expanded && renderExpandedContent()}
         </Stack>
     </Tabs>;
 };
