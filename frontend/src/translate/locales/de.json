@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Dunkelmodus",
   "header.sub.theme.light": "Heller Modus",
   "header.trades": "Tausch",
+  "help.crumb.chapter": "Hilfe · Kapitel {{chapter}}",
   "notifications.errors": "{{count}} Fehler",
   "notifications.warnings": "{{count}} Warnungen",
   "notifications.warnings.pkm-variant": "Pokemon {{speciesName}} in Box {{boxId}} Slot {{boxSlot}} wurde im verknüpften Spielstand nicht gefunden.",

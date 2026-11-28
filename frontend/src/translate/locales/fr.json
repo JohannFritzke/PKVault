@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Mode sombre",
   "header.sub.theme.light": "Mode clair",
   "header.trades": "Échanges",
+  "help.crumb.chapter": "Aide · Chapitre {{chapter}}",
   "notifications.errors": "{{count}} erreurs",
   "notifications.warnings": "{{count}} warnings",
   "notifications.warnings.pkm-variant": "Pokémon {{speciesName}} dans la boîte {{boxId}} emplacement {{boxSlot}} introuvable dans la sauvegarde attachée.",

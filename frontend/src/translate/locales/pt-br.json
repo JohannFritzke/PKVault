@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Tema Escuro",
   "header.sub.theme.light": "Tema Claro",
   "header.trades": "Trocas",
+  "help.crumb.chapter": "Ajuda · Capítulo {{chapter}}",
   "notifications.errors": "{{count}} erros",
   "notifications.warnings": "{{count}} avisos",
   "notifications.warnings.pkm-variant": "Pokémon {{speciesName}} na box {{boxId}} slot {{boxSlot}} não encontrado no save anexado.",

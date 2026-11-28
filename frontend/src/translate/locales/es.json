@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Modo oscuro",
   "header.sub.theme.light": "Modo claro",
   "header.trades": "Intercambios",
+  "help.crumb.chapter": "Ayuda · Capítulo {{chapter}}",
   "notifications.errors": "{{count}} errores",
   "notifications.warnings": "{{count}} advertencias",
   "notifications.warnings.pkm-variant": "El Pokémon {{speciesName}} de la caja {{boxId}}, hueco {{boxSlot}}, no se encuentra en la partida vinculada.",

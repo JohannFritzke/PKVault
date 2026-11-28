@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Dark mode",
   "header.sub.theme.light": "Light mode",
   "header.trades": "Trades",
+  "help.crumb.chapter": "Help · Chapter {{chapter}}",
   "notifications.errors": "{{count}} errors",
   "notifications.warnings": "{{count}} warnings",
   "notifications.warnings.pkm-variant": "Pokémon {{speciesName}} in box {{boxId}} slot {{boxSlot}} not found in attached save.",

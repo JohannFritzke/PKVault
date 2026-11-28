@@ -1,15 +1,122 @@
-
 .help-dialog-inner-content {
-  display: flex;
-  flex-direction: column;
-  
-  --mantine-color-body: light-dark(var(--mantine-color-white-5), var(--mantine-color-dark-5));
+    display: flex;
+    flex-direction: column;
+    height: min(680px, calc(100vh - 80px));
+    border: 1px solid var(--mantine-color-default-border);
+}
+
+.help-dialog-header {
+    padding: 14px 16px 14px 20px;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.title-icon {
+    font-size: 18px;
+    color: var(--mantine-color-dimmed);
 }
 
 .help-dialog-inner-body {
-  position: relative;
-  flex-grow: 1;
-  padding-right: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+    position: relative;
+    flex-grow: 1;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* chapter list on the left */
+.nav {
+    flex-shrink: 0;
+    width: 260px;
+    padding: 10px;
+    border-right: 1px solid var(--mantine-color-default-border);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.nav-item {
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--mantine-color-dimmed);
+}
+
+.nav-item[data-active] {
+    font-weight: 700;
+    color: var(--mantine-primary-color-contrast);
+}
+
+.nav-num {
+    flex-shrink: 0;
+    width: 18px;
+    font-size: 12px;
+    text-align: right;
+    opacity: 0.7;
+}
+
+/* the chapter */
+.article {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 28px 36px;
+    overflow-y: auto;
+    line-height: 1.6;
+    box-sizing: border-box;
+}
+
+.crumb {
+    margin-bottom: var(--mantine-spacing-xs);
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+}
+
+.pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mantine-spacing-sm);
+    margin-top: var(--mantine-spacing-md);
+    padding-top: var(--mantine-spacing-md);
+    border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/* chapter typography, like the prototype: 26px title, 18px sections, airy paragraphs */
+.article :is(h1, h2, h3, h4) {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.article h1 {
+    margin-bottom: var(--mantine-spacing-sm);
+    font-size: 26px;
+}
+
+.article h2 {
+    margin: var(--mantine-spacing-lg) 0 var(--mantine-spacing-xs);
+    font-size: 18px;
+}
+
+.article h3,
+.article h4 {
+    margin: var(--mantine-spacing-md) 0 var(--mantine-spacing-xs);
+    font-size: 15px;
+}
+
+.article p {
+    margin: 0 0 var(--mantine-spacing-sm);
+}
+
+.article :is(ul, ol) {
+    margin: 0 0 var(--mantine-spacing-sm);
+    padding-left: 20px;
+}
+
+.article li + li {
+    margin-top: 6px;
+}
+
+.article img {
+    max-width: 100%;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
 }

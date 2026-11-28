@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "深色模式",
   "header.sub.theme.light": "淺色模式",
   "header.trades": "交換",
+  "help.crumb.chapter": "說明 · 第 {{chapter}} 章",
   "notifications.errors": "{{count}} 個錯誤",
   "notifications.warnings": "{{count}} 個警告",
   "notifications.warnings.pkm-variant": "在盒子 {{boxId}} 的欄位 {{boxSlot}} 中，找不到已連結存檔裡的寶可夢 {{speciesName}}。",

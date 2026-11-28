@@ -10,7 +10,7 @@ type HelpDialogMenuProps = {
 export const HelpDialogMenu: React.FC<HelpDialogMenuProps> = ({ finalSelectedPath }) => {
     const { menuItems } = useHelpMenuItems();
 
-    return <Stack gap={0}>
+    return <Stack gap={2}>
         {menuItems.map(menuItem => {
             return <HelpDialogMenuItem
                 key={menuItem.id}

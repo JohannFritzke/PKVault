@@ -271,6 +271,7 @@
   "header.sub.theme.dark": "Modalità scura",
   "header.sub.theme.light": "Modalità chiara",
   "header.trades": "Scambi",
+  "help.crumb.chapter": "Aiuto · Capitolo {{chapter}}",
   "notifications.errors": "{{count}} errori",
   "notifications.warnings": "{{count}} avvisi",
   "notifications.warnings.pkm-variant": "Il Pokémon {{speciesName}} nel box {{boxId}} slot {{boxSlot}} non è stato trovato nel salvataggio collegato.",
