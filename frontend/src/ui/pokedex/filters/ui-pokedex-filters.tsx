@@ -40,7 +40,8 @@ export const UIPokedexFilters: React.FC<UIPokedexFiltersProps> = ({ species, vie
     return <FocusScope id={name} parentNodeId={nodeId}>
         <WithControlsIcons placement='out' icons={controlIcons('open')} {...rest}>
             <Card {...focusProps} {...controlProps('open')}
-                w='100%' mah='100%' shadow='none' radius='lg' p='lg'
+                w='100%' mah='100%' shadow='none' radius={6} p='lg'
+                className={classes.filters}
                 pr={getScrollPadding('lg')}
                 style={{ overflowY: 'auto', scrollbarGutter: 'stable' }}
             >

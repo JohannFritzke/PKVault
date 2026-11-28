@@ -11,3 +11,21 @@
     font-size: var(--mantine-font-size-md);
     font-weight: 600;
 }
+
+/* status rows: 1px border, 4px radius, the chosen segment in the neutral primary color */
+/* stylelint-disable selector-class-pattern */
+.filters :global(.mantine-SegmentedControl-root) {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+    background-color: transparent;
+}
+
+.filters :global(.mantine-SegmentedControl-indicator) {
+    border-radius: 2px;
+    background-color: var(--mantine-primary-color-filled);
+}
+
+.filters :global(.mantine-SegmentedControl-label)[data-active] {
+    color: var(--mantine-primary-color-contrast);
+}
+/* stylelint-enable selector-class-pattern */
