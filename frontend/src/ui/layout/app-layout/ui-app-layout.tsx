@@ -1,4 +1,4 @@
-import { Container, Grid, Stack } from '@mantine/core';
+import { Container, Stack } from '@mantine/core';
 import { doesFocusableExist, getCurrentFocusKey } from '@noriginmedia/norigin-spatial-navigation-core';
 import React from 'react';
 import { ErrorCatcher } from '../../../error/error-catcher';
@@ -34,11 +34,8 @@ export const UIAppLayout: React.FC<UIAppLayoutProps> = ({ header, bottom, footer
                 <Stack h='100%'>
                     {children}
 
-                    <Grid grow mt='auto'>
-                        <Grid.Col span='auto'>
-                            {bottom}
-                        </Grid.Col>
-                    </Grid>
+                    {/* floating, fixed at the bottom center */}
+                    {bottom}
                 </Stack>
             </UISpriteSizeWrapper>
 

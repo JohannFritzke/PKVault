@@ -16,11 +16,12 @@
 }
 
 .ui-header .first-line {
-    padding: var(--mantine-spacing-sm) var(--pk-page-gutter);
+    min-height: 56px;
+    padding: 0 var(--pk-page-gutter);
     white-space: nowrap;
     overflow-x: auto;
-    border-bottom: 1px solid var(--mantine-color-default-border);
 }
+
 
 .ui-header .brand {
     flex-shrink: 0;
@@ -35,11 +36,12 @@
 .ui-header .second-line {
     padding: var(--mantine-spacing-xs) var(--pk-page-gutter);
     overflow: hidden;
+    border-top: 1px solid var(--mantine-color-default-border);
 }
 
 @media only screen and (width <= 64em) {
     .ui-header .first-line {
-        padding: var(--mantine-spacing-xs) var(--pk-page-gutter);
+        min-height: 48px;
     }
 
     .ui-header .brand {
@@ -60,7 +62,7 @@
     }
 }
 
-/* page tabs (Saves / Storage / Pokédex) grouped in a muted segmented track */
+/* page tabs, right next to the logo: one track with a 4px outer radius, square tabs inside */
 .ui-header .nav {
     display: flex;
     flex-shrink: 0;
@@ -68,6 +70,6 @@
     gap: 2px;
     padding: 2px;
     border: 1px solid var(--mantine-color-default-border);
-    border-radius: calc(var(--mantine-radius-md) + 2px);
+    border-radius: 4px;
     background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
 }

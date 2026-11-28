@@ -1,0 +1,23 @@
+/* pending actions: a bar floating at the bottom center, over the page */
+.floating {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    z-index: 50;
+    max-width: calc(100vw - 2 * var(--pk-page-gutter));
+    transform: translateX(-50%);
+}
+
+.bar {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 8px;
+    box-shadow: var(--mantine-shadow-lg);
+}
+
+.dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mantine-color-yellow-6);
+}

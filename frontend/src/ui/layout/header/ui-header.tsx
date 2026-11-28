@@ -6,7 +6,6 @@ import { FocusScope } from '../../interaction/focus/scope/focus-scope';
 import { CurrentPanelProvider } from '../../storage/storage-content/context/ui-current-panel-provider';
 import { PanelProvider } from '../../storage/storage-content/context/ui-panel-context';
 import { usePanelControls } from '../hooks/use-panel-controls';
-import { UIToggleColorScheme } from './sub-header/ui-toggle-color-scheme';
 import classes from './ui-header.module.css';
 
 export const UIHeader: React.FC<{
@@ -49,12 +48,13 @@ export const UIHeader: React.FC<{
                                     {left}
                                 </nav>
 
-                                {gap !== 'xs' && <Box ml='auto' />}
+                                <Box ml='auto' />
 
                                 {right}
                             </Group>
 
-                            <Group
+                            {/* second line only where the page has something to put there */}
+                            {sub && <Group
                                 className={classes.secondLine}
                                 miw={0}
                                 align='flex-start'
@@ -62,11 +62,7 @@ export const UIHeader: React.FC<{
                                 gap='sm'
                             >
                                 {sub}
-
-                                <UIToggleColorScheme
-                                    ml='auto'
-                                />
-                            </Group>
+                            </Group>}
                         </Stack>
                     </FocusScope>
                 </PanelProvider>

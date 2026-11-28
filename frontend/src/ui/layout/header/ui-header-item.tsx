@@ -79,7 +79,7 @@ export const UIHeaderItem: React.FC<UIHeaderItemProps> = ({
       leftSection={leftSection}
       noLabelMobileScreen={noLabelMobileScreen}
     >
-      <Text span fw={500} fz='sm' c='inherit'>
+      <Text span fw={selected ? 700 : 500} fz='sm' c='inherit'>
         {children}
       </Text>
     </UIButton>

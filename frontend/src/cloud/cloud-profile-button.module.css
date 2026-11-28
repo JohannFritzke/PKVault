@@ -1,0 +1,73 @@
+/* header avatar: circle with the first letter, status dot on the bottom right */
+.target {
+    position: relative;
+    display: inline-flex;
+}
+
+.avatar {
+    font-weight: 700;
+    font-size: var(--mantine-font-size-sm);
+}
+
+.dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--mantine-color-body);
+    border-radius: 50%;
+    pointer-events: none;
+    background-color: var(--mantine-color-yellow-6);
+}
+
+.dot[data-state='connected'] {
+    background-color: var(--mantine-color-green-6);
+}
+
+.dot[data-state='blocked'] {
+    background-color: var(--mantine-color-red-6);
+}
+
+.big-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 50%;
+    font-weight: 700;
+    background-color: var(--mantine-color-default-hover);
+}
+
+/* state card: tinted border and title, color follows the dot */
+.state-card {
+    --state-color: var(--mantine-color-yellow-6);
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--state-color) 45%, transparent);
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--state-color) 8%, transparent);
+}
+
+.state-card[data-state='connected'] {
+    --state-color: var(--mantine-color-green-6);
+}
+
+.state-card[data-state='blocked'] {
+    --state-color: var(--mantine-color-red-6);
+}
+
+.state-title {
+    color: var(--state-color);
+}
+
+.muted {
+    color: var(--mantine-color-dimmed);
+}

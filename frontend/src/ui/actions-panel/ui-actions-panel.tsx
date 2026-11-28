@@ -1,5 +1,6 @@
-import { Button, Card, Divider, Group, OverflowList, Text, Title, Tooltip } from '@mantine/core';
-import { SaveIcon, ShieldCheckIcon, SortDescIcon } from 'lucide-react';
+import { Button, Card, Group, Text, Tooltip } from '@mantine/core';
+import { ListIcon, SaveIcon, ShieldCheckIcon, SortDescIcon, Undo2Icon } from 'lucide-react';
+import { clsx } from 'clsx';
 import React from 'react';
 import { useTranslate } from '../../translate/i18n';
 import { UIButton } from '../form/button/ui-button';
@@ -10,20 +11,24 @@ import { useFocusControls } from '../interaction/focus-controls/use-focus-contro
 import { FocusScope } from '../interaction/focus/scope/focus-scope';
 import { usePanelControls } from '../layout/hooks/use-panel-controls';
 import { UIActionsDrawerContent, type UIActionsDrawerContentProps } from './drawer/ui-actions-drawer-content';
-import { UIAction } from './ui-action';
+import classes from './ui-actions-panel.module.css';
 
 export type UIActionsPanelProps = UIActionsDrawerContentProps;
 
 export const UIActionsPanel: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave }) => {
     const { panelProps, nodeId, childScopeId, controlIcons } = usePanelControls('actions');
 
-    return <WithControlsIcons placement='out' icons={controlIcons('open')} w='100%'>
+    // floating bar, only while there is something to save
+    if (data.length === 0)
+        return null;
+
+    return <WithControlsIcons placement='out' icons={controlIcons('open')} className={classes.floating}>
         <Card
             orientation='horizontal'
-            w='100%'
-            p='sm'
+            p={8}
             pl='md'
             {...panelProps}
+            className={clsx(classes.bar, panelProps.className)}
         >
             <FocusScope id={childScopeId} parentNodeId={nodeId}>
                 <UIActionsPanelContent
@@ -37,7 +42,7 @@ export const UIActionsPanel: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
 };
 
 const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave }) => {
-    const { t, i18n } = useTranslate();
+    const { t } = useTranslate();
 
     const hasActions = data.length > 0;
 
@@ -76,19 +81,17 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
         ],
     });
 
-    const reversedData = data.reverse();
+    const reversedData = [ ...data ].reverse();
+    const lastIndex = data[ data.length - 1 ]?.index;
 
-    return <Group mih={32} wrap='nowrap' style={{ flexGrow: 1 }}>
-        <Title
-            order={5}
-            lh={1}
-            w={i18n.language === 'en'
-                ? 'min-content'
-                : 94}
-            ta='center'
-        >{t('storage.save-actions.title')}</Title>
-
-        <Divider orientation='vertical' />
+    return <Group gap={8} wrap='nowrap'>
+        <span className={classes.dot} />
+        <Text fw={700} size='sm' style={{ whiteSpace: 'nowrap' }}>
+            {t('storage.save-actions.bar.count', { count: data.length })}
+        </Text>
+        <Text size='sm' c='dimmed' mr={8} visibleFrom='sm' style={{ whiteSpace: 'nowrap' }}>
+            {t('storage.save-actions.bar.not-saved')}
+        </Text>
 
         <DrawerWithControls
             opened={opened}
@@ -119,30 +122,17 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
                     overflow: 'hidden',
                 },
             }}
-            target={<WithControlsIcons
-                placement='out' icons={controlIcons('open')}
-                style={{ flexGrow: 1 }}
-            >
-                <OverflowList
-                    data={reversedData}
+            target={<WithControlsIcons placement='out' icons={controlIcons('open')}>
+                <Button
                     {...focusProps}
                     {...controlProps('open')}
-                    display='flex'
-                    gap='md'
-                    mih={26}
-                    bdrs='xl'
-                    style={{
-                        flexGrow: 1,
-                        alignItems: 'center',
-                        cursor: data.length > 0 ? 'pointer' : undefined,
-                    }}
-                    renderItem={(props, i) => <UIAction key={i} {...props} />}
-                    renderOverflow={(items) => <Button
-                        size='compact-md'
-                    >
-                        {t('storage.save-actions.extra.label', { count: items.length })}
-                    </Button>}
-                />
+                    variant='default'
+                    size='compact-md'
+                    leftSection={<ListIcon />}
+                    onClick={() => setOpened(true)}
+                >
+                    {t('storage.save-actions.bar.view')}
+                </Button>
             </WithControlsIcons>}
             dropdown={<UIActionsDrawerContent
                 data={reversedData}
@@ -151,7 +141,19 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
             />}
         />
 
-        <Divider orientation='vertical' />
+        {lastIndex !== undefined && <Tooltip label={t('storage.save-actions.bar.undo.help')}>
+            <UIButton
+                name='actions-undo'
+                controlLabel={t('storage.save-actions.bar.undo')}
+                variant='default'
+                size='compact-md'
+                leftSection={<Undo2Icon />}
+                onClick={() => onDelete(lastIndex)}
+                noLabelMobileScreen
+            >
+                {t('storage.save-actions.bar.undo')}
+            </UIButton>
+        </Tooltip>}
 
         <Tooltip label={<>
             <ShieldCheckIcon style={{
@@ -167,12 +169,9 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
                 variant='filled'
                 color='primary'
                 size='compact-md'
-                pl='md'
-                pr='lg'
                 leftSection={<SaveIcon />}
                 onClick={onSaveAndClose}
                 disabled={!onSaveAndClose || !hasActions}
-                noLabelMobileScreen
             >
                 {t('action.save')}
             </UIButton>
