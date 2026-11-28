@@ -142,7 +142,7 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
                     position='bottom-end'
                     dropdown={menu}
                 >
-                    <ActionIcon variant='default' size={32} aria-label={t('action.more')}>
+                    <ActionIcon variant='subtle' color='gray' size={32} aria-label={t('action.more')}>
                         <EllipsisVerticalIcon />
                     </ActionIcon>
                 </UIMenu>}

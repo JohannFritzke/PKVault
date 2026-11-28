@@ -19,8 +19,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mantine-spacing-md);
-    padding-bottom: var(--mantine-spacing-lg);
-    border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
 .header-description {
@@ -69,8 +67,9 @@
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--mantine-spacing-md);
+    /* 3 columns on a 1280px window, like the prototype */
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 12px;
 }
 
 .empty {
