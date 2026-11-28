@@ -1,72 +1,78 @@
-import { Alert, Card, Group, InputWrapper, Stack } from '@mantine/core';
-import { PenOffIcon } from 'lucide-react';
+import { Alert, Menu } from '@mantine/core';
+import { ChevronDownIcon, FilePlusIcon, FolderPlusIcon, PenOffIcon, PlusIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslate } from '../../../translate/i18n';
-import { UIGlobsInputAdd, type UIGlobsInputAddProps } from './ui-globs-input-add';
+import { UIMenu } from '../../popover/ui-menu';
+import { UISettingsSection } from '../../settings/section/ui-settings-section';
+import settingsClasses from '../../settings/ui-settings.module.css';
+import { UIButton } from '../button/ui-button';
+import type { UIGlobType } from './util/get-desktop-file-type-infos';
 
-export type UIGlobsInputListProps = Pick<UIGlobsInputAddProps, 'onAdd' | 'disabled'> & {
+export type UIGlobsInputListProps = {
     id: string;
-    labelList: React.ReactNode;
-    labelAddFile: string;
-    labelAddFolder: string;
-    labelAddPath: string;
+    title: React.ReactNode;
+    description: React.ReactNode;
+    addLabel: string;
+    /**
+     * What the add button adds. 'file-folder' asks which one on desktop.
+     */
+    addType: 'file-folder' | 'folder';
+    onAdd: (type: UIGlobType, paths: string[]) => void;
+    disabled?: boolean;
     canUseDesktopFileExplorer?: boolean;
-    results: React.ReactNode;
-    uploadAbbButton?: React.ReactNode;
+    empty: React.ReactNode;
     children: React.ReactNode;
 };
 
+/**
+ * Settings card listing paths: title + add button, then one row per path.
+ */
 export const UIGlobsInputList: React.FC<UIGlobsInputListProps> = ({
-    id, labelList, labelAddFile, labelAddFolder, labelAddPath, onAdd, disabled, canUseDesktopFileExplorer, results, uploadAbbButton, children
+    id, title, description, addLabel, addType, onAdd, disabled, canUseDesktopFileExplorer, empty, children,
 }) => {
     const { t } = useTranslate();
 
-    const addCommonProps = {
-        onAdd,
-        disabled,
-    };
+    const placeholders = {
+        file: './file',
+        folder: './',
+        'file-folder': './file-or-folder',
+    } as const;
 
-    return <Stack id={id}>
-        <InputWrapper
-            label={labelList}
-            description={t('settings.form.globs.help')}
-        />
+    const add = (type: Exclude<UIGlobType, 'exclude'>) => onAdd(type, [ placeholders[ type ] ]);
 
-        {disabled && <Alert variant='outline' color='blue' icon={<PenOffIcon />}>
-            {t('action.edit-not-possible')}
-        </Alert>}
+    const button = (onClick?: () => void, withMenu?: boolean) => <UIButton
+        name={`${id}-add`}
+        controlLabel={addLabel}
+        variant='default'
+        disabled={disabled}
+        onClick={onClick}
+        leftSection={<PlusIcon />}
+        rightSection={withMenu ? <ChevronDownIcon /> : undefined}
+    >
+        {addLabel}
+    </UIButton>;
 
-        <Card withBorder>
-            {React.Children.map(children, (c, i) => c && <Card.Section key={i} withBorder inheritPadding py='md'>{c}</Card.Section>)}
-        </Card>
+    // desktop dialogs pick either a folder or a file: ask which one first
+    const actions = canUseDesktopFileExplorer && addType === 'file-folder'
+        ? <UIMenu position='bottom-end' dropdown={<>
+            <Menu.Item leftSection={<FolderPlusIcon />} onClick={() => add('folder')}>{t('settings.paths.add-folder')}</Menu.Item>
+            <Menu.Item leftSection={<FilePlusIcon />} onClick={() => add('file')}>{t('settings.paths.add-file')}</Menu.Item>
+        </>}>
+            {button(undefined, true)}
+        </UIMenu>
+        : button(() => add(canUseDesktopFileExplorer ? addType : 'file-folder'));
 
-        <Group my='md'>
-            {canUseDesktopFileExplorer
-                ? <>
-                    <UIGlobsInputAdd
-                        name='add-file'
-                        label={labelAddFile}
-                        type='file'
-                        {...addCommonProps}
-                    />
-                    <UIGlobsInputAdd
-                        name='add-folder'
-                        label={labelAddFolder}
-                        type='folder'
-                        {...addCommonProps}
-                    />
-                </>
-                : <>
-                    <UIGlobsInputAdd
-                        name='add-file-or-folder'
-                        label={labelAddPath}
-                        type='file-folder'
-                        {...addCommonProps}
-                    />
-                    {uploadAbbButton}
-                </>}
-        </Group>
+    const rows = React.Children.toArray(children).filter(Boolean);
 
-        {results}
-    </Stack>;
+    return <div id={id}>
+        <UISettingsSection title={title} description={description} actions={actions}>
+            {disabled && <Alert variant='outline' color='blue' icon={<PenOffIcon />} m='md'>
+                {t('action.edit-not-possible')}
+            </Alert>}
+
+            {rows.length > 0
+                ? rows.map((row, i) => <div key={i} className={settingsClasses.listRow}>{row}</div>)
+                : <div className={settingsClasses.listEmpty}>{empty}</div>}
+        </UISettingsSection>
+    </div>;
 };

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type React from 'react';
 import { WithControlsIcons } from '../interaction/controls/icons/with-controls-icons';
 import { FocusScope } from '../interaction/focus/scope/focus-scope';
@@ -31,7 +32,7 @@ export const UISettingsContent: React.FC<UISettingsContentProps> = ({ title, des
             {...panelProps}
         >
             <div className={classes.page}>
-                <div className={classes.column}>
+                <div className={clsx(classes.column, bottom && classes.columnWithBar)}>
                     <header className={classes.pageHeader}>
                         <h1 className={classes.pageTitle}>{title}</h1>
                         {description && <p className={classes.pageDescription}>{description}</p>}

@@ -1,13 +1,10 @@
-import { FileIcon, FolderIcon } from 'lucide-react';
 import type React from "react";
 import { RuntimeSystem } from '../../data/sdk/model';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
 import { useTranslate } from '../../translate/i18n';
 import { UIPathButton } from '../../ui/form/globs-input/ui-path-button';
-import { UIBallIcon } from '../../ui/icon/ui-ball-icon';
 import { UIPathLine } from '../../ui/path/ui-path-line';
 import { UIPopover } from '../../ui/popover/ui-popover';
-import { UISettingsRow } from '../../ui/settings/section/ui-settings-row';
 import { UISettingsSection } from '../../ui/settings/section/ui-settings-section';
 import classes from '../../ui/settings/ui-settings.module.css';
 import { switchUtil } from '../../util/switch-util';
@@ -21,24 +18,27 @@ export const SettingsMainSystem: React.FC = () => {
 
     const appDirectory = settings?.appDirectory ?? '-';
 
+    const row = (label: React.ReactNode, value: React.ReactNode) => <div className={classes.tableRow}>
+        <span className={classes.tableLabel}>{label}</span>
+        <span className={classes.tableValue}>{value}</span>
+    </div>;
+
+    // versions and folders of the app, as a simple table
     return <UISettingsSection>
-        <UISettingsRow icon={<UIBallIcon />} label='PKVault'>
-            <span>v{settings?.version} - {switchUtil(settings?.runtimeSystem ?? 0, {
-                [ RuntimeSystem.UNKNOWN ]: t('settings.system.unknown'),
-                [ RuntimeSystem.DOCKER ]: 'Docker',
-                [ RuntimeSystem.WINDOWS ]: t('settings.system.windows'),
-                [ RuntimeSystem.LINUX ]: t('settings.system.linux'),
-                [ RuntimeSystem.STEAMDECK ]: t('settings.system.steamdeck'),
-                [ RuntimeSystem.MACOS ]: t('settings.system.macos'),
-                [ RuntimeSystem.ANDROID ]: t('settings.system.android'),
-            })}</span>
-        </UISettingsRow>
+        {row('PKVault', <>v{settings?.version} · {switchUtil(settings?.runtimeSystem ?? 0, {
+            [ RuntimeSystem.UNKNOWN ]: t('settings.system.unknown'),
+            [ RuntimeSystem.DOCKER ]: 'Docker',
+            [ RuntimeSystem.WINDOWS ]: t('settings.system.windows'),
+            [ RuntimeSystem.LINUX ]: t('settings.system.linux'),
+            [ RuntimeSystem.STEAMDECK ]: t('settings.system.steamdeck'),
+            [ RuntimeSystem.MACOS ]: t('settings.system.macos'),
+            [ RuntimeSystem.ANDROID ]: t('settings.system.android'),
+        })}</>)}
 
-        <UISettingsRow icon={<img src="https://projectpokemon.org/favicon.ico" />} label='PKHeX'>
-            <span>{settings?.pkhexVersion}</span>
-        </UISettingsRow>
+        {row('PKHeX', settings?.pkhexVersion)}
 
-        <UISettingsRow icon={<FolderIcon />} label={t('settings.relative-paths')}>
+        <div className={classes.tableRow}>
+            <span className={classes.tableLabel}>{t('settings.relative-paths')}</span>
             {settings?.runtimeSystem === RuntimeSystem.ANDROID
                 ? <UIPopover
                     dropdown={<SettingsAndroidDirectory />}
@@ -51,10 +51,11 @@ export const SettingsMainSystem: React.FC = () => {
                     />
                 </UIPopover>
                 : <UIPathLine className={classes.mono}>{appDirectory}</UIPathLine>}
-        </UISettingsRow>
+        </div>
 
-        <UISettingsRow icon={<FileIcon />} label={t('settings.form.config')}>
+        <div className={classes.tableRow}>
+            <span className={classes.tableLabel}>{t('settings.form.config')}</span>
             <UIPathLine className={classes.mono}>{settings?.settingsPath ?? '-'}</UIPathLine>
-        </UISettingsRow>
+        </div>
     </UISettingsSection>;
 };

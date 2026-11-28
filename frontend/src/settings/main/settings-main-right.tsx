@@ -1,4 +1,3 @@
-import { UISettingsSection } from '../../ui/settings/section/ui-settings-section';
 import type React from "react";
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
@@ -16,19 +15,18 @@ export const SettingsMainRight: React.FC = () => {
 
     const [ saveGlobs ] = useWatch({ control: form.control, name: [ 'savE_GLOBS' ] });
 
-    return <UISettingsSection padded>
-        <GlobsInputList
-            labelList={t('settings.form.saves')}
-            labelAddFile={t('settings.form.saves.add-file')}
-            labelAddFolder={t('settings.form.saves.add-folder')}
-            labelAddPath={t('settings.form.saves.add-path')}
-            // {...form.register('savE_GLOBS')}
+    return <GlobsInputList
+            title={t('settings.saves.title')}
+            description={t('settings.saves.description')}
+            addLabel={t('settings.saves.add')}
+            addType='file-folder'
+            empty={t('settings.form.saves.empty')}
+            countLabel={count => t('settings.saves.count', { count })}
             name='savE_GLOBS'
             value={saveGlobs}
             onChange={(value) => form.setValue('savE_GLOBS', value, { shouldDirty: true })}
             disabled={!settings?.canUpdateSettings}
             limit={200}
             extraValue={settings?.canUploadSaves ? settings.savesUploadsPath : undefined}
-        />
-    </UISettingsSection>;
+        />;
 };

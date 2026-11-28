@@ -1,6 +1,3 @@
-import { Group } from '@mantine/core';
-import { UISettingsSection } from '../../ui/settings/section/ui-settings-section';
-import { ExternalLinkIcon } from 'lucide-react';
 import type React from "react";
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
@@ -18,20 +15,17 @@ export const SettingsExternalRight: React.FC = () => {
 
     const [ pkmExternalGlobs ] = useWatch({ control: form.control, name: [ 'pkM_EXTERNAL_GLOBS' ] });
 
-    return <UISettingsSection padded>
-        <GlobsInputList
-            labelList={<Group>
-                {t('settings.form.pkms-external')}
-                <ExternalLinkIcon />
-            </Group>}
-            labelAddFile={t('settings.form.pkms-external.add-file')}
-            labelAddFolder={t('settings.form.pkms-external.add-folder')}
-            labelAddPath={t('settings.form.pkms-external.add-path')}
+    return <GlobsInputList
+            title={t('settings.external.title')}
+            description={t('settings.external.description')}
+            addLabel={t('settings.external.add')}
+            addType='folder'
+            empty={t('settings.external.empty')}
+            countLabel={count => t('settings.external.count', { count })}
             {...form.register('pkM_EXTERNAL_GLOBS')}
             value={pkmExternalGlobs}
             onChange={(value) => form.setValue('pkM_EXTERNAL_GLOBS', value, { shouldDirty: true })}
             disabled={!settings?.canUpdateSettings}
             limit={1200}
-        />
-    </UISettingsSection>;
+        />;
 };

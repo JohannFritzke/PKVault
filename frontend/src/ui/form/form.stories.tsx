@@ -4,7 +4,6 @@ import { UIFileExplorerPopover } from './globs-input/ui-file-explorer-popover';
 import { UIPathButton } from './globs-input/ui-path-button';
 import { UIGlobsInputItem } from './globs-input/ui-globs-input-item';
 import { UIGlobsInputList } from './globs-input/ui-globs-input-list';
-import { UIGlobsInputResults } from './globs-input/ui-globs-input-results';
 import { UISelect } from './select/ui-select';
 import { UISwitch } from './switch/ui-switch';
 import { UITextInput } from './text-input/ui-text-input';
@@ -16,7 +15,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const generatePaths = (base: string, length: number) => new Array(length).fill(0).map((_, i) => `${base}-${i}.sav`);
 
 export const Primary: Story = {
     render: () => <Stack w={500} py='md' m='auto'>
@@ -53,24 +51,20 @@ export const Primary: Story = {
 
         <UIGlobsInputList
             id='saves'
-            labelList='Saves files locations'
-            labelAddFile='Add a save'
-            labelAddFolder='Add a save directory'
-            labelAddPath='Add saves location'
+            title='Save folders and files'
+            description='Where PKVault looks for your saves.'
+            addLabel='Add folder or file'
+            addType='file-folder'
+            empty='No saves'
             onAdd={async (...params) => console.log(...params)}
             canUseDesktopFileExplorer//={false}
-            results={<UIGlobsInputResults
-                name='results'
-                data={generatePaths('c:/abc/def', 100)}
-                showFiles
-            />}
         >
             <UIGlobsInputItem
                 name='1'
                 value={'./**/*.sav'}
                 onRemove={() => console.log('remove')}
                 // disabled={disabled}
-                results={generatePaths('c:/abc/zoo', 100)}
+                count='100 saves'
             >
                 {props => <UIFileExplorerPopover
                     name='1-explorer'
@@ -103,7 +97,7 @@ export const Primary: Story = {
                 value={'./foo/bar.bin'}
                 onRemove={() => console.log('remove')}
                 // disabled={disabled}
-                results={generatePaths('c:/abc/foo', 100)}
+                count='100 saves'
             >
                 {props => <UIFileExplorerPopover
                     name='2-explorer'
@@ -136,7 +130,7 @@ export const Primary: Story = {
                 value={'!./**/*.bin'}
                 onRemove={() => console.log('remove')}
                 // disabled={disabled}
-                results={generatePaths('c:/abc/foo', 100)}
+                count='100 saves'
             >
                 {props => <UIFileExplorerPopover
                     name='3-explorer'

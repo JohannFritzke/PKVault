@@ -1,0 +1,65 @@
+.account {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    padding: 14px 1.25rem;
+}
+
+.avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 50%;
+    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.name {
+    font-weight: 700;
+}
+
+/* the state of the cloud: green when connected, amber when something waits, red when blocked */
+.state {
+    --state-color: var(--mantine-color-yellow-7);
+
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    margin: 0 1.25rem 1rem;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--state-color) 35%, transparent);
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--state-color) 5%, transparent);
+}
+
+.state[data-state="connected"] {
+    --state-color: var(--mantine-color-green-7);
+}
+
+.state[data-state="blocked"] {
+    --state-color: var(--mantine-color-red-7);
+}
+
+.state-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--state-color);
+}
+
+.state-title {
+    font-weight: 700;
+    color: var(--state-color);
+}
+
+.providers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+    padding: 14px 1.25rem;
+    border-top: 1px solid var(--mantine-color-default-border);
+}

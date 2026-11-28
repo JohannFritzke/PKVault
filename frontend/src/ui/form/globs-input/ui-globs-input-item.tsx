@@ -1,11 +1,11 @@
-import { ActionIcon, Group } from '@mantine/core';
-import { FolderIcon, TrashIcon } from 'lucide-react';
+import { ActionIcon, Group, Loader, Tooltip } from '@mantine/core';
+import { FileIcon, FolderIcon, TrashIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslate } from '../../../translate/i18n';
 import { WithControlsIcons } from '../../interaction/controls/icons/with-controls-icons';
 import { getSelectControl } from '../../interaction/focus-controls/common-controls/select-controls';
 import { useFocusControls } from '../../interaction/focus-controls/use-focus-controls';
-import { UIGlobsFileList } from './ui-globs-file-list';
+import classes from '../../settings/ui-settings.module.css';
 import type { UIPathButtonProps } from './ui-path-button';
 import { PathUtil } from './util/path-util';
 
@@ -14,7 +14,10 @@ export type UIGlobsInputItemProps = {
     value: string;
     onRemove?: () => void;
     disabled?: boolean;
-    results: string[];
+    /**
+     * Found files, e.g. "2 saves". Hidden for exclusions.
+     */
+    count?: React.ReactNode;
     isLoading?: boolean;
     hasWarning?: boolean;
     hasError?: boolean;
@@ -23,7 +26,7 @@ export type UIGlobsInputItemProps = {
 };
 
 export const UIGlobsInputItem: React.FC<UIGlobsInputItemProps> = ({
-    name, value, onRemove, results, disabled, isLoading, hasWarning, hasError, openFolder, children,
+    name, value, onRemove, count, disabled, isLoading, hasWarning, hasError, openFolder, children,
 }) => {
     const { t } = useTranslate();
 
@@ -38,21 +41,6 @@ export const UIGlobsInputItem: React.FC<UIGlobsInputItemProps> = ({
                 main: false,
                 label: t('action.select'),
             }),
-            !isLoading && !hasError && !hasWarning && !isExclude && {
-                name: 'list-files' as const,
-                label: '',
-                triggers: {
-                    mouse: {
-                        type: 'mouse',
-                        values: [ 'left-click' ],
-                    },
-                    gamepad: {
-                        type: 'gamepad',
-                        values: [ 'X' ],
-                    },
-                },
-                spread: false,
-            },
             !disabled && onRemove && {
                 name: 'delete' as const,
                 label: t('action.delete'),
@@ -74,37 +62,39 @@ export const UIGlobsInputItem: React.FC<UIGlobsInputItemProps> = ({
         ],
     });
 
-    return <Group {...focusProps} align='center' wrap='nowrap' gap='sm' bdrs='md'>
+    const PathIcon = isDirectory ? FolderIcon : FileIcon;
+
+    return <Group {...focusProps} align='center' wrap='nowrap' gap='sm' bdrs='md' w='100%'>
+        {openFolder && !isExclude && !isGlob
+            ? <Tooltip label={t('settings.paths.open-folder')}>
+                <ActionIcon size='sm' variant='subtle' color='gray' aria-label={t('settings.paths.open-folder')}
+                    onClick={() => openFolder(value, isDirectory)}
+                >
+                    <PathIcon />
+                </ActionIcon>
+            </Tooltip>
+            : <PathIcon className={classes.pathIcon} />}
 
         {children({
             icons: controlIcons('open'),
             ...controlProps('open'),
-            style: { flexGrow: 1, lineBreak: 'anywhere' },
+            style: { flexGrow: 1, minWidth: 0, lineBreak: 'anywhere' },
         })}
 
-        {!isExclude && <UIGlobsFileList
-            results={results}
-            isLoading={isLoading}
-            hasWarning={hasWarning}
-            hasError={hasError}
-            icons={controlIcons('list-files')}
-            {...controlProps('list-files')}
-        />}
-
-        {openFolder && !isExclude && !isGlob && <ActionIcon
-            size="lg" variant="subtle" color="gray"
-            onClick={() => openFolder(value, isDirectory)}
-        >
-            <FolderIcon />
-        </ActionIcon>}
+        {!isExclude && <span className={classes.listCount} data-warning={hasWarning || hasError || undefined}>
+            {isLoading ? <Loader size={12} /> : count}
+        </span>}
 
         <WithControlsIcons placement='out' icons={controlIcons('delete')}>
-            <ActionIcon
-                size="input-xs" variant="subtle" color="gray"
-                {...controlProps('delete')}
-            >
-                <TrashIcon />
-            </ActionIcon>
+            <Tooltip label={t('settings.paths.remove')} disabled={disabled || !onRemove}>
+                <ActionIcon
+                    size='sm' variant='subtle' color='gray'
+                    aria-label={t('settings.paths.remove')}
+                    {...controlProps('delete')}
+                >
+                    <TrashIcon />
+                </ActionIcon>
+            </Tooltip>
         </WithControlsIcons>
     </Group>;
 };

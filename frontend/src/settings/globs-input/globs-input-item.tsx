@@ -12,10 +12,11 @@ export type GlobsInputItemProps = Pick<UIGlobsInputItemProps, 'name' | 'value' |
     & Partial<Pick<FileExplorerPopoverProps, 'onChange'>>
     & {
         limit: number;
+        countLabel: (count: number) => string;
         'data-item-last'?: boolean;
     };
 
-export const GlobsInputItem: React.FC<GlobsInputItemProps> = ({ name, value, onChange, onRemove, limit, disabled, ...rest }) => {
+export const GlobsInputItem: React.FC<GlobsInputItemProps> = ({ name, value, onChange, onRemove, limit, countLabel, disabled, ...rest }) => {
     const desktopMessage = useDesktopMessage();
 
     const isGlob = PathUtil.isGlob(value);
@@ -48,7 +49,7 @@ export const GlobsInputItem: React.FC<GlobsInputItemProps> = ({ name, value, onC
         value={value}
         onRemove={onRemove}
         disabled={disabled}
-        results={data}
+        count={countLabel(data.length)}
         hasError={hasError}
         hasWarning={hasWarning}
         isLoading={isLoading}

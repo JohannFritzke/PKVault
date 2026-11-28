@@ -23,7 +23,10 @@ export const SettingsMainLeft: React.FC = () => {
     const { enableGamepad, toggleGamepad } = useControlsContext();
 
     return <UISettingsSection>
-        <UISettingsRow icon={<GlobeIcon />} forInput='language' label={t('settings.form.language')}>
+        <UISettingsRow icon={<GlobeIcon />} forInput='language'
+            label={t('settings.form.language')}
+            description={t('settings.form.language.description')}
+        >
             <UISelect
                 name='language'
                 controlLabel={t('settings.form.language')}

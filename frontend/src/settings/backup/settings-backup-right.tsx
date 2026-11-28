@@ -1,19 +1,24 @@
-import { EmptyState, Tabs, Tooltip, useMatches } from '@mantine/core';
-import { DatabaseZapIcon, PackageOpenIcon } from 'lucide-react';
-import React from "react";
+import { Tooltip } from '@mantine/core';
+import { ArchiveIcon } from 'lucide-react';
+import type React from "react";
 import { useBackupCreate, useBackupDelete, useBackupGetAll, useBackupRestore } from '../../data/sdk/backup/backup.gen';
-import type { BackupDTO } from '../../data/sdk/model';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
 import { useTranslate } from '../../translate/i18n';
 import { UIButton } from '../../ui/form/button/ui-button';
-import { PathUtil } from '../../ui/form/globs-input/util/path-util';
-import { UIPathLine } from '../../ui/path/ui-path-line';
 import { UIBackupItem } from '../../ui/settings/backups/ui-backup-item';
-import { UIBackupList } from '../../ui/settings/backups/ui-backup-list';
-import { UIBackupsTabList } from '../../ui/settings/backups/ui-backups-tab-list';
+import { UISettingsSection } from '../../ui/settings/section/ui-settings-section';
 import classes from '../../ui/settings/ui-settings.module.css';
 import { renderDate, renderTime } from '../../util/render-date-time';
-import { BackupLineForm } from './backup-line-form';
+
+/** Names the backend gives to the backups it creates by itself. */
+const reasonKeys = {
+    backup_before_save: 'settings.backups.reason.before-save',
+    backup_manually: 'settings.backups.reason.manual',
+    backup_before_restore: 'settings.backups.reason.before-restore',
+    before_cloud_sync: 'settings.backups.reason.before-sync',
+} as const;
+
+const isKnownReason = (name: string): name is keyof typeof reasonKeys => name in reasonKeys;
 
 export const SettingsBackupRight: React.FC = () => {
     const { t } = useTranslate();
@@ -27,79 +32,59 @@ export const SettingsBackupRight: React.FC = () => {
     const backupRestoreMutation = useBackupRestore();
     const backupDeleteMutation = useBackupDelete();
 
+    const today = renderDate(new Date());
+
     const sortedBackups = [ ...backupQuery.data?.data ?? [] ]
-        .sort((a, b) => a.createdAt < b.createdAt ? 1 : -1)
-        .map(backup => {
-            const createdAtDate = new Date(backup.createdAt);
+        .sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
 
-            return {
-                backup,
-                createdAtDateStr: renderDate(createdAtDate),
-                createdAtTimeStr: renderTime(createdAtDate),
-            };
-        });
+    const renderWhen = (createdAt: string) => {
+        const date = new Date(createdAt);
+        const time = renderTime(date).slice(0, 5);
+        const day = renderDate(date);
+        return day === today
+            ? t('settings.backups.today', { time })
+            : `${day}, ${time}`;
+    };
 
-    const days = [ ...new Set(sortedBackups.map(backup => backup.createdAtDateStr)) ];
-
-    const [ selectedDay, setSelectedDay ] = React.useState(days[ 0 ]);
-
-    const getItemChildren = useMatches({
-        base: (_: BackupDTO): React.ReactNode => null,
-        sm: (backup: BackupDTO) => <BackupLineForm
-            createdAt={backup.createdAt}
-            name={backup.name}
-            disabled={settings?.demoMode}
-        />,
-    });
-
-    return <UIBackupList
-        title={t('settings.backups.1.label')}
-        description={<UIPathLine className={classes.mono}>{settings?.settingsMutable.backuP_PATH ?? '-'}</UIPathLine>}
-        actions={<Tooltip
-            label={t('action.not-possible')}
-            disabled={settings?.canCreateBackup}
-        >
-            <UIButton
-                name='create-backup'
-                controlLabel={t('action.select')}
-                onClick={() => backupCreateMutation.mutateAsync()}
-                disabled={!settings?.canCreateBackup}
-                loading={backupCreateMutation.isPending}
-                variant='filled'
-                leftSection={<DatabaseZapIcon />}
+    return <>
+        <UISettingsSection
+            title={t('settings.backups.title')}
+            description={<>
+                {t('settings.backups.description')}{' '}
+                <span className={classes.mono}>{settings?.settingsMutable.backuP_PATH ?? '-'}</span>
+            </>}
+            actions={<Tooltip
+                label={t('action.not-possible')}
+                disabled={settings?.canCreateBackup}
             >
-                {t('settings.backups.create')}
-            </UIButton>
-        </Tooltip>}
-        tabs={days.length > 0 && <UIBackupsTabList
-            value={selectedDay ?? ''}
-            onSelect={setSelectedDay}
-            scopeId='settings-content'
+                <UIButton
+                    name='create-backup'
+                    controlLabel={t('settings.backups.create')}
+                    onClick={() => backupCreateMutation.mutateAsync()}
+                    disabled={!settings?.canCreateBackup}
+                    loading={backupCreateMutation.isPending}
+                    leftSection={<ArchiveIcon />}
+                >
+                    {t('settings.backups.create')}
+                </UIButton>
+            </Tooltip>}
         >
-            {days.map(day => <Tabs.Tab key={day} value={day} py='sm' px='md'>
-                {day}
-            </Tabs.Tab>)}
-        </UIBackupsTabList>}
-        empty={sortedBackups.length === 0 && <EmptyState
-            size='sm'
-            py='xl'
-            icon={<PackageOpenIcon />}
-            title={t('settings.backups.empty')}
-        />}
-    >
-        {sortedBackups
-            .filter(bkp => bkp.createdAtDateStr === selectedDay)
-            .map(({ backup }, i) => <UIBackupItem
+            {sortedBackups.length === 0 && <div className={classes.listEmpty}>
+                {t('settings.backups.empty')}
+            </div>}
+
+            {sortedBackups.map((backup, i) => <UIBackupItem
                 key={backup.filepath}
                 order={i}
-                createdAt={backup.createdAt}
-                filename={PathUtil.getFileName(backup.filepath)}
+                date={renderWhen(backup.createdAt)}
+                reason={isKnownReason(backup.name) ? t(reasonKeys[ backup.name ]) : backup.name}
                 path={backup.filepath}
                 onRestore={() => backupRestoreMutation.mutateAsync({ params: { createdAt: backup.createdAt } })}
                 onDelete={() => backupDeleteMutation.mutateAsync({ params: { createdAt: backup.createdAt } })}
                 disabled={settings?.demoMode}
-            >
-                {getItemChildren(backup)}
-            </UIBackupItem>)}
-    </UIBackupList>;
+            />)}
+        </UISettingsSection>
+
+        <p className={classes.note}>{t('settings.backups.hint')}</p>
+    </>;
 };

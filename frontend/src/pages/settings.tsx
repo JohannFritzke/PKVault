@@ -1,3 +1,4 @@
+import { Text } from '@mantine/core';
 import { SaveIcon } from 'lucide-react';
 import React from "react";
 import { FormProvider, useForm } from 'react-hook-form';
@@ -6,12 +7,9 @@ import { useSettingsEdit, useSettingsGet } from '../data/sdk/settings/settings.g
 import { withErrorCatcher } from '../error/with-error-catcher';
 import { Route } from '../routes/settings';
 import { SettingsAboutLeft } from '../settings/about/settings-about-left';
-import { SettingsAboutRight } from '../settings/about/settings-about-right';
-import { SettingsBackupLeft } from '../settings/backup/settings-backup-left';
 import { SettingsBackupRight } from '../settings/backup/settings-backup-right';
 import { SettingsCloudAccount } from '../settings/cloud/settings-cloud-account';
 import { SettingsCloudInfo } from '../settings/cloud/settings-cloud-info';
-import { SettingsExternalLeft } from '../settings/external/settings-external-left';
 import { SettingsExternalRight } from '../settings/external/settings-external-right';
 import { SettingsMainLeft } from '../settings/main/settings-main-left';
 import { SettingsMainRight } from '../settings/main/settings-main-right';
@@ -19,6 +17,7 @@ import { SettingsMainSystem } from '../settings/main/settings-main-system';
 import { useTranslate } from '../translate/i18n';
 import { UIButton } from '../ui/form/button/ui-button';
 import { UISettingsContent } from '../ui/settings/ui-settings-content';
+import classes from '../ui/settings/ui-settings.module.css';
 import { switchUtil } from '../util/switch-util';
 
 export type SettingsFormData = Omit<SettingsMutableDTO, 'savE_GLOBS' | 'pkM_EXTERNAL_GLOBS'> & {
@@ -74,35 +73,30 @@ export const SettingsPage: React.FC = withErrorCatcher('default', () => {
       form.reset(settingsToFormData(nextSettingsMutable), { keepDefaultValues: false });
   });
 
+  const dirtyCount = Object.keys(form.formState.dirtyFields).length;
+
   const { title, description, content } = switchUtil(subMenu, {
     main: () => ({
       title: t('settings.sub.main'),
-      description: undefined,
+      description: t('settings.sub.main.description'),
       content: <>
         <SettingsMainLeft />
         <SettingsMainRight />
-        <SettingsMainSystem />
       </>,
     }),
     "external-pkms": () => ({
       title: t('settings.sub.external'),
-      description: t('settings.external.1.description'),
-      content: <>
-        <SettingsExternalLeft />
-        <SettingsExternalRight />
-      </>,
+      description: t('settings.sub.external.description'),
+      content: <SettingsExternalRight />,
     }),
     backups: () => ({
       title: t('settings.sub.backups'),
-      description: undefined,
-      content: <>
-        <SettingsBackupRight />
-        <SettingsBackupLeft />
-      </>,
+      description: t('settings.sub.backups.description'),
+      content: <SettingsBackupRight />,
     }),
     cloud: () => ({
       title: t('settings.sub.cloud'),
-      description: t('cloud.description'),
+      description: t('settings.sub.cloud.description'),
       content: <>
         <SettingsCloudAccount />
         <SettingsCloudInfo />
@@ -110,40 +104,44 @@ export const SettingsPage: React.FC = withErrorCatcher('default', () => {
     }),
     about: () => ({
       title: t('settings.sub.about'),
-      description: t('settings.about.1.description'),
+      description: t('settings.sub.about.description'),
       content: <>
+        <SettingsMainSystem />
         <SettingsAboutLeft />
-        <SettingsAboutRight />
       </>,
     }),
   })();
 
+  // unsaved changes: a bar floating at the bottom, only while the form is dirty
   return <FormProvider {...form}>
     <UISettingsContent
       key={subMenu}
       onSubmit={submit}
       title={title}
       description={description}
-      bottom={subMenu !== 'about' && subMenu !== 'cloud' && <>
+      bottom={form.formState.isDirty && <>
+        <span className={classes.bottomDot} />
+        <Text fw={700} size='sm'>{t('settings.dirty.count', { count: Math.max(dirtyCount, 1) })}</Text>
+        <span className={classes.bottomWhere}>{t('settings.dirty.where')}</span>
+
         <UIButton
           name='cancel'
-          controlLabel={t('action.cancel')}
+          controlLabel={t('settings.dirty.discard')}
           onClick={() => form.reset(defaultValue)}
-          disabled={!form.formState.isDirty}
         >
-          {t('action.cancel')}
+          {t('settings.dirty.discard')}
         </UIButton>
 
         <UIButton
           name='submit'
-          controlLabel={t('action.submit')}
+          controlLabel={t('settings.dirty.save')}
           type='submit'
           variant='filled'
           leftSection={<SaveIcon />}
           loading={settingsMutation.isPending}
-          disabled={settings?.demoMode || !form.formState.isDirty}
+          disabled={settings?.demoMode}
         >
-          {t('action.submit')}
+          {t('settings.dirty.save')}
         </UIButton>
       </>}
     >

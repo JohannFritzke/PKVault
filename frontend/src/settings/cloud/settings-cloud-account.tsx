@@ -1,21 +1,19 @@
-import { Alert, Anchor, Badge, Group, Loader, Text } from '@mantine/core';
-import { CloudUploadIcon, LogInIcon, LogOutIcon, RefreshCwIcon, ServerIcon, UserRoundIcon } from 'lucide-react';
+import { Anchor, Group, Loader, Text } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
+import { CloudIcon, LogInIcon, LogOutIcon, RefreshCwIcon } from 'lucide-react';
 import React from 'react';
-import { useCloudLogin, useCloudLogout, useCloudStatus, useCloudSync } from '../../data/sdk/cloud/cloud.gen';
-import { CloudApprovalNotice } from '../../cloud/cloud-approval-notice';
 import { cloudProviderLabel } from '../../cloud/cloud-provider-label';
-import { CloudSessionExpiredNotice } from '../../cloud/cloud-session-expired-notice';
-import { BackupProviderPushState, CloudAccountStatus, CloudLoginError, CloudLoginState, CloudSyncError, CloudSyncState, type CloudStatusDTO } from '../../data/sdk/model';
+import { getProfileState } from '../../cloud/get-profile-state';
+import { useCloudLogin, useCloudLogout, useCloudStatus, useCloudSync } from '../../data/sdk/cloud/cloud.gen';
+import { BackupProviderPushState, CloudLoginError, CloudLoginState, CloudSyncError, CloudSyncState, type CloudStatusDTO } from '../../data/sdk/model';
 import { useTranslate } from '../../translate/i18n';
 import { UIButton } from '../../ui/form/button/ui-button';
-import { UISettingsRow } from '../../ui/settings/section/ui-settings-row';
 import { UISettingsSection } from '../../ui/settings/section/ui-settings-section';
 import classes from '../../ui/settings/ui-settings.module.css';
 import { renderDate, renderTime } from '../../util/render-date-time';
+import cloudClasses from './settings-cloud-account.module.css';
 
 const providers = [ 'google', 'github' ] as const;
-
-const providerLabel = cloudProviderLabel;
 
 const isBusy = (status?: CloudStatusDTO) => status?.loginState === CloudLoginState.WAITING_BROWSER
     || status?.backupState === BackupProviderPushState.PENDING
@@ -23,10 +21,11 @@ const isBusy = (status?: CloudStatusDTO) => status?.loginState === CloudLoginSta
     || status?.syncState === CloudSyncState.PULLING;
 
 /**
- * Cloud account: login with Google/GitHub on the PokéHome server, and the state of backup uploads.
+ * Cloud account: who is connected, a colored box with the state of the cloud, login, and the server.
  */
 export const SettingsCloudAccount: React.FC = () => {
     const { t } = useTranslate();
+    const queryClient = useQueryClient();
 
     const statusQuery = useCloudStatus({
         query: {
@@ -40,6 +39,13 @@ export const SettingsCloudAccount: React.FC = () => {
     const syncMutation = useCloudSync();
 
     const [ authUrl, setAuthUrl ] = React.useState<string>();
+
+    // logged back in: trades, profile button etc. read the cloud state too
+    const loggedIn = !!status?.loggedIn;
+    React.useEffect(() => {
+        if (loggedIn)
+            void queryClient.invalidateQueries();
+    }, [ loggedIn, queryClient ]);
 
     const login = async (provider: string) => {
         const result = await loginMutation.mutateAsync({ data: { provider } });
@@ -66,13 +72,11 @@ export const SettingsCloudAccount: React.FC = () => {
         </UISettingsSection>;
     }
 
+    const state = getProfileState(status);
+    const known = state !== 'local';
     const waiting = status.loginState === CloudLoginState.WAITING_BROWSER;
 
-    // expired: the account is still known, "Log in again" (same provider) replaces the login section
-    const expired = !status.loggedIn && status.sessionExpired && !!status.provider;
-    const known = status.loggedIn || expired;
-
-    const loginErrorText = status.loginState === CloudLoginState.ERROR && status.loginError !== undefined && !expired
+    const loginErrorText = status.loginState === CloudLoginState.ERROR && status.loginError !== undefined && state === 'local'
         ? {
             [ CloudLoginError.TIMEOUT ]: t('cloud.login.error.timeout'),
             [ CloudLoginError.DENIED ]: t('cloud.login.error.denied'),
@@ -133,95 +137,143 @@ export const SettingsCloudAccount: React.FC = () => {
             : t('cloud.sync.never');
     };
 
+    const provider = status.provider ? cloudProviderLabel(status.provider) : undefined;
+
+    const box = {
+        connected: {
+            title: t('cloud.state.connected.title'),
+            text: <>
+                <div>{renderBackup()}</div>
+                {renderSync()}
+            </>,
+            action: <UIButton
+                name='cloud-sync'
+                controlLabel={t('cloud.sync.now')}
+                onClick={syncNow}
+                loading={syncMutation.isPending}
+                disabled={status.syncState === CloudSyncState.CHECKING || status.syncState === CloudSyncState.PULLING}
+                leftSection={<RefreshCwIcon />}
+            >
+                {t('cloud.sync.now')}
+            </UIButton>,
+        },
+        local: {
+            title: t('cloud.profile.local.title'),
+            text: t('cloud.state.local.description'),
+            action: null,
+        },
+        expired: {
+            title: t('cloud.profile.expired.title'),
+            text: t('cloud.state.expired.description'),
+            action: status.provider && <UIButton
+                name='cloud-relogin'
+                controlLabel={t('cloud.profile.relogin')}
+                onClick={() => login(status.provider!)}
+                loading={loginMutation.isPending}
+                leftSection={<LogInIcon />}
+                variant='filled'
+            >
+                {t('cloud.profile.relogin')}
+            </UIButton>,
+        },
+        pending: {
+            title: t('cloud.approval.pending.title'),
+            text: t('cloud.profile.pending.description'),
+            action: <UIButton
+                name='cloud-check'
+                controlLabel={t('cloud.approval.check')}
+                onClick={() => statusQuery.refetch()}
+                loading={statusQuery.isFetching}
+                leftSection={<RefreshCwIcon />}
+            >
+                {t('cloud.approval.check')}
+            </UIButton>,
+        },
+        blocked: {
+            title: t('cloud.approval.blocked.title'),
+            text: t('cloud.approval.blocked.description'),
+            action: null,
+        },
+    }[ state ];
+
+    const sub = known && provider
+        ? [
+            t('cloud.account.signed-in', { provider }),
+            state === 'connected' && t('cloud.account.approved'),
+        ].filter(Boolean).join(' · ')
+        : t('cloud.account.none');
+
     return <>
-        <UISettingsSection
-            title={t('cloud.account.title')}
-            description={t('cloud.account.description')}
-            actions={known && <UIButton
-                name='cloud-logout'
-                controlLabel={t('cloud.logout')}
-                onClick={logout}
-                loading={logoutMutation.isPending}
-                leftSection={<LogOutIcon />}
-            >
-                {t('cloud.logout')}
-            </UIButton>}
-        >
-            <UISettingsRow icon={<UserRoundIcon />}
-                label={t('cloud.account.label')}
-                description={known
-                    ? [ status.userName, status.userEmail ].filter(Boolean).join(' · ') || '-'
-                    : t('cloud.account.logged-out')}
-            >
-                {known && status.provider && <Badge variant='default'>
-                    {t('cloud.account.via', { provider: providerLabel(status.provider) })}
-                </Badge>}
-            </UISettingsRow>
+        <UISettingsSection>
+            <div className={cloudClasses.account}>
+                <div className={cloudClasses.avatar}>
+                    {known ? (status.userName?.[ 0 ] ?? '?').toUpperCase() : '?'}
+                </div>
 
-            {expired && <CloudSessionExpiredNotice />}
+                <div className={classes.listGrow}>
+                    <div className={cloudClasses.name}>
+                        {known ? status.userName || status.userEmail || '-' : t('cloud.profile.local.name')}
+                    </div>
+                    <div className={classes.rowDescription}>{sub}</div>
+                </div>
 
-            {status.loggedIn && status.accountStatus !== undefined && status.accountStatus !== CloudAccountStatus.APPROVED
-                && <CloudApprovalNotice accountStatus={status.accountStatus} />}
-
-            {status.loggedIn && <UISettingsRow icon={<CloudUploadIcon />}
-                label={t('cloud.backup.label')}
-                description={renderBackup()}
-            />}
-
-            {status.loggedIn && <UISettingsRow icon={<RefreshCwIcon />}
-                label={t('cloud.sync.label')}
-                description={renderSync()}
-            >
-                <UIButton
-                    name='cloud-sync'
-                    controlLabel={t('cloud.sync.now')}
-                    onClick={syncNow}
-                    loading={syncMutation.isPending}
-                    disabled={status.syncState === CloudSyncState.CHECKING || status.syncState === CloudSyncState.PULLING}
-                    leftSection={<RefreshCwIcon />}
+                {known && <UIButton
+                    name='cloud-logout'
+                    controlLabel={t('cloud.profile.logout')}
+                    onClick={logout}
+                    loading={logoutMutation.isPending}
+                    leftSection={<LogOutIcon />}
+                    c='dimmed'
                 >
-                    {t('cloud.sync.now')}
-                </UIButton>
-            </UISettingsRow>}
+                    {t('cloud.profile.logout')}
+                </UIButton>}
+            </div>
 
-            <UISettingsRow icon={<ServerIcon />}
-                label={t('cloud.server.label')}
-                description={<span className={classes.mono}>{status.serverUrl}</span>}
-            />
+            <div className={cloudClasses.state} data-state={state}>
+                <CloudIcon className={cloudClasses.stateIcon} />
+
+                <div className={classes.listGrow}>
+                    <div className={cloudClasses.stateTitle}>{box.title}</div>
+                    <div className={classes.rowDescription}>{box.text}</div>
+
+                    {waiting && <Group gap='xs' mt={6} fz='sm'>
+                        <Loader size='xs' />
+                        {t('cloud.login.waiting', { provider: cloudProviderLabel(status.loginProvider) })}
+                        {authUrl && <Anchor href={authUrl} target='_blank' rel='noopener' fz='sm'>{t('cloud.login.open-link')}</Anchor>}
+                    </Group>}
+
+                    {loginErrorText && <Text size='sm' c='yellow' mt={6}>
+                        {loginErrorText}
+                        {status.loginErrorDetail && <Text span size='xs' c='dimmed' className={classes.mono}> {status.loginErrorDetail}</Text>}
+                    </Text>}
+                </div>
+
+                {box.action}
+            </div>
+
+            {!known && <div className={cloudClasses.providers}>
+                <div className={classes.rowDescription}>{t('cloud.login.same-provider')}</div>
+
+                <Group gap='sm'>
+                    {providers.map((provider, i) => <UIButton
+                        key={provider}
+                        name={`cloud-login-${provider}`}
+                        controlLabel={t('cloud.login.with', { provider: cloudProviderLabel(provider) })}
+                        onClick={() => login(provider)}
+                        loading={loginMutation.isPending && loginMutation.variables?.data.provider === provider}
+                        disabled={loginMutation.isPending}
+                        variant={i === 0 ? 'filled' : 'default'}
+                        leftSection={<LogInIcon />}
+                    >
+                        {t('cloud.login.with', { provider: cloudProviderLabel(provider) })}
+                    </UIButton>)}
+                </Group>
+            </div>}
+
+            <div className={classes.tableRow}>
+                <span className={classes.tableLabel}>{t('cloud.server.label')}</span>
+                <span className={classes.mono}>{status.serverUrl}</span>
+            </div>
         </UISettingsSection>
-
-        {!known && <UISettingsSection
-            title={t('cloud.login.title')}
-            description={t('cloud.login.same-provider')}
-            padded
-        >
-            <Group gap='sm'>
-                {providers.map(provider => <UIButton
-                    key={provider}
-                    name={`cloud-login-${provider}`}
-                    controlLabel={t('cloud.login.with', { provider: providerLabel(provider) })}
-                    onClick={() => login(provider)}
-                    loading={loginMutation.isPending && loginMutation.variables?.data.provider === provider}
-                    disabled={loginMutation.isPending}
-                    variant={waiting && status.loginProvider === provider ? 'filled' : 'default'}
-                    leftSection={<LogInIcon />}
-                >
-                    {t('cloud.login.with', { provider: providerLabel(provider) })}
-                </UIButton>)}
-            </Group>
-
-            {waiting && <Alert variant='outline' color='gray' mt='md' icon={<Loader size='xs' />}>
-                {t('cloud.login.waiting', { provider: providerLabel(status.loginProvider) })}
-                {authUrl && <>
-                    {' '}
-                    <Anchor href={authUrl} target='_blank' rel='noopener'>{t('cloud.login.open-link')}</Anchor>
-                </>}
-            </Alert>}
-
-            {loginErrorText && <Alert variant='outline' color='yellow' mt='md'>
-                {loginErrorText}
-                {status.loginErrorDetail && <Text size='xs' c='dimmed' mt={4} className={classes.mono}>{status.loginErrorDetail}</Text>}
-            </Alert>}
-        </UISettingsSection>}
     </>;
 };

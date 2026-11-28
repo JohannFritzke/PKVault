@@ -20,7 +20,7 @@ type UISettingsSectionProps = {
 export const UISettingsSection: React.FC<UISettingsSectionProps> = ({ title, description, actions, padded, children }) => {
     const hasHeader = Boolean(title || description || actions);
 
-    return <Card className={classes.section} p={0} radius='lg' shadow='none'>
+    return <Card className={classes.section} p={0} radius={6} shadow='none'>
         {hasHeader && <div className={classes.sectionHeader}>
             <div className={classes.sectionHeading}>
                 {title && <h2 className={classes.sectionTitle}>{title}</h2>}

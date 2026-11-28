@@ -1,31 +1,27 @@
-import { EmptyState } from '@mantine/core';
-import { PackageOpenIcon } from 'lucide-react';
 import React from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { DesktopMessageType } from '../../data/sdk/model';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
-import { SavesUploadButton } from '../../saves/saves-upload-popover/saves-upload-button';
-import { useTranslate } from '../../translate/i18n';
 import { UIGlobsInputList, type UIGlobsInputListProps } from '../../ui/form/globs-input/ui-globs-input-list';
 import { getDesktopFileTypeInfos } from '../../ui/form/globs-input/util/get-desktop-file-type-infos';
 import { GlobsInputItem } from './globs-input-item';
-import { GlobsInputResults } from './globs-input-results';
 import { useDesktopMessage } from './hooks/use-desktop-message';
-import { filterIsDefined } from '../../util/filter-is-defined';
 
 export type GlobsInputListProps = Partial<Omit<UseFormRegisterReturn, 'onChange'>>
-    & Pick<UIGlobsInputListProps, 'labelList' | 'labelAddFile' | 'labelAddFolder' | 'labelAddPath'>
+    & Pick<UIGlobsInputListProps, 'title' | 'description' | 'addLabel' | 'addType' | 'empty'>
     & {
         name: string;
         value: string;
         onChange: (value: string) => void;
         limit: number;
+        /**
+         * Shown per path, e.g. "2 saves".
+         */
+        countLabel: (count: number) => string;
         extraValue?: string;
     };
 
-export const GlobsInputList: React.FC<GlobsInputListProps> = ({ name, value, onChange, limit, disabled, extraValue, ...rest }) => {
-    const { t } = useTranslate();
-
+export const GlobsInputList: React.FC<GlobsInputListProps> = ({ name, value, onChange, limit, countLabel, disabled, extraValue, title, description, addLabel, addType, empty }) => {
     const settingsQuery = useSettingsGet();
 
     const desktopMessage = useDesktopMessage();
@@ -36,6 +32,11 @@ export const GlobsInputList: React.FC<GlobsInputListProps> = ({ name, value, onC
 
     return <UIGlobsInputList
         id={id}
+        title={title}
+        description={description}
+        addLabel={addLabel}
+        addType={addType}
+        empty={empty}
         onAdd={async (type, newValue) => {
 
             if (desktopMessage.fileExplore) {
@@ -69,22 +70,13 @@ export const GlobsInputList: React.FC<GlobsInputListProps> = ({ name, value, onC
         }}
         disabled={disabled}
         canUseDesktopFileExplorer={settingsQuery.data?.data.canUseDesktopFileExplorer}
-        uploadAbbButton={<SavesUploadButton
-            disabled={disabled}
-            size='compact-sm'
-            style={{ flexGrow: 1 }}
-        />}
-        results={<GlobsInputResults
-            values={[ extraValue, ...splittedValue ].filter(filterIsDefined)}
-            limit={limit * 2}
-        />}
-        {...rest}
     >
         {extraValue && <GlobsInputItem
             name='extra-value'
             value={extraValue}
             disabled
             limit={limit}
+            countLabel={countLabel}
         />}
 
         {splittedValue.map((value, i) => <GlobsInputItem key={i}
@@ -102,13 +94,8 @@ export const GlobsInputList: React.FC<GlobsInputListProps> = ({ name, value, onC
             }}
             disabled={disabled}
             limit={limit}
+            countLabel={countLabel}
             data-item-last={(i === splittedValue.length - 1) || undefined}
         />)}
-
-        {splittedValue.length === 0 && !extraValue && <EmptyState
-            size='sm'
-            icon={<PackageOpenIcon />}
-            title={t('settings.form.saves.empty')}
-        />}
     </UIGlobsInputList>;
 };
