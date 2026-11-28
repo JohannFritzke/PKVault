@@ -20,7 +20,7 @@ export const UITimelineAction: React.FC<UITimelineActionProps> = ({ type, label,
     const popover = usePopover();
 
     return <Timeline.Item
-        title={<Group>
+        title={<Group gap='sm' wrap='nowrap'>
             {label}
 
             <Divider style={{ flexGrow: 1 }} />
@@ -37,17 +37,15 @@ export const UITimelineAction: React.FC<UITimelineActionProps> = ({ type, label,
                 nested
             >
                 <UIActionIcon
-                    variant='filled'
+                    variant='subtle'
                     color='red'
-                    p={0}
+                    size={26}
                     name={`action-${index}`}
                     controlLabel={`Action ${index}`}
                     disabled={([
                         DataActionType.DATA_NORMALIZE,
                         DataActionType.UPDATE_EXTERNAL_PKM,
                     ] as DataActionType[]).includes(type)}
-                    h='1rem'
-                    mt={-8}
                 >
                     <TrashIcon />
                 </UIActionIcon>

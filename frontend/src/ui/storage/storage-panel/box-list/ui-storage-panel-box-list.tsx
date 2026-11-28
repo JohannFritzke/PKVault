@@ -104,7 +104,7 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
                 <ChevronRightIcon />
             </UIActionIcon>}
             renderTab={renderTab}
-            renderExpanded={(data, opt) => <Group py='md' px='xs' data-expanded-overlay>
+            renderExpanded={(data, opt) => <Group p='md' gap='md' data-expanded-overlay>
                 {renderExpanded?.(data, opt)}
 
                 {onCreate && <Tooltip label={t('storage.box.create')}>

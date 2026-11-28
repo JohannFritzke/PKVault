@@ -21,7 +21,7 @@ export const UIActionsDrawerContent: React.FC<UIActionsDrawerContentProps> = ({ 
         <UISpriteSizeWrapper
             speciesSize='xs'
             component={Timeline}
-            bulletSize={16} lineWidth={2} color='red' py='md' style={{
+            bulletSize={16} lineWidth={2} color='red' py='md' pr='xs' style={{
                 flexGrow: 1,
                 overflow: 'auto',
             }}

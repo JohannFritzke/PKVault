@@ -34,8 +34,8 @@ export const UIBankList: React.FC<UIBankListProps> = ({ onCreate, renderExpanded
             onToggle={opt.toggle}
         />}
         renderExpanded={(data, opt) => <Group
-            p='sm'
-            gap='sm'
+            p='md'
+            gap='md'
             data-expanded-overlay
             // picking a bank (a link) closes the dropdown
             onClick={e => {
