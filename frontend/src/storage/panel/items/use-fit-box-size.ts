@@ -3,6 +3,9 @@ import React from 'react';
 /** sprite size at multiplier 1 (px) */
 const spriteBase = 96;
 
+/** share of the panel the box takes (1 = fills it) */
+const fitRatio = 0.8;
+
 /**
  * Square box slots as big as the panel allows: the biggest sprite multiplier with which
  * a box of `cols` x `rows` slots fits in the area around the grid (its parent, minus padding).
@@ -34,9 +37,9 @@ export const useFitBoxSize = (cols: number | undefined, rows: number | undefined
                 (height - (rows - 1) * gap) / (rows * spriteBase),
             );
 
-            // a hair smaller than the exact fit, so rounding never brings a scrollbar
+            // 80% of the exact fit: big slots, with some air around the box
             setMultiplier(fit > 0
-                ? Math.min(2, Math.max(0.5, Math.floor(fit * 100) / 100 - 0.01))
+                ? Math.min(2, Math.max(0.5, Math.floor(fit * fitRatio * 100) / 100))
                 : undefined);
         });
         // the observer also fires once right away with the current size
