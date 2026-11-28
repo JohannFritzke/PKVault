@@ -186,7 +186,7 @@ export const baseTheme = {
   },
   fontSizes: {
     xs: rem(11),
-    sm: rem(12),
+    sm: rem(13),
     md: rem(14),
     lg: rem(16),
     xl: rem(20),

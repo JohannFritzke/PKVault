@@ -73,3 +73,10 @@
     border-radius: 4px;
     background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
 }
+
+/* header icon buttons (reload, theme, settings, help…): 18px icons */
+/* stylelint-disable-next-line selector-class-pattern */
+.ui-header :global(.mantine-ActionIcon-root) > :global(svg.lucide) {
+    width: 18px;
+    height: 18px;
+}

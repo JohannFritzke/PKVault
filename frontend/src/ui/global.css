@@ -90,3 +90,8 @@ svg.lucide {
   border-color: var(--mantine-color-default-border);
   background-color: transparent;
 }
+
+/* icons next to a button label: 14px, like the prototype */
+.mantine-Button-section {
+  font-size: 14px;
+}
