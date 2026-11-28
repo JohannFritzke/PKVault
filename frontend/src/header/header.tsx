@@ -141,12 +141,9 @@ export const Header: React.FC = () => {
             <CloudProfileButton />
         </Group>}
         sub={switchUtil(value, {
-            'storage': () => <Group wrap='nowrap' align='flex-start' gap='sm' style={{ flexGrow: 1, overflow: 'hidden' }}>
+            // boxes size themselves to the panel: no sprite size control here
+            'storage': () => <Group wrap='nowrap' align='center' gap='sm' style={{ flexGrow: 1 }}>
                 <BankList />
-                <UISpriteSizingButton
-                    localStorageKey='storage-sprite-size'
-                    ml='auto'
-                />
             </Group>,
             'pokedex': () => <Group wrap='nowrap' align='flex-start' gap='sm' style={{ flexGrow: 1 }}>
                 <UISpriteSizingButton

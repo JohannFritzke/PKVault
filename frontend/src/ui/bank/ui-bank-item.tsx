@@ -1,5 +1,5 @@
 import { Group } from '@mantine/core';
-import { ExternalLinkIcon, StarIcon } from 'lucide-react';
+import { ChevronDownIcon, ExternalLinkIcon, StarIcon } from 'lucide-react';
 import { useDragSubmitting } from '../interaction/move/hooks/use-drag-submitting';
 import { useDroppable } from '../interaction/move/hooks/use-droppable';
 import type { UISubHeaderTabsData } from '../layout/header/sub-header/ui-sub-header';
@@ -9,9 +9,12 @@ export type UIBankItemProps<C = unknown> = UISubHeaderTabsData & {
     container: C;
     isDefault?: boolean;
     isExternal?: boolean;
+    /** current bank: the button that opens the bank dropdown */
+    selected?: boolean;
+    onToggle?: () => void;
 };
 
-export const UIBankItem: React.FC<UIBankItemProps> = ({ container, isDefault, isExternal, ...rest }) => {
+export const UIBankItem: React.FC<UIBankItemProps> = ({ container, isDefault, isExternal, selected, onToggle, ...rest }) => {
     const { onClick, onPointerUp, canDrop } = useDroppable({
         targetContainer: container,
         targetPosition: -1,
@@ -26,8 +29,9 @@ export const UIBankItem: React.FC<UIBankItemProps> = ({ container, isDefault, is
             {rest.label}
             {isDefault && <StarIcon color='var(--mantine-color-yellow-5)' fill='var(--mantine-color-yellow-5)' />}
             {isExternal && <ExternalLinkIcon />}
+            {selected && onToggle && <ChevronDownIcon />}
         </Group>}
-        onClick={onClick}
+        onClick={selected && onToggle ? onToggle : onClick}
         onPointerUp={onPointerUp}
         disabled={canDrop === false}
         loading={submitting}

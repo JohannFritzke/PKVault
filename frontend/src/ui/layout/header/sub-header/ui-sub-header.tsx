@@ -8,7 +8,7 @@ export type UISubHeaderTabsData = UIExpandableTabsData & {
 };
 
 export type UISubHeaderProps<D extends UISubHeaderTabsData> =
-    & Pick<UIExpandableTabsProps<D>, 'data' | 'value' | 'onChange' | 'controlsLabel' | 'controlsDetailsLabel' | 'renderExpanded' | 'left'>
+    & Pick<UIExpandableTabsProps<D>, 'data' | 'value' | 'onChange' | 'controlsLabel' | 'controlsDetailsLabel' | 'renderExpanded' | 'left' | 'className' | 'hideExpandButton' | 'overlay'>
     & Partial<Pick<UIExpandableTabsProps<D>, 'renderTab'>>;
 
 export function UISubHeader<D extends UISubHeaderTabsData = UISubHeaderTabsData>(props: UISubHeaderProps<D>) {

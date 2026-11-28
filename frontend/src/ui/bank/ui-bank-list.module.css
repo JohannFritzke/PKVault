@@ -1,0 +1,48 @@
+/* bank picker: one outline button, the other banks in a dropdown below it */
+.bank-list {
+    position: relative;
+}
+
+.label {
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+    white-space: nowrap;
+}
+
+/* stylelint-disable selector-class-pattern */
+.bank-list :global(.mantine-Tabs-list)::before {
+    display: none;
+}
+
+.bank-list :global(.mantine-Tabs-list) [role='tab']:not([data-active='true']) {
+    display: none;
+}
+
+.bank-list :global(.mantine-Tabs-list) [role='tab'][data-active='true'] {
+    height: 32px;
+    padding-inline: 10px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--mantine-color-text);
+    font-weight: 700;
+}
+
+.bank-list :global(.mantine-Tabs-list) [role='tab'][data-active='true']:hover {
+    background-color: var(--mantine-color-default-hover);
+}
+/* stylelint-enable selector-class-pattern */
+
+.bank-list [data-expanded-wrapper] {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 20;
+    max-width: min(92vw, 960px);
+    max-height: 60vh;
+    overflow: auto;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+    background-color: var(--mantine-color-body);
+    box-shadow: var(--mantine-shadow-lg);
+}

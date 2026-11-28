@@ -422,6 +422,7 @@
   "storage.bank.edit.view": "使用目前檢視方式",
   "storage.bank.edit.view-default": "預設檢視方式",
   "storage.bank.edit.view.help": "更新檢視方式前必須先選取儲存庫",
+  "storage.bank.title": "PKVault 銀行",
   "storage.box.advanced.dex-sync": "同步寶可夢圖鑑",
   "storage.box.advanced.sort": "排序寶可夢",
   "storage.box.controls-label": "變更盒子",

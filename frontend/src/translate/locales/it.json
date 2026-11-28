@@ -422,6 +422,7 @@
   "storage.bank.edit.view": "Usa la vista attuale",
   "storage.bank.edit.view-default": "Vista predefinita",
   "storage.bank.edit.view.help": "La banca deve essere selezionata prima di aggiornare la vista",
+  "storage.bank.title": "Banca di PKVault",
   "storage.box.advanced.dex-sync": "Sincronizza Pokédex",
   "storage.box.advanced.sort": "Ordina i Pokémon",
   "storage.box.controls-label": "Cambia box",
