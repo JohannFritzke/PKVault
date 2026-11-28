@@ -13,7 +13,6 @@ import { UIPokedexSummary } from '../../ui/pokedex/summary/ui-pokedex-summary';
 import type { PopoverTargetChildProps } from '../../ui/popover/target-open-popover';
 import { UISpeciesImgSkeleton } from '../../ui/sprite-img/species-img/ui-species-img-skeleton';
 import { UIGameImg } from '../../ui/sprite-img/ui-game-img';
-import { DexFormItem } from "./dex-item/dex-form-item";
 import { usePokedexItems } from "./hooks/use-pokedex-items";
 import { PokedexItem } from "./pokedex-item";
 
@@ -117,11 +116,8 @@ export const PokedexList: React.FC<PopoverTargetChildProps> = withErrorCatcher("
                   species={species}
                   speciesName={speciesName}
                   isSeen={isSeen}
-                >
-                  {itemsToRender.map((item) => (
-                    <DexFormItem key={item.id} {...item} />
-                  ))}
-                </PokedexItem>
+                  items={itemsToRender}
+                />
               ))}
             </UIPokedexMainSection>
           </Card.Section>,

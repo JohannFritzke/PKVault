@@ -6,7 +6,7 @@ import { WithControlsIcons } from '../../interaction/controls/icons/with-control
 import { getSelectControl } from '../../interaction/focus-controls/common-controls/select-controls';
 import { useFocusControls } from '../../interaction/focus-controls/use-focus-controls';
 import { UISpeciesImgSkeleton } from '../../sprite-img/species-img/ui-species-img-skeleton';
-import { useVisibilityContext } from '../../visibility/visibility-context';
+import { useSeenOnce } from '../../visibility/use-seen-once';
 import classes from './ui-pokedex-item.module.css';
 
 export type UIPokedexItemRawProps = {
@@ -29,7 +29,8 @@ export const UIPokedexItemRaw: React.FC<UIPokedexItemRawProps> = ({
 }) => {
     const { t } = useTranslate();
 
-    const visible = useVisibilityContext() ?? true;
+    // sprites render once the card comes near the screen: a few cards at a time while scrolling
+    const [ seenRef, visible ] = useSeenOnce();
 
     const { focusProps, controlProps, controlIcons } = useFocusControls({
         scopeNodeId: id,
@@ -47,6 +48,7 @@ export const UIPokedexItemRaw: React.FC<UIPokedexItemRawProps> = ({
         refRoot,
         focusProps.ref,
         controlProps('open').ref,
+        seenRef,
     );
 
     return <WithControlsIcons placement='out' icons={controlIcons('open')}
