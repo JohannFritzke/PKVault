@@ -193,6 +193,7 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
                     <UISegmentedControl<Tab>
                         name='trades-tab'
                         controlLabel={t('trades.title')}
+                        className={classes.tabs}
                         value={tab}
                         onChange={setTab}
                         data={[

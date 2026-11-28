@@ -70,3 +70,13 @@
     line-height: 1.5;
     color: var(--mantine-color-dimmed);
 }
+
+/* page tabs: some room between the options */
+.tabs {
+    gap: 4px;
+}
+
+/* stylelint-disable-next-line selector-class-pattern */
+.tabs :global(.mantine-SegmentedControl-label) {
+    padding-inline: var(--mantine-spacing-md);
+}

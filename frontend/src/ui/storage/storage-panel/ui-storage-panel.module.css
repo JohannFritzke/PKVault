@@ -95,6 +95,12 @@
     right: auto;
 }
 
+/* the box list a bit narrower than the panel, centered under the box button */
+.header-row .box-cell [data-expanded-wrapper] {
+    right: 6%;
+    left: 6%;
+}
+
 /* let the centered box navigation position itself on the header row */
 /* stylelint-disable selector-class-pattern */
 .box-cell :global(.mantine-Tabs-root),
