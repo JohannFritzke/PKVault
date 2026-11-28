@@ -3,14 +3,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ArrowLeftRightIcon, CheckIcon, CloudIcon, GiftIcon, LogInIcon, PackageOpenIcon, PlusIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
 import React from 'react';
-import { CloudApprovalNotice } from '../cloud/cloud-approval-notice';
-import { CloudSessionExpiredNotice } from '../cloud/cloud-session-expired-notice';
 import { useCloudStatus } from '../data/sdk/cloud/cloud.gen';
 import { CloudAccountStatus, TradeError, TradeKind, TradeStatus, type TradeActionResultDTO, type TradeDTO } from '../data/sdk/model';
 import { useTradeAccept, useTradeCancel, useTradeDecline, useTradeStatus } from '../data/sdk/trade/trade.gen';
 import { withErrorCatcher } from '../error/with-error-catcher';
 import { TradePokemon } from '../trades/trade-pokemon';
 import { TradePokemonPicker } from '../trades/trade-pokemon-picker';
+import { TradesCloudGate } from '../trades/trades-cloud-gate';
 import { tradeErrorKeys } from '../trades/trade-util';
 import { useTranslate } from '../translate/i18n';
 import { UIButton } from '../ui/form/button/ui-button';
@@ -218,7 +217,7 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
                 </>}
             />
 
-            {status?.sessionExpired && <CloudSessionExpiredNotice />}
+            {status?.sessionExpired && <TradesCloudGate state='expired' />}
 
             {status && !status.loggedIn && !status.sessionExpired && <div className={classes.gate}>
                 <CloudIcon className={classes.gateIcon} />
@@ -235,7 +234,7 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
                 </UIButton>
             </div>}
 
-            {notApproved && <CloudApprovalNotice accountStatus={accountStatus ?? CloudAccountStatus.PENDING} />}
+            {notApproved && <TradesCloudGate state={accountStatus === CloudAccountStatus.BLOCKED ? 'blocked' : 'pending'} />}
 
             {status?.error !== undefined && status.loggedIn && !notApproved && <Alert variant='outline' color='yellow' icon={<TriangleAlertIcon />}>
                 {t(tradeErrorKeys[ status.error ])} {status.errorDetail}

@@ -60,9 +60,20 @@
     text-align: center;
 }
 
+.gate[data-state] {
+    --gate-color: var(--mantine-color-yellow-6);
+
+    border-color: color-mix(in srgb, var(--gate-color) 35%, transparent);
+    background-color: color-mix(in srgb, var(--gate-color) 5%, transparent);
+}
+
+.gate[data-state="blocked"] {
+    --gate-color: var(--mantine-color-red-6);
+}
+
 .gate-icon {
     font-size: 28px;
-    color: var(--mantine-color-dimmed);
+    color: var(--gate-color, var(--mantine-color-dimmed));
 }
 
 .gate-title {
