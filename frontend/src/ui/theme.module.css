@@ -59,8 +59,25 @@
     font-size: var(--mantine-font-size-md);
 }
 
-[data-mantine-color-scheme='dark'] .segmented-control {
-    background-color: var(--mantine-color-dark-9);
+/* button-style tabs, like the header nav: one track with a 4px border, square segments inside,
+   the chosen one in the (neutral) primary color */
+.segmented-control {
+    --sc-padding: 3px;
+    --sc-radius: 0;
+
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+}
+
+.segmented-indicator {
+    border-radius: 0;
+    background-color: var(--mantine-primary-color-filled);
+    box-shadow: none;
+}
+
+.segmented-label[data-active] {
+    color: var(--mantine-primary-color-contrast);
 }
 
 .empty-state {

@@ -195,7 +195,6 @@ export const TradesPage: React.FC = withErrorCatcher('default', () => {
                         controlLabel={t('trades.title')}
                         value={tab}
                         onChange={setTab}
-                        className={classes.tabs}
                         data={[
                             { value: 'all', label: `${t('trades.tab.all')} (${trades.length})` },
                             { value: 'received', label: `${t('trades.tab.received')} (${received.length})` },

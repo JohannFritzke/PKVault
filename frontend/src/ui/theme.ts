@@ -158,6 +158,8 @@ export const theme = mergeThemeOverrides(
       SegmentedControl: SegmentedControl.extend({
         classNames: (theme, props) => ({
           root: classes.segmentedControl,
+          indicator: classes.segmentedIndicator,
+          label: classes.segmentedLabel,
         }),
       }),
       EmptyState: EmptyState.extend({

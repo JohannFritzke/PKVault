@@ -1,20 +1,3 @@
-/* page tabs: the chosen one in the neutral primary color */
-/* stylelint-disable selector-class-pattern */
-.tabs {
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: 4px;
-}
-
-.tabs :global(.mantine-SegmentedControl-indicator) {
-    border-radius: 2px;
-    background-color: var(--mantine-primary-color-filled);
-}
-
-.tabs :global(.mantine-SegmentedControl-label)[data-active] {
-    color: var(--mantine-primary-color-contrast);
-}
-/* stylelint-enable selector-class-pattern */
-
 /* 2 columns, every row as tall as its tallest card */
 .grid {
     display: grid;
