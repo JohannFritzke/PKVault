@@ -69,17 +69,17 @@ export const UIHeaderItem: React.FC<UIHeaderItemProps> = ({
       variant='subtle'
       color='gray'
       size='compact-sm'
-      h={28}
+      h={30}
       className={classes.item}
       data-active={selected || undefined}
       {...focusProps}
       {...controlProps('open')}
       style={{ pointerEvents: selected ? 'none' : undefined }}
-      px={{ base: 'xs', sm: 'md' }}
+      px={{ base: 'xs', sm: 14 }}
       leftSection={leftSection}
       noLabelMobileScreen={noLabelMobileScreen}
     >
-      <Text span fw={selected ? 700 : 500} fz='sm' c='inherit'>
+      <Text span fw={selected ? 700 : 500} fz={13} c='inherit'>
         {children}
       </Text>
     </UIButton>
