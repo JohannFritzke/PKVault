@@ -149,7 +149,7 @@ export const StoragePanelItems: React.FC = () => {
     const fitCols = getBoxColumns(fitSlotCount);
 
     // square slots as big as the panel allows
-    const [ fitRef, fitStyle ] = useFitBoxSize(fitCols, fitCols && Math.ceil(fitSlotCount / fitCols));
+    const fitRef = useFitBoxSize(fitCols, fitCols && Math.ceil(fitSlotCount / fitCols));
 
     return <Group
         ref={fitRef}
@@ -162,9 +162,8 @@ export const StoragePanelItems: React.FC = () => {
             ? {
                 display: 'grid',
                 gridTemplateColumns: `repeat(${cols}, 1fr)`,
-                ...fitStyle,
             }
-            : fitStyle}
+            : undefined}
     >
         {items}
 

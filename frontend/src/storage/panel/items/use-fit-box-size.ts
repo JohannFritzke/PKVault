@@ -14,19 +14,21 @@ const fitRatio = 0.75;
  * Boxes without a grid layout (party...) pass the layout of the regular boxes of the same
  * game, so their slots get the very same size.
  *
- * Returns a callback ref for the grid and the style that sets the multiplier.
+ * The multiplier is written on the grid element before the browser paints (layout effect),
+ * so the box shows up at its final size right away, without growing from the default one.
+ *
+ * Returns a callback ref for the grid.
  */
 export const useFitBoxSize = (cols: number | undefined, rows: number | undefined) => {
     // callback ref kept in state, so the effect reruns when the grid mounts
     const [ grid, setGrid ] = React.useState<HTMLDivElement | null>(null);
-    const [ multiplier, setMultiplier ] = React.useState<number>();
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         const area = grid?.parentElement;
         if (!grid || !area || !cols || !rows)
             return;
 
-        const observer = new ResizeObserver(() => {
+        const apply = () => {
             const areaStyle = getComputedStyle(area);
             const width = area.clientWidth - parseFloat(areaStyle.paddingLeft) - parseFloat(areaStyle.paddingRight);
             const height = area.clientHeight - parseFloat(areaStyle.paddingTop) - parseFloat(areaStyle.paddingBottom);
@@ -38,18 +40,23 @@ export const useFitBoxSize = (cols: number | undefined, rows: number | undefined
             );
 
             // 75% of the exact fit: big slots, with some air around the box
-            setMultiplier(fit > 0
-                ? Math.min(2, Math.max(0.5, Math.floor(fit * fitRatio * 100) / 100))
-                : undefined);
-        });
-        // the observer also fires once right away with the current size
+            if (fit > 0)
+                grid.style.setProperty('--sprite-species-size-multiplier',
+                    String(Math.min(2, Math.max(0.5, Math.floor(fit * fitRatio * 100) / 100))));
+            else
+                grid.style.removeProperty('--sprite-species-size-multiplier');
+        };
+
+        // right now, before the first paint
+        apply();
+
+        const observer = new ResizeObserver(apply);
         observer.observe(area);
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            grid.style.removeProperty('--sprite-species-size-multiplier');
+        };
     }, [ grid, cols, rows ]);
 
-    const style = cols && multiplier
-        ? { '--sprite-species-size-multiplier': multiplier } as React.CSSProperties
-        : undefined;
-
-    return [ setGrid, style ] as const;
+    return setGrid;
 };

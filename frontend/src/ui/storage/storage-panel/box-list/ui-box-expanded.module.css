@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 56px;
+    height: 36px;
     overflow: hidden;
 }
 
@@ -42,8 +42,8 @@
 }
 
 .slots-container > * {
-    width: 4px;
-    height: 4px;
+    width: 3px;
+    height: 3px;
     border-radius: var(--mantine-radius-xl);
 }
 

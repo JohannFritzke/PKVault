@@ -95,18 +95,18 @@ export const UIBoxExpanded: React.FC<UIBoxExpandedProps> = ({
                 c={color}
                 {...focusProps}
                 {...controlProps('open')}
-                p='md'
-                pt={0}
+                px='xs'
+                py={6}
             >
-                <Stack gap='xs' w='100%'>
-                    <Text component={selected ? 'b' : undefined} truncate ta='center'>{label}</Text>
+                <Stack gap={4} w='100%'>
+                    <Text component={selected ? 'b' : undefined} size='sm' truncate ta='center'>{label}</Text>
 
                     <div className={classes.slotsArea}>
                     <SimpleGrid
                         className={classes.slotsContainer}
                         cols={cols ?? 6}
                         spacing={2}
-                        p='sm'
+                        p={4}
                         w='fit-content'
                         mx='auto'
                     >
