@@ -67,6 +67,7 @@
 
 .cards {
     display: grid;
+
     /* 3 columns on a 1280px window, like the prototype */
     grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
     gap: 12px;
