@@ -1,0 +1,40 @@
+.menu {
+    width: 320px;
+}
+
+.title {
+    letter-spacing: 0.04em;
+}
+
+.item {
+    height: 48px;
+}
+
+.item[data-selected] {
+    background-color: var(--mantine-color-default-hover);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+}
+
+.texts {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+    text-align: left;
+}
+
+.manage {
+    color: var(--mantine-color-dimmed);
+}

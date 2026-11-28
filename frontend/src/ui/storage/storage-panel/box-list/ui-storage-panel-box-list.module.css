@@ -6,3 +6,11 @@
   padding-inline: var(--mantine-spacing-md);
   font-weight: 500;
 }
+
+/* current box: a centered button, like a select */
+/* stylelint-disable-next-line selector-class-pattern */
+.ui-storage-panel-box-list :global(.mantine-Tabs-tab)[data-variant="pills"][data-active="true"] {
+  justify-content: center;
+  min-width: 120px;
+  height: 32px;
+}

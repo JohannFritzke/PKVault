@@ -89,3 +89,8 @@
 .storage-cell :global(.mantine-Tabs-list)::before {
     display: none;
 }
+
+/* the storage picker list is a narrow menu under the picker, not full width */
+.header-row [data-expanded-overlay='menu'] {
+    right: auto;
+}

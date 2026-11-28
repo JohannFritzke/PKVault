@@ -18,6 +18,8 @@ export type UIGameData = {
 
 export type UIStoragePanelGameListProps = Pick<UIExpandableTabsProps<UIGameData>, 'value' | 'data' | 'onChange' | 'renderExpanded' | 'expanded'> & {
     createActions: React.ReactNode;
+    /** compact list shown when the picker is opened from the panel header (not the full panel list) */
+    renderMenu?: UIExpandableTabsProps<UIGameData>[ 'renderExpanded' ];
     renderHoverCard: UIExpandableTabsProps<UIGameData>[ 'renderTab' ];
     sortValue: string;
     sortData: UISelectItem<string>[];
@@ -26,7 +28,7 @@ export type UIStoragePanelGameListProps = Pick<UIExpandableTabsProps<UIGameData>
 };
 
 export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
-    value, data, onChange, renderExpanded, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange
+    value, data, onChange, renderExpanded, renderMenu, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange
 }) => {
     const { t } = useTranslate();
 
@@ -44,7 +46,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         onChange={onChange}
         expanded={expanded}
         scoped={expanded !== true}
-        renderTab={(params, opt) => <Tooltip key={params.item.id} label={renderHoverCard(params, opt)} color='transparent'>
+        renderTab={(params, opt) => <Tooltip key={params.item.id} label={renderHoverCard(params, opt)} color='transparent' disabled={params.selected}>
             <Tabs.Tab
                 value={params.item.id} onClick={params.selected ? opt.expand : opt.reduce} disabled={params.item.disabled}
                 leftSection={<img src={params.item.imgSrc} height={16} />}
@@ -54,7 +56,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
                 <Text component={params.selected ? 'b' : undefined} textWrap='nowrap'>{params.item.label}</Text>
             </Tabs.Tab>
         </Tooltip>}
-        renderExpanded={(data, opt) => <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>
+        renderExpanded={(data, opt) => expanded !== true && renderMenu ? renderMenu(data, opt) : <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>
             <Card.Section withBorder inheritPadding h={33} style={{
                 display: 'flex',
                 alignItems: 'center',

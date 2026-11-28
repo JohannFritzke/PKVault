@@ -15,6 +15,8 @@ import type { UISelectItem } from '../../../ui/form/select/ui-select';
 import { UIStoragePanelGameList, type UIGameData } from '../../../ui/storage/storage-panel/game-list/ui-storage-panel-game-list';
 import { gameExpandedConstants } from '../../../ui/storage/storage-panel/game-list/util/game-expanded-constants';
 import { filterIsDefined } from '../../../util/filter-is-defined';
+import { UIStoragePickerMenu } from '../../../ui/storage/storage-panel/game-list/ui-storage-picker-menu';
+import { getEntityContextGenerationName } from '../../../data/util/get-entity-context-generation-name';
 import { useFilteredBoxes } from '../hooks/use-filtered-boxes';
 import { useCurrentStorage, useOtherStorage } from '../storage-panel-context';
 import { GameExpanded } from './game-expanded';
@@ -147,6 +149,31 @@ export const StoragePanelGameList: React.FC = () => {
                     reduce();
                 }}
             />}
+        renderMenu={(data, { reduce }) => <UIStoragePickerMenu
+            items={data.map(({ item, selected }) => {
+                const save = saveInfosQuery.data?.data[ item.id ];
+                return {
+                    id: item.id,
+                    label: item.label,
+                    imgSrc: item.imgSrc,
+                    selected,
+                    disabled: item.disabled,
+                    sub: save
+                        ? [
+                            `${t('save.ot')} ${save.trainerName}`,
+                            `${t('details.tid')} ${save.tid}`,
+                            getEntityContextGenerationName(save.context, true),
+                        ].join(' · ')
+                        : t('pkvault.description'),
+                    onSelect: () => {
+                        if (!selected)
+                            onChange(item.id);
+                        reduce();
+                    },
+                };
+            })}
+            onManage={() => navigate({ to: '/saves' })}
+        />}
         renderExpanded={(data, { reduce }) => data.map(({ item, selected }) =>
             item.id === pkvaultStorageId
                 ? <GamePkvaultExpanded

@@ -59,7 +59,7 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
             controlsDetailsLabel={t('storage.box.controls-label-details')}
             className={classes.uiStoragePanelBoxList}
             variant='pills'
-            radius='xl'
+            radius={4}
             value={value}
             data={data}
             onChange={onSelect}
@@ -83,6 +83,7 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
             middleLeft={<UIActionIcon
                 name='box-prev'
                 controlLabel={t('storage.box.prev')}
+                ml='auto'
                 onClick={prev && (() => onSelect(prev.id))}
                 disabled={!prev}
                 variant='default'
