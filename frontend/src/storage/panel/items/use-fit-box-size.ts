@@ -5,22 +5,23 @@ const spriteBase = 96;
 
 /**
  * Square box slots as big as the panel allows: the biggest sprite multiplier with which
- * all the rows and columns fit in the area around the grid (its parent, minus padding).
+ * a box of `cols` x `rows` slots fits in the area around the grid (its parent, minus padding).
  * Recomputed when the panel is resized.
+ *
+ * Boxes without a grid layout (party...) pass the layout of the regular boxes of the same
+ * game, so their slots get the very same size.
  *
  * Returns a callback ref for the grid and the style that sets the multiplier.
  */
-export const useFitBoxSize = (cols: number | undefined, slotCount: number) => {
+export const useFitBoxSize = (cols: number | undefined, rows: number | undefined) => {
     // callback ref kept in state, so the effect reruns when the grid mounts
     const [ grid, setGrid ] = React.useState<HTMLDivElement | null>(null);
     const [ multiplier, setMultiplier ] = React.useState<number>();
 
     React.useEffect(() => {
         const area = grid?.parentElement;
-        if (!grid || !area || !cols)
+        if (!grid || !area || !cols || !rows)
             return;
-
-        const rows = Math.ceil(slotCount / cols);
 
         const observer = new ResizeObserver(() => {
             const areaStyle = getComputedStyle(area);
@@ -41,7 +42,7 @@ export const useFitBoxSize = (cols: number | undefined, slotCount: number) => {
         // the observer also fires once right away with the current size
         observer.observe(area);
         return () => observer.disconnect();
-    }, [ grid, cols, slotCount ]);
+    }, [ grid, cols, rows ]);
 
     const style = cols && multiplier
         ? { '--sprite-species-size-multiplier': multiplier } as React.CSSProperties

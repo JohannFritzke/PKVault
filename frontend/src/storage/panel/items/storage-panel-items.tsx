@@ -12,6 +12,7 @@ import { StorageSaveItem } from '../../item/save/storage-save-item';
 import { StorageItemPlaceholder } from '../../item/storage-item-placeholder';
 import type { MoveContainerValue } from '../../move/move-container-fns';
 import { useCurrentStorageWithFallback } from '../hooks/use-current-storage-with-fallback';
+import { useFilteredBoxes } from '../hooks/use-filtered-boxes';
 import { useCurrentStorage } from '../storage-panel-context';
 import { useFitBoxSize } from './use-fit-box-size';
 
@@ -140,8 +141,15 @@ export const StoragePanelItems: React.FC = () => {
 
     const cols = getBoxColumns(items.length);
 
+    // boxes without a grid (party...) take the slot size of the regular boxes of the same game
+    const regularSlotCount = useFilteredBoxes(saveId).data?.data
+        .map(({ slotCount }) => slotCount)
+        .find(slotCount => getBoxColumns(slotCount)) ?? 30;
+    const fitSlotCount = cols ? items.length : regularSlotCount;
+    const fitCols = getBoxColumns(fitSlotCount);
+
     // square slots as big as the panel allows
-    const [ fitRef, fitStyle ] = useFitBoxSize(cols, items.length);
+    const [ fitRef, fitStyle ] = useFitBoxSize(fitCols, fitCols && Math.ceil(fitSlotCount / fitCols));
 
     return <Group
         ref={fitRef}
@@ -156,7 +164,7 @@ export const StoragePanelItems: React.FC = () => {
                 gridTemplateColumns: `repeat(${cols}, 1fr)`,
                 ...fitStyle,
             }
-            : undefined}
+            : fitStyle}
     >
         {items}
 
