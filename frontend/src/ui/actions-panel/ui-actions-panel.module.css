@@ -21,9 +21,3 @@
     border-radius: 50%;
     background-color: var(--mantine-color-yellow-6);
 }
-
-/* while the bar shows, the storage panels end above it, so it never covers their bottom buttons */
-/* stylelint-disable-next-line selector-id-pattern */
-:global(body):has(.floating) :global(#move-container) {
-    padding-bottom: 64px;
-}
