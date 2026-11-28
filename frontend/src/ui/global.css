@@ -84,3 +84,9 @@ svg.lucide {
     transform: var(--move-fail-transform);
   }
 }
+
+/* inputs like the prototype: no fill, just the thin border (the focus ring stays as it is) */
+.mantine-Input-input[data-variant="default"] {
+  border-color: var(--mantine-color-default-border);
+  background-color: transparent;
+}
