@@ -29,7 +29,7 @@ export const HelpDialog: React.FC = () => {
             keepMounted={false}
             onClose={onClose}
             size={1040}
-            radius={8}
+            radius={6}
             centered
             title={<Group gap='sm'>
                 <CircleHelpIcon className={classes.titleIcon} />

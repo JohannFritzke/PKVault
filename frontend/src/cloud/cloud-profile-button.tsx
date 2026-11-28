@@ -44,7 +44,8 @@ export const CloudProfileButton: React.FC = withErrorCatcher('item', () => {
                     controlLabel={label}
                     onClick={() => setOpened(value => !value)}
                     variant='default'
-                    radius='xl'
+                    // the avatar is round on purpose
+                    radius='50%'
                     size={34}
                     className={classes.avatar}
                 >

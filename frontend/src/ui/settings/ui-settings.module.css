@@ -164,7 +164,7 @@
     max-width: calc(100vw - 2 * var(--pk-page-gutter));
     padding: 8px 8px 8px 16px;
     border: 1px solid var(--mantine-color-default-border);
-    border-radius: 8px;
+    border-radius: 6px;
     background-color: var(--mantine-color-body);
     box-shadow: var(--mantine-shadow-lg);
     transform: translateX(-50%);

@@ -33,7 +33,7 @@
     align-items: center;
     gap: 6px;
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: 4px;
     font-size: 12px;
     font-weight: 700;
     color: var(--mantine-color-text);

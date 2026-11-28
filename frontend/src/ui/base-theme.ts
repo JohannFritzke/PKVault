@@ -77,7 +77,7 @@ const variantColorResolver: VariantColorsResolver = (input) => {
 };
 
 export const baseTheme = {
-  // shadcn-like visual language: neutral zinc surfaces, 1px borders, soft shadows, ~8px radius
+  // shadcn-like visual language: neutral zinc surfaces, 1px borders, soft shadows, 4px radius (cards 6px)
   fontFamily: "Arial, Helvetica, sans-serif",
   fontFamilyMonospace: "ui-monospace, Consolas, 'Courier New', monospace",
   headings: {
@@ -205,13 +205,13 @@ export const baseTheme = {
     lg: rem(16),
     xl: rem(32)
   },
-  // tight corners, like tailwind `rounded-sm` (4px): default (md) = 4px, cards (lg) = 6px
+  // tight corners, like tailwind `rounded-sm`: everything 4px, cards / panels / dialogs (lg, xl) 6px
   radius: {
-    xs: rem(2),
+    xs: rem(4),
     sm: rem(4),
     md: rem(4),
     lg: rem(6),
-    xl: rem(8),
+    xl: rem(6),
   },
   breakpoints: {
     xs: '36rem', // rem(576),
