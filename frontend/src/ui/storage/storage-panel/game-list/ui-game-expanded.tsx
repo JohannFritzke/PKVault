@@ -8,7 +8,7 @@ import { UIPokedexIcons } from '../../../pokedex/icons/ui-pokedex-icons';
 import { UIGameExpandedWrapper, type UIGameExpandedWrapperProps } from './ui-game-expanded-wrapper';
 
 export type UIGameExpandedProps = Pick<UIGameExpandedWrapperProps,
-    'selected' | 'loading' | 'disabled' | 'onSelect' | 'editDropdown' | 'hasDuplicates' | 'actions' | 'label' | 'imgSrc' | 'path' | 'missingFile'>
+    'selected' | 'loading' | 'disabled' | 'onSelect' | 'editDropdown' | 'hasDuplicates' | 'actions' | 'label' | 'imgSrc' | 'path' | 'missingFile' | 'layout' | 'badge'>
     & {
         id?: string;
         generation: string;
@@ -31,6 +31,26 @@ export const UIGameExpanded: React.FC<UIGameExpandedProps> = ({
     ...rest
 }) => {
     const { t } = useTranslate();
+
+    if (rest.layout === 'row')
+        return <UIGameExpandedWrapper
+            {...rest}
+            label={label}
+            secondaryLine={<>
+                {ot && otGender !== undefined && tid !== undefined && <>
+                    {t('save.ot')} {ot} <UIGender gender={otGender} /> · {t('details.tid')} {tid} · </>}
+                {generation}
+            </>}
+            tertiaryLine={<>
+                {caughtCount !== undefined && renderCount(<UIPokedexIcons.Caught size='sm' />, caughtCount)}
+                {ownedCount !== undefined && renderCount(<UIPokedexIcons.Owned size='sm' />, ownedCount)}
+                {shinyCount !== undefined && shinyCount > 0 && renderCount(<UIPokedexIcons.Shiny size='sm' />, shinyCount)}
+            </>}
+            fourthLine={(playTime !== undefined || language !== undefined) && <>
+                <Group component='span' wrap='nowrap' gap='xs'><TimerIcon /> {playTime}</Group>
+                {language && <span>{language}</span>}
+            </>}
+        />;
 
     return <UIGameExpandedWrapper
         {...rest}

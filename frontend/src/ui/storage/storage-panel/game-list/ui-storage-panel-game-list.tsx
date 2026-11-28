@@ -1,10 +1,9 @@
-import { Card, Group, Tabs, Text, Tooltip } from '@mantine/core';
-import { ChevronDownIcon } from 'lucide-react';
+import { Card, Stack, Tabs, Text, Tooltip } from '@mantine/core';
+import { ChevronDownIcon, PanelLeftIcon } from 'lucide-react';
 import type React from 'react';
 import { useTranslate } from '../../../../translate/i18n';
 import { UIExpandableTabs, type UIExpandableTabsProps } from '../../../expandable-tabs/ui-expandable-tabs';
 import { UISelect, type UISelectItem } from '../../../form/select/ui-select';
-import { UIBallIcon } from '../../../icon/ui-ball-icon';
 import { UIPokedexIcons } from '../../../pokedex/icons/ui-pokedex-icons';
 import { useCurrentPanel } from '../../storage-content/context/ui-panel-context';
 import classes from './ui-storage-panel-game-list.module.css';
@@ -24,12 +23,16 @@ export type UIStoragePanelGameListProps = Pick<UIExpandableTabsProps<UIGameData>
     renderHoverCard: UIExpandableTabsProps<UIGameData>[ 'renderTab' ];
     sortValue: string;
     sortData: UISelectItem<string>[];
+    /** hide the sort select (e.g. no saves to sort) */
+    hideSort?: boolean;
+    /** shown under the list when there is no save */
+    empty?: React.ReactNode;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onSortChange: (value: any) => void;
 };
 
 export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
-    value, data, onChange, renderExpanded, renderMenu, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange
+    value, data, onChange, renderExpanded, renderMenu, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange, hideSort, empty,
 }) => {
     const { t } = useTranslate();
 
@@ -42,6 +45,13 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         controlsLabel={t('save.controls-label')}
         controlsDetailsLabel={t('save.controls-label-details')}
         className={classes.uiStoragePanelGameList}
+        data-choosing={expanded === true || undefined}
+        // nothing chosen yet: a placeholder instead of the storage tabs (hidden by CSS, gamepad still walks through them)
+        left={expanded === true && <span className={classes.choose}>
+            <PanelLeftIcon />
+            {t('storage.games.choose')}
+            <ChevronDownIcon />
+        </span>}
         value={value}
         data={data}
         onChange={onChange}
@@ -64,16 +74,7 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
             </Tabs.Tab>
         </Tooltip>}
         renderExpanded={(data, opt) => expanded !== true && renderMenu ? renderMenu(data, opt) : <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>
-            <Card.Section withBorder inheritPadding h={33} style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-            }}>
-                <UIBallIcon />
-                <Text textWrap='nowrap'>
-                    {t('storage.games.title')}
-                </Text>
-
+            {!hideSort && <Card.Section inheritPadding className={classes.sort}>
                 <UISelect
                     name='saves-sort'
                     controlLabel={t('action.select')}
@@ -86,13 +87,14 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
                     })}
                     ml='auto'
                 />
-            </Card.Section>
+            </Card.Section>}
 
             {/* only the save list scrolls; upload / find actions stay visible below it */}
-            <Card.Section withBorder inheritPadding py='inherit' className={classes.list}>
-                <Group align='flex-start'>
+            <Card.Section inheritPadding className={classes.list}>
+                <Stack gap={10}>
                     {renderExpanded?.(data, opt)}
-                </Group>
+                    {empty}
+                </Stack>
             </Card.Section>
 
             <Card.Section withBorder inheritPadding className={classes.actions}>

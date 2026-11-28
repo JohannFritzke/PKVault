@@ -1,6 +1,6 @@
-import { Group } from '@mantine/core';
+import { Text } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
-import { ArrowDown01Icon, FolderSearchIcon, SortDescIcon } from 'lucide-react';
+import { ArrowDown01Icon, BoxIcon, FolderSearchIcon, ScanSearchIcon, SortDescIcon } from 'lucide-react';
 import type React from 'react';
 import type { SaveInfosDTO } from '../../../data/sdk/model';
 import { useSaveInfosGetAll } from '../../../data/sdk/save-infos/save-infos.gen';
@@ -13,10 +13,10 @@ import { useTranslate } from '../../../translate/i18n';
 import { UIButton } from '../../../ui/form/button/ui-button';
 import type { UISelectItem } from '../../../ui/form/select/ui-select';
 import { UIStoragePanelGameList, type UIGameData } from '../../../ui/storage/storage-panel/game-list/ui-storage-panel-game-list';
-import { gameExpandedConstants } from '../../../ui/storage/storage-panel/game-list/util/game-expanded-constants';
 import { filterIsDefined } from '../../../util/filter-is-defined';
 import { UIStoragePickerMenu } from '../../../ui/storage/storage-panel/game-list/ui-storage-picker-menu';
 import { getEntityContextGenerationName } from '../../../data/util/get-entity-context-generation-name';
+import listClasses from '../../../ui/storage/storage-panel/game-list/ui-storage-panel-game-list.module.css';
 import { useFilteredBoxes } from '../hooks/use-filtered-boxes';
 import { useCurrentStorage, useOtherStorage } from '../storage-panel-context';
 import { GameExpanded } from './game-expanded';
@@ -65,6 +65,16 @@ export const StoragePanelGameList: React.FC = () => {
             return pkvaultBoxesQuery.isPending
                 || (otherStorage.getStorage(search.storages)?.saveId === null && pkvaultBoxesQuery.data?.data.length === 1);
         }
+    });
+
+    // the storage open in the other panel gets a small tag in the list ('' = none)
+    const otherValue = Route.useSearch({
+        select: (search) => {
+            const otherSaveId = otherStorage.getStorage(search.storages)?.saveId;
+            if (otherSaveId === undefined)
+                return '';
+            return otherSaveId?.toString() ?? pkvaultStorageId;
+        },
     });
 
     const sortData: UISelectItem<SavesSort>[] = [
@@ -132,6 +142,12 @@ export const StoragePanelGameList: React.FC = () => {
         sortValue={savesSort}
         sortData={sortData}
         onSortChange={(v: SavesSort) => setSavesSort(v)}
+        hideSort={saveInfos.length === 0}
+        empty={saveInfos.length === 0 && <div className={listClasses.empty}>
+            <BoxIcon className={listClasses.emptyIcon} />
+            <Text fw={700}>{t('storage.games.empty.title')}</Text>
+            <span className={listClasses.emptyText}>{t('storage.games.empty.description')}</span>
+        </div>}
         renderHoverCard={({ item, selected }, { reduce }) => item.id === pkvaultStorageId
             ? <GamePkvaultExpanded
                 {...item}
@@ -179,6 +195,9 @@ export const StoragePanelGameList: React.FC = () => {
                 ? <GamePkvaultExpanded
                     key={item.id}
                     {...item}
+                    layout='row'
+                    badge={otherValue === item.id && t('storage.games.other-panel')}
+                    disabled={item.disabled}
                     selected={selected}
                     onSelect={item.disabled
                         ? undefined
@@ -190,6 +209,8 @@ export const StoragePanelGameList: React.FC = () => {
                 : <GameExpanded
                     key={item.id}
                     {...item}
+                    layout='row'
+                    badge={otherValue === item.id && t('storage.games.other-panel')}
                     selected={selected}
                     disabled={item.disabled}
                     onSelect={item.disabled
@@ -199,75 +220,43 @@ export const StoragePanelGameList: React.FC = () => {
                             reduce();
                         })}
                 />)}
-        createActions={<Group justify='center'>
+        createActions={<>
+            <UIButton
+                name='discover-saves-panel'
+                controlLabel={t('discovery.action.open')}
+                onClick={() => navigate({ to: '/saves/discovery' })}
+                leftSection={<ScanSearchIcon />}
+                variant='default'
+            >
+                {t('discovery.action.open')}
+            </UIButton>
+
             {!settingsQuery.data?.data.canUploadSaves
-                ? <>
-                    <UIButton
-                        name='add-game-path'
-                        controlLabel={t('settings.form.saves.add-path')}
-                        onClick={() => navigate({
-                            to: '/settings'
-                        })}
-                        leftSection={<FolderSearchIcon />}
-                        p='sm'
-                        w={gameExpandedConstants.width}
-                        fullWidth
-                        mih={60}
-                        variant='default'
-                        styles={{
-                            inner: {
-                                flexDirection: 'column',
-                                gap: 10,
-                            },
-                            label: {
-                                height: 'auto',
-                            },
-                        }}
-                    >
-                        {t('settings.form.saves.add-path')}
-                    </UIButton>
-                </>
+                ? <UIButton
+                    name='add-game-path'
+                    controlLabel={t('settings.form.saves.add-path')}
+                    onClick={() => navigate({ to: '/settings' })}
+                    leftSection={<FolderSearchIcon />}
+                    variant='default'
+                >
+                    {t('settings.form.saves.add-path')}
+                </UIButton>
                 : <>
+                    <SavesUploadButton
+                        disabledLabel={t('action.not-possible')}
+                        variant='default'
+                    />
+
                     <UIButton
                         name='add-game-path'
                         controlLabel={t('saves.action.add-path')}
-                        onClick={() => navigate({
-                            to: '/settings'
-                        })}
+                        onClick={() => navigate({ to: '/settings' })}
                         leftSection={<FolderSearchIcon />}
-                        p='sm'
-                        w={gameExpandedConstants.width}
-                        mih={60}
                         variant='default'
-                        styles={{
-                            inner: {
-                                flexDirection: 'column',
-                                gap: 10,
-                            },
-                            label: {
-                                height: 'auto',
-                            },
-                        }}
                     >
                         {t('saves.action.add-path')}
                     </UIButton>
-
-                    <SavesUploadButton
-                        disabledLabel={t('action.not-possible')}
-                        p='sm'
-                        w={gameExpandedConstants.width}
-                        mih={60}
-                        styles={{
-                            inner: {
-                                flexDirection: 'column',
-                                gap: 10,
-                            },
-                            label: {
-                                height: 'auto',
-                            },
-                        }}
-                    />
                 </>}
-        </Group>}
+        </>}
     />;
 };

@@ -4,7 +4,7 @@ import { useTranslate } from '../../../../translate/i18n';
 import { UIPokedexIcons } from '../../../pokedex/icons/ui-pokedex-icons';
 import { UIGameExpandedWrapper, type UIGameExpandedWrapperProps } from './ui-game-expanded-wrapper';
 
-export type UIGamePkvaultExpandedProps = Pick<UIGameExpandedWrapperProps, 'selected' | 'onSelect' | 'label' | 'imgSrc' | 'path'>
+export type UIGamePkvaultExpandedProps = Pick<UIGameExpandedWrapperProps, 'selected' | 'onSelect' | 'label' | 'imgSrc' | 'path' | 'layout' | 'badge' | 'disabled'>
     & {
         caughtCount: number;
         ownedCount: number;

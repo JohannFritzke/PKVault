@@ -33,11 +33,16 @@ export type UIGameExpandedWrapperProps = {
     fourthLine?: React.ReactNode;
     path: string;
     missingFile?: boolean;
+    /** "card" (hover card) or "row" (full-width line in the panel's storage list) */
+    layout?: 'card' | 'row';
+    /** small tag next to the name (e.g. "open in the other panel") */
+    badge?: React.ReactNode;
 };
 
 export const UIGameExpandedWrapper: React.FC<UIGameExpandedWrapperProps> = ({
     id, label, imgSrc, secondaryLine, tertiaryLine, fourthLine, path, missingFile,
     selected, loading: loadingInner, disabled, onSelect: onSelectInner, editDropdown, hasDuplicates, actions,
+    layout = 'card', badge,
 }) => {
     const { t } = useTranslate();
 
@@ -78,6 +83,71 @@ export const UIGameExpandedWrapper: React.FC<UIGameExpandedWrapperProps> = ({
 
     const title = [ id, path ].filter(Boolean).join('\n');
 
+    const editButton = !loading && editDropdown && <UIPopover
+        position={layout === 'row' ? 'left' : 'right'}
+        dropdown={editDropdown}
+    >
+        <WithControlsIcons placement='out' icons={controlIcons('edit')}>
+            <Button
+                variant='filled'
+                color='blue'
+                size='compact-xs'
+                fullWidth
+                {...controlProps('edit')}
+            >
+                <Group wrap='nowrap' gap='sm'>
+                    {hasDuplicates && <CopyIcon color='var(--mantine-color-yellow-4)' />}
+                    <PenIcon />
+                </Group>
+            </Button>
+        </WithControlsIcons>
+    </UIPopover>;
+
+    if (layout === 'row')
+        return <Group w='100%' gap='xs' wrap='nowrap' align='center'>
+            <WithControlsIcons placement='out' icons={controlIcons('open')} miw={0} style={{ flexGrow: 1 }}>
+                <Button
+                    className={clsx(classes.button, classes.row, selected && classes.selected)}
+                    variant='default'
+                    loading={loading}
+                    disabled={disabled}
+                    {...focusProps}
+                    {...controlProps('open')}
+                    title={title}
+                >
+                    <span className={classes.rowInner}>
+                        <UIGameIcon src={imgSrc} size={40} />
+
+                        <span className={classes.rowTexts}>
+                            <span className={classes.rowName}>
+                                <Text span fw={700} size='sm' c='bright' truncate>{label}</Text>
+                                {hasDuplicates && <UIPokedexIcons.Duplicate size='xs' />}
+                                {badge && <span className={classes.badge}>{badge}</span>}
+                            </span>
+
+                            {secondaryLine && <Text span size='xs' c='dimmed' truncate>{secondaryLine}</Text>}
+
+                            {(tertiaryLine || fourthLine) && <span className={classes.rowStats}>
+                                {tertiaryLine}
+                                {fourthLine}
+                            </span>}
+
+                            {missingFile && <Text span size='xs' c='red'>File is missing</Text>}
+
+                            <span className={classes.rowPath}>
+                                <UIPathLine style={{ maxWidth: '100%' }}>{path}</UIPathLine>
+                            </span>
+                        </span>
+                    </span>
+                </Button>
+            </WithControlsIcons>
+
+            {(editButton || actions) && <Stack gap='xs' style={{ flexShrink: 0 }}>
+                {editButton}
+                {!loading && actions}
+            </Stack>}
+        </Group>;
+
     return <Group w={gameExpandedConstants.width} gap='xs' align='flex-start' wrap='nowrap'>
 
         <Stack gap='xs'>
@@ -85,25 +155,7 @@ export const UIGameExpandedWrapper: React.FC<UIGameExpandedWrapperProps> = ({
 
             {!loading && <>
 
-                {editDropdown && <UIPopover
-                    position='right'
-                    dropdown={editDropdown}
-                >
-                    <WithControlsIcons placement='out' icons={controlIcons('edit')}>
-                        <Button
-                            variant='filled'
-                            color='blue'
-                            size='compact-xs'
-                            fullWidth
-                            {...controlProps('edit')}
-                        >
-                            <Group wrap='nowrap' gap='sm'>
-                                {hasDuplicates && <CopyIcon color='var(--mantine-color-yellow-4)' />}
-                                <PenIcon />
-                            </Group>
-                        </Button>
-                    </WithControlsIcons>
-                </UIPopover>}
+                {editButton}
 
                 {actions}
             </>}

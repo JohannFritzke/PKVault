@@ -5,9 +5,9 @@ import { useSettingsGet } from '../../../data/sdk/settings/settings.gen';
 import { type UIGameExpandedProps } from '../../../ui/storage/storage-panel/game-list/ui-game-expanded';
 import { UIGamePkvaultExpanded } from '../../../ui/storage/storage-panel/game-list/ui-game-pkvault-expanded';
 
-export type GamePkvaultExpandedProps = Pick<UIGameExpandedProps, 'label' | 'imgSrc' | 'selected' | 'onSelect'>;
+export type GamePkvaultExpandedProps = Pick<UIGameExpandedProps, 'label' | 'imgSrc' | 'selected' | 'onSelect' | 'layout' | 'badge' | 'disabled'>;
 
-export const GamePkvaultExpanded: React.FC<GamePkvaultExpandedProps> = ({ label, imgSrc, onSelect, selected }) => {
+export const GamePkvaultExpanded: React.FC<GamePkvaultExpandedProps> = ({ label, imgSrc, onSelect, selected, layout, badge, disabled }) => {
     const settingsQuery = useSettingsGet();
 
     const ownedCountQuery = usePkmVariantIndex(
@@ -40,6 +40,9 @@ export const GamePkvaultExpanded: React.FC<GamePkvaultExpandedProps> = ({ label,
         imgSrc={imgSrc}
         selected={selected}
         onSelect={onSelect}
+        layout={layout}
+        badge={badge}
+        disabled={disabled}
         caughtCount={caughtCountQuery.data ?? 0}
         ownedCount={ownedCountQuery.data ?? 0}
         shinyCount={shinyCountQuery.data ?? 0}

@@ -6,12 +6,12 @@ import { useStaticData } from '../../../hooks/use-static-data';
 import { SaveItemEdit } from '../../../saves/save-item/save-item-edit';
 import { UIGameExpanded, type UIGameExpandedProps } from '../../../ui/storage/storage-panel/game-list/ui-game-expanded';
 
-export type GameExpandedProps = Pick<UIGameExpandedProps, 'label' | 'imgSrc' | 'selected' | 'disabled' | 'onSelect' | 'actions'>
+export type GameExpandedProps = Pick<UIGameExpandedProps, 'label' | 'imgSrc' | 'selected' | 'disabled' | 'onSelect' | 'actions' | 'layout' | 'badge'>
     & {
         id: string;
     };
 
-export const GameExpanded: React.FC<GameExpandedProps> = ({ id, label, imgSrc, onSelect, selected, disabled, actions }) => {
+export const GameExpanded: React.FC<GameExpandedProps> = ({ id, label, imgSrc, onSelect, selected, disabled, actions, layout, badge }) => {
     const staticData = useStaticData();
 
     const saveInfosQuery = useSaveInfosGetAll();
@@ -51,5 +51,7 @@ export const GameExpanded: React.FC<GameExpandedProps> = ({ id, label, imgSrc, o
         hasDuplicates={hasDuplicates}
         editDropdown={hasEdit && <SaveItemEdit saveId={save.id} />}
         actions={actions}
+        layout={layout}
+        badge={badge}
     />;
 };
