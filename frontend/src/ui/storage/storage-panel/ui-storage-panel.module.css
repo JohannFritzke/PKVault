@@ -94,3 +94,11 @@
 .header-row [data-expanded-overlay='menu'] {
     right: auto;
 }
+
+/* let the centered box navigation position itself on the header row */
+/* stylelint-disable selector-class-pattern */
+.box-cell :global(.mantine-Tabs-root),
+.box-cell :global(.mantine-Tabs-list) {
+    position: static;
+}
+/* stylelint-enable selector-class-pattern */

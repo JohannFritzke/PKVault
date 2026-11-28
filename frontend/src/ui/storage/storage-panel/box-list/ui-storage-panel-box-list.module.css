@@ -14,3 +14,11 @@
   min-width: 120px;
   height: 32px;
 }
+
+/* ‹ box › centered on the whole panel header, whatever sits on its left and right */
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

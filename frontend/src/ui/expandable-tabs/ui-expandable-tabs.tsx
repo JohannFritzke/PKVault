@@ -26,6 +26,7 @@ type Params<D extends UIExpandableTabsData> = {
 type Options = {
     expand: () => void;
     reduce: () => void;
+    toggle: () => void;
 };
 
 type UIExpandableTabsOwnProps<D extends UIExpandableTabsData> = {
@@ -41,6 +42,10 @@ type UIExpandableTabsOwnProps<D extends UIExpandableTabsData> = {
     middleRight?: React.ReactNode;
     right?: React.ReactNode;
     grow?: boolean;
+    /** no chevron button: the tab itself opens / closes the expanded list */
+    hideExpandButton?: boolean;
+    /** wraps middleLeft + tabs + middleRight in one element with this class (e.g. to center them) */
+    centerClassName?: string;
 };
 
 export type UIExpandableTabsProps<D extends UIExpandableTabsData> =
@@ -57,7 +62,7 @@ export type UIExpandableTabsProps<D extends UIExpandableTabsData> =
 export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTabsData>({
     id, level, controlsEnabled, controlsLabel, controlsDetailsLabel, expanded: forcedExpanded,
     value, data, onChange, renderTab, renderExpanded, scoped = true, autoScrollValue = value,
-    left, middleLeft, middleRight, right, grow = true,
+    left, middleLeft, middleRight, right, grow = true, hideExpandButton, centerClassName,
     ...tabsProps
 }: UIExpandableTabsProps<D>) {
     const { t } = useTranslate();
@@ -143,6 +148,27 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
         </FocusScope>;
     };
 
+    const tabsScroller = <ScrollerControlled
+        id={id} level={level} controlsEnabled={controlsEnabled}
+        controlsLabel={controlsLabel}
+        extraScopeId={scopeIdRaw}
+        opacity={expanded ? 0.5 : undefined}
+    >
+        {data.map((item, i) => renderTab(
+            {
+                item,
+                i,
+                selected: item.id === value,
+                select: () => onChange(item.id),
+            },
+            {
+                expand: () => setExpanded(true),
+                reduce: () => setExpanded(false),
+                toggle: () => setExpanded(value => !value),
+            },
+        ))}
+    </ScrollerControlled>;
+
     return <Tabs
         {...controlProps(tabsDetailedName, 'back')}
         value={value.toString()}
@@ -166,35 +192,23 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
             >
                 {left}
 
-                {middleLeft}
+                {!centerClassName && middleLeft}
 
-                <ScrollerControlled
-                    id={id} level={level} controlsEnabled={controlsEnabled}
-                    controlsLabel={controlsLabel}
-                    extraScopeId={scopeIdRaw}
-                    opacity={expanded ? 0.5 : undefined}
-                >
-                    {data.map((item, i) => renderTab(
-                        {
-                            item,
-                            i,
-                            selected: item.id === value,
-                            select: () => onChange(item.id),
-                        },
-                        {
-                            expand: () => setExpanded(true),
-                            reduce: () => setExpanded(false),
-                        },
-                    ))}
-                </ScrollerControlled>
+                {centerClassName
+                    ? <Group className={centerClassName} wrap='nowrap' gap='xs'>
+                        {middleLeft}
+                        {tabsScroller}
+                        {middleRight}
+                    </Group>
+                    : tabsScroller}
 
-                {(renderExpanded || middleRight) && <Group
+                {((renderExpanded && !hideExpandButton) || (middleRight && !centerClassName)) && <Group
                     align='inherit'
                     wrap='nowrap'
                     gap='sm'
                     ml={grow && !right ? 'auto' : undefined}
                 >
-                    {renderExpanded && <ActionIcon
+                    {renderExpanded && !hideExpandButton && <ActionIcon
                         variant='subtle'
                         size='sm'
                         p='xs'
@@ -208,7 +222,7 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
                             : <ChevronDownIcon />}
                     </ActionIcon>}
 
-                    {middleRight}
+                    {!centerClassName && middleRight}
                 </Group>}
 
                 {right && <Group
@@ -232,6 +246,7 @@ export function UIExpandableTabs<D extends UIExpandableTabsData = UIExpandableTa
                     {
                         expand: () => setExpanded(true),
                         reduce: () => setExpanded(false),
+                        toggle: () => setExpanded(value => !value),
                     },
                 )
             )}

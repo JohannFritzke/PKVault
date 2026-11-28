@@ -1,4 +1,5 @@
 import { Card, Group, Tabs, Text, Tooltip } from '@mantine/core';
+import { ChevronDownIcon } from 'lucide-react';
 import type React from 'react';
 import { useTranslate } from '../../../../translate/i18n';
 import { UIExpandableTabs, type UIExpandableTabsProps } from '../../../expandable-tabs/ui-expandable-tabs';
@@ -45,12 +46,17 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         data={data}
         onChange={onChange}
         expanded={expanded}
+        hideExpandButton
         scoped={expanded !== true}
         renderTab={(params, opt) => <Tooltip key={params.item.id} label={renderHoverCard(params, opt)} color='transparent' disabled={params.selected}>
             <Tabs.Tab
-                value={params.item.id} onClick={params.selected ? opt.expand : opt.reduce} disabled={params.item.disabled}
+                value={params.item.id} onClick={params.selected ? opt.toggle : opt.reduce} disabled={params.item.disabled}
                 leftSection={<img src={params.item.imgSrc} height={16} />}
-                rightSection={params.item.hasDuplicates && <UIPokedexIcons.Duplicate />}
+                rightSection={(params.item.hasDuplicates || params.selected) && <>
+                    {params.item.hasDuplicates && <UIPokedexIcons.Duplicate />}
+                    {/* the picker arrow lives inside the button */}
+                    {params.selected && <ChevronDownIcon size={14} />}
+                </>}
                 py={8}
             >
                 <Text component={params.selected ? 'b' : undefined} textWrap='nowrap'>{params.item.label}</Text>
