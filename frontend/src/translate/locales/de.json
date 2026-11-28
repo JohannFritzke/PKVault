@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "Pokémon {{name}} muss auf seine angehängte Variante {{pkm}} oder einen freien Platz verschoben werden",
   "storage.move.save-same-gen": "Verschieben nur zwischen Spielständen derselben Generation ({{generation}})",
   "storage.move.save-shadow": "Crypto-Pokemon können nicht aus dem Spielstand verschoben werden",
+  "storage.picker.bank": "Bank",
   "storage.picker.manage": "Spielstände verwalten (Saves)",
   "storage.picker.open": "offen",
   "storage.picker.title": "In diesem Bereich anzeigen",

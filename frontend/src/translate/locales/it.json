@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "Il Pokémon {{name}} deve avere come bersaglio la sua variante collegata {{pkm}} oppure uno slot vuoto",
   "storage.move.save-same-gen": "Lo spostamento deve puntare a salvataggi della stessa generazione ({{generation}})",
   "storage.move.save-shadow": "I Pokémon Oscuri non possono essere spostati fuori dal salvataggio",
+  "storage.picker.bank": "Banca",
   "storage.picker.manage": "Gestisci i salvataggi (schermata Saves)",
   "storage.picker.open": "aperto",
   "storage.picker.title": "Mostra in questo pannello",

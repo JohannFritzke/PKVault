@@ -14,6 +14,8 @@ export type UIGameData = {
     imgSrc: string;
     hasDuplicates?: boolean;
     disabled?: boolean;
+    /** second line under the name in the panel picker (bank, or OT · TID · generation) */
+    sub?: string;
 };
 
 export type UIStoragePanelGameListProps = Pick<UIExpandableTabsProps<UIGameData>, 'value' | 'data' | 'onChange' | 'renderExpanded' | 'expanded'> & {
@@ -70,7 +72,12 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
                 </>}
                 py={8}
             >
-                <Text component={params.selected ? 'b' : undefined} textWrap='nowrap'>{params.item.label}</Text>
+                {params.selected && params.item.sub
+                    ? <span className={classes.pickerTexts}>
+                        <Text component='b' size='sm' textWrap='nowrap'>{params.item.label}</Text>
+                        <Text span size='xs' c='dimmed' truncate>{params.item.sub}</Text>
+                    </span>
+                    : <Text component={params.selected ? 'b' : undefined} textWrap='nowrap'>{params.item.label}</Text>}
             </Tabs.Tab>
         </Tooltip>}
         renderExpanded={(data, opt) => expanded !== true && renderMenu ? renderMenu(data, opt) : <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>

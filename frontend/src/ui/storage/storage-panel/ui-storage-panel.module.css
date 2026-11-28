@@ -61,7 +61,7 @@
 
 /* the current storage looks like a picker button, not an underlined tab */
 .storage-cell [role='tab'] {
-    height: 34px;
+    height: 36px;
     border: 1px solid var(--mantine-color-default-border);
     border-radius: 4px;
 }

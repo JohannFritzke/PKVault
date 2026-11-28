@@ -24,7 +24,7 @@ export const UIBankItem: React.FC<UIBankItemProps> = ({ container, isDefault, is
         {...rest}
         label={<Group wrap='nowrap'>
             {rest.label}
-            {isDefault && <StarIcon />}
+            {isDefault && <StarIcon color='var(--mantine-color-yellow-5)' fill='var(--mantine-color-yellow-5)' />}
             {isExternal && <ExternalLinkIcon />}
         </Group>}
         onClick={onClick}

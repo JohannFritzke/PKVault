@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "O Pokémon {{name}} deve ter como alvo sua variante anexada {{pkm}} ou um espaço vazio",
   "storage.move.save-same-gen": "Mover deve ter como alvo saves da mesma geração ({{generation}})",
   "storage.move.save-shadow": "Pokémon sombrio não pode ser movido para fora do save",
+  "storage.picker.bank": "Banco",
   "storage.picker.manage": "Gerenciar saves (tela Saves)",
   "storage.picker.open": "aberto",
   "storage.picker.title": "Mostrar neste painel",

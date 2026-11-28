@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "El Pokémon {{name}} debe dirigirse a su variante vinculada {{pkm}} o a un espacio vacío",
   "storage.move.save-same-gen": "El movimiento debe apuntar a partidas de la misma generación ({{generation}})",
   "storage.move.save-shadow": "Los Pokémon Oscuros no se pueden mover fuera de la partida",
+  "storage.picker.bank": "Banco",
   "storage.picker.manage": "Gestionar partidas (pantalla Saves)",
   "storage.picker.open": "abierto",
   "storage.picker.title": "Mostrar en este panel",

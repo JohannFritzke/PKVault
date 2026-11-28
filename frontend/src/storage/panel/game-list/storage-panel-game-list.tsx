@@ -18,6 +18,7 @@ import { UIStoragePickerMenu } from '../../../ui/storage/storage-panel/game-list
 import { getEntityContextGenerationName } from '../../../data/util/get-entity-context-generation-name';
 import listClasses from '../../../ui/storage/storage-panel/game-list/ui-storage-panel-game-list.module.css';
 import { useFilteredBoxes } from '../hooks/use-filtered-boxes';
+import { BankContext } from '../../bank/bank-context';
 import { useCurrentStorage, useOtherStorage } from '../storage-panel-context';
 import { GameExpanded } from './game-expanded';
 import { GamePkvaultExpanded } from './game-pkvault-expanded';
@@ -52,6 +53,8 @@ export const StoragePanelGameList: React.FC = () => {
     const saveInfosQuery = useSaveInfosGetAll();
 
     const pkvaultBoxesQuery = useFilteredBoxes(null);
+
+    const bankName = BankContext.useSelectedBankBoxes().data?.selectedBank.name;
 
     const value = saveId !== undefined
         ? saveId?.toString() ?? pkvaultStorageId
@@ -129,9 +132,11 @@ export const StoragePanelGameList: React.FC = () => {
                 imgSrc: '/logo.svg',
                 label: 'PKVault',
                 disabled: disabledPkvault,
+                sub: bankName && `${t('storage.picker.bank')}: ${bankName}`,
             },
-            ...saveInfos.map(({ id, displayedVersion, duplicates }): UIGameData => ({
+            ...saveInfos.map(({ id, displayedVersion, duplicates, trainerName, tid, context }): UIGameData => ({
                 id: id.toString(),
+                sub: [ `${t('save.ot')} ${trainerName}`, `${t('details.tid')} ${tid}`, getEntityContextGenerationName(context, true) ].join(' · '),
                 imgSrc: getGameInfos(displayedVersion).img,
                 label: staticData.versions[ displayedVersion ]?.name ?? '',
                 hasDuplicates: duplicates.length > 0,

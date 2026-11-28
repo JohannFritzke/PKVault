@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "Le pokémon {{name}} doit cibler sa variante rattachée {{pkm}} ou un emplacement vide",
   "storage.move.save-same-gen": "Le déplacement doit cibler des sauvegardes de même génération ({{generation}})",
   "storage.move.save-shadow": "Les pokémon obscurs ne peuvent pas être déplacé à l'exterieur d'une sauvegarde",
+  "storage.picker.bank": "Banque",
   "storage.picker.manage": "Gérer les sauvegardes (écran Saves)",
   "storage.picker.open": "ouvert",
   "storage.picker.title": "Afficher dans ce panneau",

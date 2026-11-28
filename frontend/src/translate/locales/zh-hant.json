@@ -484,6 +484,7 @@
   "storage.move.save-pkm-attached-to-main-pkm": "寶可夢 {{name}} 必須以它所附的變體 {{pkm}} 或一個空槽位為目標",
   "storage.move.save-same-gen": "移動目標必須是相同世代的存檔（第 {{generation}} 世代）",
   "storage.move.save-shadow": "無法將暗影寶可夢移出存檔",
+  "storage.picker.bank": "銀行",
   "storage.picker.manage": "管理存檔（存檔畫面）",
   "storage.picker.open": "已開啟",
   "storage.picker.title": "在此面板顯示",
