@@ -29,7 +29,8 @@ export const StoragePanel: React.FC<PopoverTargetChildProps> = (popoverProps) =>
             .filter(b => b.type === BoxType.Box && b.wallpaperName)
             .sort((b1, b2) => b1.order - b2.order)[ 0 ]
         : undefined;
-    const backgroundImageUrl = firstBox?.wallpaperName && box?.type !== BoxType.Inventory
+    // only PC boxes get it: party, daycare, inventories... keep the neutral background
+    const backgroundImageUrl = firstBox?.wallpaperName && box?.type === BoxType.Box
         ? getBoxBackgroundUrl(firstBox.wallpaperName)
         : undefined;
 
