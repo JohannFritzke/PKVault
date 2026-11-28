@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Combobox, createTheme, EmptyState, Indicator, Menu, mergeThemeOverrides, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Tabs, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Combobox, createTheme, Drawer, EmptyState, Indicator, Menu, mergeThemeOverrides, Modal, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Tabs, Tooltip, type MantineTransition, type TransitionProps } from '@mantine/core';
 import { clsx } from 'clsx';
 import type React from 'react';
 import { baseTheme, cssVariablesResolver } from './base-theme';
@@ -6,9 +6,25 @@ import classes from './theme.module.css';
 
 const defaultClickOutsideEvents = [ 'pointerdown', 'touchstart' ];
 
+// like a shadcn dropdown: fade + slight zoom from where it opens (menus, selects, popovers)
+const dropdownTransition: MantineTransition = {
+  in: { opacity: 1, transform: 'scale(1)' },
+  out: { opacity: 0, transform: 'scale(0.96)' },
+  transitionProperty: 'opacity, transform',
+};
+
+const dropdownTransitionProps: Partial<Omit<TransitionProps, 'mounted'>> = {
+  transition: dropdownTransition,
+  duration: 150,
+  exitDuration: 100,
+  timingFunction: 'ease-out',
+};
+
 export const theme = mergeThemeOverrides(
   baseTheme,
   createTheme({
+    // no animation for people who ask their system to reduce motion
+    respectReducedMotion: true,
     components: {
       Paper: Paper.extend({
         classNames: (theme, props) => ({
@@ -88,6 +104,12 @@ export const theme = mergeThemeOverrides(
           // default value 'mousedown' doesn't work with disabled buttons
           clickOutsideEvents: defaultClickOutsideEvents,
           shadow: 'md',
+          transitionProps: dropdownTransitionProps,
+        },
+      }),
+      Combobox: Combobox.extend({
+        defaultProps: {
+          transitionProps: dropdownTransitionProps,
         },
       }),
       PopoverDropdown: Popover.Dropdown.extend({
@@ -105,6 +127,17 @@ export const theme = mergeThemeOverrides(
         defaultProps: {
           // default value 'mousedown' doesn't work with disabled buttons
           clickOutsideEvents: defaultClickOutsideEvents,
+          transitionProps: dropdownTransitionProps,
+        },
+      }),
+      Modal: Modal.extend({
+        defaultProps: {
+          transitionProps: { transition: 'pop', duration: 180, exitDuration: 120, timingFunction: 'ease-out' },
+        },
+      }),
+      Drawer: Drawer.extend({
+        defaultProps: {
+          transitionProps: { duration: 200, exitDuration: 150, timingFunction: 'ease-out' },
         },
       }),
       Tooltip: Tooltip.extend({
