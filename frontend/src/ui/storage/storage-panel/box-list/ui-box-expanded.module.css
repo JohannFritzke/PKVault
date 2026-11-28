@@ -1,6 +1,13 @@
 
+/* every box card the same size in the dropdown grid */
 .ui-box-expanded {
-    align-self: flex-start;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
 }
 
 .selected {
@@ -10,8 +17,18 @@
 }
 
 .button {
+    width: 100%;
     height: auto;
     gap: 4px;
+}
+
+/* same height whatever the box size, so the cards line up */
+.slots-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 56px;
+    overflow: hidden;
 }
 
 .with-color {

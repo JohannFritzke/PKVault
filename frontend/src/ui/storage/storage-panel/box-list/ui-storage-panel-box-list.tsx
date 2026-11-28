@@ -104,10 +104,10 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
                 <ChevronRightIcon />
             </UIActionIcon>}
             renderTab={renderTab}
-            renderExpanded={(data, opt) => <Group p='md' gap='md' data-expanded-overlay>
+            renderExpanded={(data, opt) => <div className={classes.expanded} data-expanded-overlay>
                 {renderExpanded?.(data, opt)}
 
-                {onCreate && <Tooltip label={t('storage.box.create')}>
+                {onCreate && <div className={classes.create}><Tooltip label={t('storage.box.create')}>
                     <UIActionIcon
                         name='create-box'
                         controlLabel={t('storage.box.create')}
@@ -118,8 +118,8 @@ export const UIStoragePanelBoxList: React.FC<UIStoragePanelBoxListProps> = ({
                     >
                         <CirclePlusIcon />
                     </UIActionIcon>
-                </Tooltip>}
-            </Group>}
+                </Tooltip></div>}
+            </div>}
             right={<>
                 <Divider orientation="vertical" h='1lh' />
 

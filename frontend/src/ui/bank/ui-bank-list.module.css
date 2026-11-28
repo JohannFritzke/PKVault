@@ -46,3 +46,25 @@
     background-color: var(--mantine-color-body);
     box-shadow: var(--mantine-shadow-lg);
 }
+
+/* bank dropdown: up to 4 banks side by side, then a new row; "new bank" on its own row below */
+.expanded {
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+    gap: var(--mantine-spacing-md);
+    padding: var(--mantine-spacing-md);
+}
+
+/* every bank card at least this wide, the bank button filling it */
+.expanded > * {
+    flex-wrap: nowrap;
+    min-width: 200px;
+}
+
+.expanded > * > :first-child {
+    flex: 1;
+}
+
+.create {
+    grid-column: 1 / -1;
+}

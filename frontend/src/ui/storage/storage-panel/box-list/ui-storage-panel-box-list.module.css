@@ -22,3 +22,15 @@
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
+/* box dropdown: cards in equal columns, "new box" on its own row below */
+.expanded {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-md);
+}
+
+.create {
+  grid-column: 1 / -1;
+}

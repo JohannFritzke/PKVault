@@ -133,8 +133,9 @@ export const UIBankExpanded: React.FC<UIBankExpandedProps> = ({
             </Stack>
         </UISubHeaderTab>
 
-        <ActionIcon.Group orientation="vertical">
-            <UIPopover
+        {/* only the buttons that can be used */}
+        {(!!editDropdown || (!selected && !!onDelete)) && <ActionIcon.Group orientation="vertical">
+            {!!editDropdown && <UIPopover
                 dropdown={editDropdown}
             >
                 <WithControlsIcons
@@ -145,9 +146,9 @@ export const UIBankExpanded: React.FC<UIBankExpandedProps> = ({
                 >
                     <PenIcon />
                 </WithControlsIcons>
-            </UIPopover>
+            </UIPopover>}
 
-            <UIConfirmPopover
+            {!selected && !!onDelete && <UIConfirmPopover
                 label={t('action.delete')}
                 color='red'
                 action={onDelete}
@@ -160,7 +161,7 @@ export const UIBankExpanded: React.FC<UIBankExpandedProps> = ({
                 >
                     <TrashIcon />
                 </WithControlsIcons>
-            </UIConfirmPopover>
-        </ActionIcon.Group>
+            </UIConfirmPopover>}
+        </ActionIcon.Group>}
     </WithControlsIcons>;
 };

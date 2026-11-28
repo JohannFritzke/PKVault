@@ -1,4 +1,4 @@
-import { Group, Text, Tooltip } from '@mantine/core';
+import { Text, Tooltip } from '@mantine/core';
 import { CirclePlusIcon } from 'lucide-react';
 import type React from 'react';
 import { UIActionIcon } from '../form/button/ui-action-icon';
@@ -33,9 +33,8 @@ export const UIBankList: React.FC<UIBankListProps> = ({ onCreate, renderExpanded
             selected={selected}
             onToggle={opt.toggle}
         />}
-        renderExpanded={(data, opt) => <Group
-            p='md'
-            gap='md'
+        renderExpanded={(data, opt) => <div
+            className={classes.expanded}
             data-expanded-overlay
             // picking a bank (a link) closes the dropdown
             onClick={e => {
@@ -45,19 +44,19 @@ export const UIBankList: React.FC<UIBankListProps> = ({ onCreate, renderExpanded
         >
             {renderExpanded?.(data, opt)}
 
-            <Tooltip label={t('storage.bank.create.label')}>
+            <div className={classes.create}><Tooltip label={t('storage.bank.create.label')}>
                 <UIActionIcon
                     name='bank-create'
                     controlLabel={t('storage.bank.create.label')}
-                    variant='subtle'
+                    variant='default'
                     size='xl'
-                    color='currentcolor'
+                    w='100%'
                     onClick={onCreate}
                 >
                     <CirclePlusIcon />
                 </UIActionIcon>
-            </Tooltip>
-        </Group>}
+            </Tooltip></div>
+        </div>}
         {...rest}
     />;
 };

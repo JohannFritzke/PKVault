@@ -85,7 +85,7 @@ export const UIBoxExpanded: React.FC<UIBoxExpandedProps> = ({
         classes.uiBoxExpanded,
         selected && classes.selected
     )} gap='xs' align='stretch'>
-        <WithControlsIcons placement='out' icons={controlIcons('open')}>
+        <WithControlsIcons placement='out' icons={controlIcons('open')} className={classes.main}>
             <Button
                 className={clsx(
                     classes.button,
@@ -98,9 +98,10 @@ export const UIBoxExpanded: React.FC<UIBoxExpandedProps> = ({
                 p='md'
                 pt={0}
             >
-                <Stack gap='xs' style={{ alignSelf: 'flex-start' }}>
-                    <Text component={selected ? 'b' : undefined}>{label}</Text>
+                <Stack gap='xs' w='100%'>
+                    <Text component={selected ? 'b' : undefined} truncate ta='center'>{label}</Text>
 
+                    <div className={classes.slotsArea}>
                     <SimpleGrid
                         className={classes.slotsContainer}
                         cols={cols ?? 6}
@@ -114,38 +115,40 @@ export const UIBoxExpanded: React.FC<UIBoxExpandedProps> = ({
                             data-enabled={state || undefined}
                         />)}
                     </SimpleGrid>
+                    </div>
                 </Stack>
             </Button>
         </WithControlsIcons>
 
-        <ActionIcon.Group orientation="vertical">
-            <UIPopover
+        {/* only the buttons that can be used (save boxes can't be edited nor deleted) */}
+        {(!editDisabled || !deleteDisabled) && <ActionIcon.Group orientation="vertical">
+            {!editDisabled && <UIPopover
                 dropdown={editDropdown}
             >
                 <WithControlsIcons placement='out' icons={controlIcons('edit')}>
-                    <ActionIcon color='blue' {...controlProps('edit')} style={{
+                    <ActionIcon color='blue' {...controlProps('edit')} style={deleteDisabled ? undefined : {
                         borderBottomLeftRadius: 0,
                         borderBottomRightRadius: 0,
                     }}>
                         <PenIcon />
                     </ActionIcon>
                 </WithControlsIcons>
-            </UIPopover>
+            </UIPopover>}
 
-            <UIConfirmPopover
+            {!deleteDisabled && <UIConfirmPopover
                 label={t('action.delete')}
                 color='red'
                 action={onDelete}
             >
                 <WithControlsIcons placement='out' icons={controlIcons('delete')}>
-                    <ActionIcon color='red' {...controlProps('delete')} style={{
+                    <ActionIcon color='red' {...controlProps('delete')} style={editDisabled ? undefined : {
                         borderTopLeftRadius: 0,
                         borderTopRightRadius: 0,
                     }}>
                         <TrashIcon />
                     </ActionIcon>
                 </WithControlsIcons>
-            </UIConfirmPopover>
-        </ActionIcon.Group>
+            </UIConfirmPopover>}
+        </ActionIcon.Group>}
     </Group>;
 };

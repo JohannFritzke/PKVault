@@ -4,7 +4,7 @@ import React from 'react';
 const spriteBase = 96;
 
 /** share of the panel the box takes (1 = fills it) */
-const fitRatio = 0.7;
+const fitRatio = 0.75;
 
 /**
  * Square box slots as big as the panel allows: the biggest sprite multiplier with which
@@ -37,7 +37,7 @@ export const useFitBoxSize = (cols: number | undefined, rows: number | undefined
                 (height - (rows - 1) * gap) / (rows * spriteBase),
             );
 
-            // 70% of the exact fit: big slots, with some air around the box
+            // 75% of the exact fit: big slots, with some air around the box
             setMultiplier(fit > 0
                 ? Math.min(2, Math.max(0.5, Math.floor(fit * fitRatio * 100) / 100))
                 : undefined);
