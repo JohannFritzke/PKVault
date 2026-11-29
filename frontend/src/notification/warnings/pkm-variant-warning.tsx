@@ -1,4 +1,3 @@
-import { ActionIcon, Table } from '@mantine/core';
 import { EyeIcon } from 'lucide-react';
 import type React from 'react';
 import { usePkmVariantIndex } from '../../data/hooks/use-pkm-variant-index';
@@ -6,6 +5,8 @@ import type { PkmVariantWarning as PkmVariantWarningModel } from '../../data/sdk
 import { useStaticData } from '../../hooks/use-static-data';
 import { Route } from '../../routes/storage';
 import { useTranslate } from '../../translate/i18n';
+import { UIButton } from '../../ui/form/button/ui-button';
+import { UINotificationNow } from '../../ui/notifications/ui-notifications';
 import { pick } from '../../util/pick';
 import { useSelectCallback } from '../../util/use-select-callback';
 
@@ -33,19 +34,18 @@ export const PkmVariantWarning: React.FC<PkmVariantWarningModel> = ({ pkmVariant
 
     const speciesName = formObj?.name;
 
-    return (
-        <Table.Tr>
-            <Table.Td>
-                {t('notifications.warnings.pkm-variant', {
-                    speciesName,
-                    boxId: pkmVariant.boxId,
-                    boxSlot: pkmVariant.boxSlot,
-                })}
-            </Table.Td>
-            <Table.Td valign='top'>
-                <ActionIcon
-                    variant='default'
-                    onClick={() =>
+    return <UINotificationNow
+        title={t('notifications.warnings.pkm-variant', {
+            speciesName,
+            boxId: pkmVariant.boxId,
+            boxSlot: pkmVariant.boxSlot,
+        })}
+        action={<UIButton
+            name={`notification-pkm-variant-${pkmVariantId}`}
+            controlLabel={t('notifications.warnings.pkm-variant.open')}
+            size='compact-sm'
+            leftSection={<EyeIcon size={14} />}
+            onClick={() =>
                         navigate({
                             to: '/storage',
                             search: search => {
@@ -71,10 +71,8 @@ export const PkmVariantWarning: React.FC<PkmVariantWarningModel> = ({ pkmVariant
                             },
                         })
                     }
-                >
-                    <EyeIcon fontSize='1lh' />
-                </ActionIcon>
-            </Table.Td>
-        </Table.Tr>
-    );
+        >
+            {t('notifications.warnings.pkm-variant.open')}
+        </UIButton>}
+    />;
 };

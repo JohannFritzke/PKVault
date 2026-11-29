@@ -24,7 +24,10 @@ export const getReleaseVersionState = (releaseName: string, settingsVersion: str
 /**
  * Check any app new release from github.
  */
-export const useCheckUpdate = (): string | undefined => {
+export const useCheckUpdate = (): string | undefined => useUpdateRelease()?.name;
+
+/** New release from github (name like "v3.1.0" and publication date), if newer than this app. */
+export const useUpdateRelease = (): { name: string; publishedAt?: string } | undefined => {
     const settingsQuery = useSettingsGet();
     const updateQuery = useQuery({
         queryKey: [ 'check-update' ],
@@ -33,6 +36,7 @@ export const useCheckUpdate = (): string | undefined => {
                 name: string;
                 draft: boolean;
                 prerelease: boolean;
+                published_at: string;
             }> | undefined>(res => res.json()),
         enabled: !!settingsQuery.data?.data.updateUrl,
     });
@@ -41,7 +45,7 @@ export const useCheckUpdate = (): string | undefined => {
         return;
     }
 
-    const { name, draft, prerelease } = updateQuery.data;
+    const { name, draft, prerelease, published_at } = updateQuery.data;
 
     if (draft || prerelease) {
         return;
@@ -50,6 +54,6 @@ export const useCheckUpdate = (): string | undefined => {
     const releaseState = getReleaseVersionState(name.substring(1), settingsQuery.data.data.version);
 
     return releaseState === 'new'
-        ? name
+        ? { name, publishedAt: published_at }
         : undefined;
 };
