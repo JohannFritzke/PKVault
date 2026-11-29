@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Combobox, createTheme, Drawer, EmptyState, Indicator, Menu, mergeThemeOverrides, Modal, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Switch, Tabs, Tooltip, type MantineTransition, type TransitionProps } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Card, Checkbox, CheckboxIndicator, Combobox, createTheme, Drawer, EmptyState, Indicator, Menu, mergeThemeOverrides, Modal, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Switch, Tabs, Tooltip, type MantineTransition, type TransitionProps } from '@mantine/core';
 import { clsx } from 'clsx';
 import type React from 'react';
 import { baseTheme, cssVariablesResolver } from './base-theme';
@@ -59,6 +59,13 @@ export const theme = mergeThemeOverrides(
       Checkbox: Checkbox.extend({
         styles: (theme, props) => ({
           root: (props.color || props.iconColor ? {} : { '--checkbox-icon-color': 'var(--mantine-primary-color-contrast)' }) as React.CSSProperties,
+        }),
+      }),
+      // Checkbox.Indicator (used alone, e.g. in Checkbox.Card) does not get the Checkbox styles:
+      // without this its icon stays white on the near-white primary of the dark theme
+      CheckboxIndicator: CheckboxIndicator.extend({
+        styles: (theme, props) => ({
+          indicator: (props.color || props.iconColor ? {} : { '--checkbox-icon-color': 'var(--mantine-primary-color-contrast)' }) as React.CSSProperties,
         }),
       }),
       Indicator: Indicator.extend({
