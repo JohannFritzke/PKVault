@@ -1,21 +1,18 @@
 import { CloseButton } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { DownloadIcon } from 'lucide-react';
 import React from 'react';
 import { BackendErrorsContext } from '../data/backend-errors-context';
 import { getNotificationsGetAllQueryKey, useNotificationsGetAll, useNotificationsRead } from '../data/sdk/notifications/notifications.gen';
-import { useSettingsGet } from '../data/sdk/settings/settings.gen';
 import { useWarningsGetWarnings } from '../data/sdk/warnings/warnings.gen';
 import { withErrorCatcher } from '../error/with-error-catcher';
 import { setFriendsDrawerOpened } from '../friends/friends-drawer-store';
 import { formatAgo } from '../friends/format-ago';
 import { useTranslate } from '../translate/i18n';
-import { UIButton } from '../ui/form/button/ui-button';
 import { PopoverWithControls } from '../ui/interaction/focus-controls/components/popover/popover-with-controls';
 import { UINotificationsButton } from '../ui/notifications/ui-notifications-button';
 import { UINotificationItem, UINotificationNow, UINotificationsDropdown, UINotificationsGroup, type UINotificationIconKind } from '../ui/notifications/ui-notifications';
-import { useUpdateRelease } from './hooks/use-check-update';
+import { useAppUpdate } from './use-app-update';
 import { useNotificationText, type NotificationText } from './use-notification-text';
 import { PkmVariantWarning } from './warnings/pkm-variant-warning';
 import { SaveChangedWarning } from './warnings/save-changed-warning';
@@ -69,8 +66,8 @@ export const NotificationButton: React.FC = withErrorCatcher('item', () => {
 
     const { errors, removeIndex } = BackendErrorsContext.useValue();
     const warnings = useWarningsGetWarnings().data?.data;
-    const updateUrl = useSettingsGet().data?.data.updateUrl;
-    const release = useUpdateRelease();
+    const update = useAppUpdate();
+    const updateVersion = update?.version;
     const [ updateSeen, setUpdateSeen ] = React.useState(readUpdateSeen);
 
     const rows: Row[] = [
@@ -80,26 +77,14 @@ export const NotificationButton: React.FC = withErrorCatcher('item', () => {
             created: new Date(item.created),
             read: item.read,
         })),
-        ...(release && updateUrl ? [ {
-            id: `update-${release.name}`,
+        ...(update ? [ {
+            id: `update-${update.version}`,
             icon: 'update' as UINotificationIconKind,
-            title: t('notifications.update', { version: release.name }),
-            text: t('notifications.update.text'),
-            created: release.publishedAt ? new Date(release.publishedAt) : new Date(),
-            read: updateSeen === release.name,
-            action: <UIButton
-                name='notification-update'
-                controlLabel={t('notifications.update.action')}
-                variant='filled'
-                color='primary'
-                size='compact-sm'
-                leftSection={<DownloadIcon size={14} />}
-                component='a'
-                href={updateUrl}
-                target='_blank'
-            >
-                {t('notifications.update.action')}
-            </UIButton>,
+            title: t('notifications.update', { version: update.version }),
+            text: update.text,
+            created: update.publishedAt ? new Date(update.publishedAt) : new Date(),
+            read: updateSeen === update.version,
+            action: update.action,
         } ] : []),
     ].sort((a, b) => b.created.getTime() - a.created.getTime());
 
@@ -116,14 +101,14 @@ export const NotificationButton: React.FC = withErrorCatcher('item', () => {
     const flush = React.useCallback(() => {
         const ids = [ ...pending.current ];
         pending.current.clear();
-        if (release && ids.includes(`update-${release.name}`)) {
-            writeUpdateSeen(release.name);
-            setUpdateSeen(release.name);
+        if (updateVersion && ids.includes(`update-${updateVersion}`)) {
+            writeUpdateSeen(updateVersion);
+            setUpdateSeen(updateVersion);
         }
         const serverIds = ids.filter(id => !id.startsWith('update-'));
         if (serverIds.length > 0)
             markRead({ data: { ids: serverIds } });
-    }, [ markRead, release ]);
+    }, [ markRead, updateVersion ]);
 
     const unreadIds = rows.filter(row => !row.read).map(row => row.id).join('|');
 
