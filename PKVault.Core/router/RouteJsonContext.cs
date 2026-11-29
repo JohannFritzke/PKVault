@@ -5,6 +5,7 @@ using Microsoft.Extensions.Primitives;
 using PKHeX.Core;
 using PKVault.Core.Cloud;
 using PKVault.Core.Friends;
+using PKVault.Core.Notifications;
 using PKVault.Core.SaveDiscovery;
 using PKVault.Core.Trades;
 
@@ -26,6 +27,9 @@ namespace PKVault.Core;
 [JsonSerializable(typeof(FriendsStatusDTO))]
 [JsonSerializable(typeof(FriendsSearchResultDTO))]
 [JsonSerializable(typeof(FriendActionResultDTO))]
+[JsonSerializable(typeof(NotificationsDTO))]
+[JsonSerializable(typeof(NotificationsReadRequestDTO))]
+[JsonSerializable(typeof(NotificationsReadResultDTO))]
 [JsonSerializable(typeof(SingleLocationStatusDTO))]
 [JsonSerializable(typeof(SingleLocationResultDTO))]
 [JsonSerializable(typeof(DirectoryContent))]

@@ -567,6 +567,58 @@
         }
       }
     },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_GetAll",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "Notifications_Read",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationsReadRequestDTO"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsReadResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/save-discovery": {
       "get": {
         "tags": [
@@ -5719,6 +5771,222 @@
           }
         }
       },
+      "NotificationsDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "unread"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDTO"
+            }
+          },
+          "unread": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "serverError": {
+            "$ref": "#/components/schemas/NotificationsError"
+          }
+        }
+      },
+      "NotificationDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "created",
+          "read",
+          "count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "actorName": {
+            "type": "string"
+          },
+          "tradeId": {
+            "type": "string"
+          },
+          "tradeKind": {
+            "$ref": "#/components/schemas/TradeKind"
+          },
+          "pokemon": {
+            "$ref": "#/components/schemas/TradePokemonSummaryDTO"
+          },
+          "otherPokemon": {
+            "$ref": "#/components/schemas/TradePokemonSummaryDTO"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NotificationKind": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "TRADE_OFFERED",
+          "TRADE_COUNTERED",
+          "TRADE_ACCEPTED",
+          "TRADE_DECLINED",
+          "TRADE_CANCELLED",
+          "TRADE_EXPIRED",
+          "FRIEND_REQUEST",
+          "FRIEND_ACCEPTED",
+          "CLOUD_SYNC_FAILED",
+          "CLOUD_BACKUP_FAILED",
+          "CLOUD_PULLED"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "TradeKind": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "TRADE",
+          "GIFT"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "TradePokemonSummaryDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "species",
+          "form",
+          "nickname",
+          "level",
+          "shiny",
+          "gender",
+          "otName",
+          "tid",
+          "version",
+          "format",
+          "fingerprint"
+        ],
+        "properties": {
+          "species": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "form": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shiny": {
+            "type": "boolean"
+          },
+          "gender": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "otName": {
+            "type": "string"
+          },
+          "tid": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "legal": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NotificationsError": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "NOT_LOGGED_IN",
+          "NOT_APPROVED",
+          "SERVER"
+        ],
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "NotificationsReadRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NotificationsReadResultDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "read"
+        ],
+        "properties": {
+          "read": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SaveDiscoveryResultDTO": {
         "type": "object",
         "additionalProperties": false,
@@ -6715,79 +6983,6 @@
           4,
           5
         ]
-      },
-      "TradeKind": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "TRADE",
-          "GIFT"
-        ],
-        "enum": [
-          0,
-          1
-        ]
-      },
-      "TradePokemonSummaryDTO": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "species",
-          "form",
-          "nickname",
-          "level",
-          "shiny",
-          "gender",
-          "otName",
-          "tid",
-          "version",
-          "format",
-          "fingerprint"
-        ],
-        "properties": {
-          "species": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "form": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nickname": {
-            "type": "string"
-          },
-          "level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "shiny": {
-            "type": "boolean"
-          },
-          "gender": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "otName": {
-            "type": "string"
-          },
-          "tid": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "format": {
-            "type": "string"
-          },
-          "fingerprint": {
-            "type": "string"
-          },
-          "legal": {
-            "type": "boolean"
-          }
-        }
       },
       "TradeUserDTO": {
         "type": "object",

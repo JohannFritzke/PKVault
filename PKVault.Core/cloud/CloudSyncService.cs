@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using PKVault.Core.BackupProviders;
+using PKVault.Core.Notifications;
 using PKVault.Core.Trades;
 using Serilog;
 
@@ -162,12 +163,17 @@ public sealed class CloudSyncService(
         catch (Exception ex)
         {
             Log.Warning(ex, "Cloud sync failed");
+            bool newError;
             lock (gate)
             {
+                // only when it starts failing: not again every 2 minutes while offline
+                newError = state != CloudSyncState.ERROR;
                 state = CloudSyncState.ERROR;
                 error = ex is CloudSyncException syncEx ? syncEx.Error : CloudSyncError.SERVER;
                 errorDetail = ex.Message;
             }
+            if (newError)
+                sp.GetService<LocalNotificationStore>()?.Add(NotificationKind.CLOUD_SYNC_FAILED, detail: ex.Message);
         }
         finally
         {
@@ -220,6 +226,7 @@ public sealed class CloudSyncService(
             lastPulledBackupAt = latest.Created;
             lastPulledSavesSkipped = result.SavesSkipped;
         }
+        sp.GetService<LocalNotificationStore>()?.Add(NotificationKind.CLOUD_PULLED, actorName: latest.Device, count: result.SavesSkipped);
         Log.Information($"Cloud sync: applied backup {latest.Id} from {latest.Device} ({result.SavesUpdated} saves updated, {result.SavesSkipped} skipped)");
     }
 

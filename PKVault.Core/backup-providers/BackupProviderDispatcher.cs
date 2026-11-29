@@ -51,6 +51,9 @@ public sealed class BackupProviderDispatcher : IAsyncDisposable, IDisposable
 
     public bool HasProviders => providers.Count > 0;
 
+    /// <summary>A push failed for good (after the retries): provider id, error message.</summary>
+    public event Action<string, string>? PushFailed;
+
     /// <summary>True when at least one provider is configured (avoids building snapshots for nothing).</summary>
     public bool AnyEnabled() => providers.Any(provider =>
     {
@@ -151,6 +154,14 @@ public sealed class BackupProviderDispatcher : IAsyncDisposable, IDisposable
                 if (!canRetry)
                 {
                     SetStatus(provider.Id, BackupProviderPushState.FAILED, artifact, ex.Message);
+                    try
+                    {
+                        PushFailed?.Invoke(provider.Id, ex.Message);
+                    }
+                    catch (Exception notifyEx)
+                    {
+                        Log.Error(notifyEx, $"Backup provider {provider.Id}: PushFailed handler failed");
+                    }
                     return;
                 }
 

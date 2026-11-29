@@ -41,6 +41,7 @@ public partial class CoreRouter
         typeof(CloudController),
         typeof(TradeController),
         typeof(PKVault.Core.friends.routes.FriendsController),
+        typeof(PKVault.Core.notifications.routes.NotificationsController),
         typeof(PKVault.Core.SingleLocationRoutes.SingleLocationController),
     ];
 
