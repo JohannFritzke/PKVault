@@ -80,15 +80,13 @@ export const DetailsEdit: React.FC<{ pkmId: string; saveId: number | null }> = (
         minEv={0}
         maxEv={maxEV}
         availableMoves={availableMoves}
-        renderMoveItem={move => <UIDetailsContentMoveTable>
-            <MoveItem
-                pkmId={pkm.id}
-                saveId={saveId}
-                move={move}
-                nameWidth={100}
-                isAlpha={pkm.alphaMove === move}
-            />
-        </UIDetailsContentMoveTable>}
+        renderMoveItem={(move, actions) => <MoveItem
+            pkmId={pkm.id}
+            saveId={saveId}
+            move={move}
+            isAlpha={pkm.alphaMove === move}
+            slotActions={actions}
+        />}
         renderMoveItemOption={(move, selected, full) => <UIDetailsContentMoveTable>
             <MoveItem
                 pkmId={pkm.id}

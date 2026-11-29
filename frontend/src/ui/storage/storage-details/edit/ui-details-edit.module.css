@@ -1,31 +1,59 @@
-/* picked moves of the edit form, each with reorder/remove buttons */
+/* nickname + moves column of the edit form */
+.left {
+    width: 340px;
+    max-width: 100%;
+}
+
+/* always 4 lines: the moves, then dashed slots with a "+" */
 .moves {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
-.move {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-}
-
-.move > :not(.move-item) {
-    flex-shrink: 0;
-}
-
-.move button:disabled {
+.moves button:disabled {
     background-color: transparent;
     opacity: 0.3;
 }
 
-.move-item {
-    flex-grow: 1;
-    margin-right: 6px;
+.empty-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1px dashed var(--mantine-color-default-border);
+    border-radius: 6px;
+    color: var(--mantine-color-dimmed);
+    cursor: pointer;
 }
 
-.add-hint {
+.add-select {
+    display: flex;
+    width: 100%;
+}
+
+.add-slot .add-input {
+    position: relative;
+    height: 40px;
+    min-height: 40px;
+    border: 1px dashed var(--mantine-color-default-border);
+    border-radius: 6px;
+    background-color: transparent;
     color: var(--mantine-color-dimmed);
-    white-space: nowrap;
+    cursor: pointer;
+}
+
+.empty-slot:hover,
+.add-slot .add-input:hover {
+    border-color: var(--mantine-color-dimmed);
+    color: var(--mantine-color-text);
+}
+
+.plus {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
 }

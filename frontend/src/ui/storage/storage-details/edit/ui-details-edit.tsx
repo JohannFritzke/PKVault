@@ -1,5 +1,5 @@
 import { Alert, Group, InputWrapper, NumberInput, Slider, Stack, Text, useMatches, type FloatingPosition } from '@mantine/core';
-import { ArrowDownIcon, ArrowUpIcon, InfoIcon, Trash2Icon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, InfoIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import React from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { type EditPkmVariantPayload } from '../../../../data/sdk/model';
@@ -20,7 +20,8 @@ type UIDetailsEditProps = {
     minEv: number;
     maxEv: number;
     availableMoves: number[];
-    renderMoveItem: (move: number) => React.ReactNode;
+    /** a move line of the form, with its reorder/remove actions */
+    renderMoveItem: (move: number, actions: React.ReactNode) => React.ReactNode;
     renderMoveItemOption: (move: number, selected: boolean, full: boolean) => React.ReactNode;
     onSubmit: (editPayload: EditPkmVariantPayload) => Promise<void>;
 };
@@ -60,6 +61,9 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
         setValue('moves', next);
     };
 
+    const addSlotRef = React.useRef<HTMLDivElement>(null);
+    const openMovesList = () => addSlotRef.current?.querySelector<HTMLElement>(`.${classes.addInput}`)?.click();
+
     const removeMove = (index: number) => {
         if (watchMoves.length <= 1)
             return;
@@ -79,7 +83,7 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
         miw={hideCheats ? 150 : 475}
     >
         <Group align='flex-start'>
-            <Stack style={{ flexGrow: 1 }}>
+            <Stack className={classes.left}>
                 <UITextInput
                     {...register('nickname', {
                         setValueAs: value => value.trim(),
@@ -90,89 +94,99 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
 
                 {!hideCheats && <InputWrapper label={t('details.moves')}>
                     <div className={classes.moves}>
-                        {watchMoves.map((move, i) => <div key={move} className={classes.move}>
-                            <div className={classes.moveItem}>{renderMoveItem(move)}</div>
+                        {watchMoves.map((move, i) => <React.Fragment key={move}>
+                            {renderMoveItem(move, <>
+                                <UIActionIcon
+                                    name={`move-${i}-up`}
+                                    controlLabel={t('details.edit.moves.up')}
+                                    aria-label={t('details.edit.moves.up')}
+                                    variant='subtle'
+                                    color='gray'
+                                    size='sm'
+                                    disabled={i === 0}
+                                    onClick={() => shiftMove(i, -1)}
+                                >
+                                    <ArrowUpIcon size={14} />
+                                </UIActionIcon>
+                                <UIActionIcon
+                                    name={`move-${i}-down`}
+                                    controlLabel={t('details.edit.moves.down')}
+                                    aria-label={t('details.edit.moves.down')}
+                                    variant='subtle'
+                                    color='gray'
+                                    size='sm'
+                                    disabled={i === watchMoves.length - 1}
+                                    onClick={() => shiftMove(i, 1)}
+                                >
+                                    <ArrowDownIcon size={14} />
+                                </UIActionIcon>
+                                <UIActionIcon
+                                    name={`move-${i}-remove`}
+                                    controlLabel={t('details.edit.moves.remove')}
+                                    aria-label={t('details.edit.moves.remove')}
+                                    variant='subtle'
+                                    color='red'
+                                    c='red.6'
+                                    size='sm'
+                                    disabled={watchMoves.length <= 1}
+                                    onClick={() => removeMove(i)}
+                                >
+                                    <Trash2Icon size={14} />
+                                </UIActionIcon>
+                            </>)}
+                        </React.Fragment>)}
 
-                            <UIActionIcon
-                                name={`move-${i}-up`}
-                                controlLabel={t('details.edit.moves.up')}
-                                aria-label={t('details.edit.moves.up')}
-                                variant='subtle'
-                                color='gray'
-                                size='sm'
-                                disabled={i === 0}
-                                onClick={() => shiftMove(i, -1)}
-                            >
-                                <ArrowUpIcon size={14} />
-                            </UIActionIcon>
-                            <UIActionIcon
-                                name={`move-${i}-down`}
-                                controlLabel={t('details.edit.moves.down')}
-                                aria-label={t('details.edit.moves.down')}
-                                variant='subtle'
-                                color='gray'
-                                size='sm'
-                                disabled={i === watchMoves.length - 1}
-                                onClick={() => shiftMove(i, 1)}
-                            >
-                                <ArrowDownIcon size={14} />
-                            </UIActionIcon>
-                            <UIActionIcon
-                                name={`move-${i}-remove`}
-                                controlLabel={t('details.edit.moves.remove')}
-                                aria-label={t('details.edit.moves.remove')}
-                                variant='subtle'
-                                color='red'
-                                c='red.6'
-                                size='sm'
-                                disabled={watchMoves.length <= 1}
-                                onClick={() => removeMove(i)}
-                            >
-                                <Trash2Icon size={14} />
-                            </UIActionIcon>
-                        </div>)}
+                        {/* always 4 slots: the first empty one is the moves select, the others open it */}
+                        {Array.from({ length: 4 - watchMoves.length }, (_, i) => i === 0
+                            ? <div key='add' ref={addSlotRef} className={classes.addSlot}>
+                                <UIMultiSelect
+                                    name='moves'
+                                    controlLabel={t('details.edit.moves.add', { count: watchMoves.length })}
+                                    aria-label={t('details.edit.moves.add', { count: watchMoves.length })}
+                                    value={watchMoves.map(String)}
+                                    onChange={value => {
+                                        if (value.length < 1 || value.length > 4)
+                                            return;
+
+                                        setValue('moves', value.map(Number));
+                                    }}
+                                    data={availableMoves.map(move => {
+                                        const selected = watchMoves.includes(move);
+                                        const full = watchMoves.length === 4;
+
+                                        return {
+                                            value: String(move),
+                                            label: '',
+                                            disabled: full && !selected,
+                                        };
+                                    })}
+                                    maxValues={4}
+                                    // the picked moves are listed above: the field only shows a "+",
+                                    // as the single "pill" of the first value (a placeholder would make the input focusable,
+                                    // and the focus system blurring it would close the list at once)
+                                    renderPill={({ option }) => option?.value === String(watchMoves[ 0 ])
+                                        ? <span className={classes.plus}><PlusIcon size={16} /></span>
+                                        : null}
+                                    renderOption={({ option, checked = false }) => option && renderMoveItemOption(Number(option.value), checked, watchMoves.length === 4)}
+                                    // not searchable: opening the list moves the focus to the options (gamepad focus system),
+                                    // and a searchable MultiSelect closes as soon as its input loses the focus
+                                    className={classes.addSelect}
+                                    classNames={{ input: classes.addInput }}
+                                    rightSection={<span />}
+                                    rightSectionPointerEvents='none'
+                                    comboboxProps={{
+                                        withinPortal: false,
+                                        position: selectPosition,
+                                        floatingHeight: "viewport"
+                                    }}
+                                    floatingHeight="viewport"
+                                />
+                            </div>
+                            : <div key={`empty-${i}`} className={classes.emptySlot} onClick={openMovesList}>
+                                <PlusIcon size={16} />
+                            </div>)}
                     </div>
                 </InputWrapper>}
-
-                {!hideCheats && <UIMultiSelect
-                    name='moves'
-                    controlLabel={t('details.edit.moves.add', { count: watchMoves.length })}
-                    aria-label={t('details.edit.moves.add', { count: watchMoves.length })}
-                    value={watchMoves.map(String)}
-                    onChange={value => {
-                        if (value.length < 1 || value.length > 4)
-                            return;
-
-                        setValue('moves', value.map(Number));
-                    }}
-                    data={availableMoves.map(move => {
-                        const selected = watchMoves.includes(move);
-                        const full = watchMoves.length === 4;
-
-                        return {
-                            value: String(move),
-                            label: '',
-                            disabled: full && !selected,
-                        };
-                    })}
-                    maxValues={4}
-                    // the picked moves are listed above (with reorder/remove buttons): the field only shows a hint,
-                    // as the single "pill" of the first value (a placeholder would make the input focusable,
-                    // and the focus system blurring it would close the list at once)
-                    renderPill={({ option }) => option?.value === String(watchMoves[ 0 ])
-                        ? <span className={classes.addHint}>{t('details.edit.moves.add', { count: watchMoves.length })}</span>
-                        : null}
-                    renderOption={({ option, checked = false }) => option && renderMoveItemOption(Number(option.value), checked, watchMoves.length === 4)}
-                    // not searchable: opening the list moves the focus to the options (gamepad focus system),
-                    // and a searchable MultiSelect closes as soon as its input loses the focus
-                    maw={300}
-                    comboboxProps={{
-                        withinPortal: false,
-                        position: selectPosition,
-                        floatingHeight: "viewport"
-                    }}
-                    floatingHeight="viewport"
-                />}
             </Stack>
 
             {!hideCheats && <InputWrapper
