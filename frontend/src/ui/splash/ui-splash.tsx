@@ -6,7 +6,8 @@ export const UISplash: React.FC<{
     loading?: boolean;
     children?: React.ReactNode;
 }> = ({ loading, children }) => <Stack
-    bg='primary'
+    // the page background of the current theme (dark in the dark theme)
+    bg='var(--mantine-color-body)'
     h='100vh'
     align='center'
     justify='center'
@@ -22,7 +23,7 @@ export const UISplash: React.FC<{
         }}
     />
 
-    {loading && <Loader type='dots' color='white' />}
+    {loading && <Loader type='dots' color='var(--mantine-color-text)' />}
 
     {children}
 </Stack>;

@@ -5,6 +5,23 @@
     <link rel="icon" type="image/svg+xml" href="/icon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PKVault</title>
+    <script>
+      // paint the theme background before the app loads, so the dark theme never flashes white
+      try {
+        var scheme = localStorage.getItem('mantine-color-scheme-value');
+        if (scheme === 'auto' || !scheme)
+          scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var root = document.documentElement;
+        root.style.backgroundColor = scheme === 'dark' ? '#09090b' : '#fafafa';
+        // once Mantine sets the color scheme, its CSS takes over (also on theme switches)
+        new MutationObserver(function (_, observer) {
+          if (root.hasAttribute('data-mantine-color-scheme')) {
+            root.style.backgroundColor = '';
+            observer.disconnect();
+          }
+        }).observe(root, { attributes: true });
+      } catch (e) { /* no storage: keep the default */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

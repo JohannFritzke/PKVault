@@ -95,3 +95,8 @@ svg.lucide {
 .mantine-Button-section {
   font-size: 14px;
 }
+
+/* index.html paints the theme background before the app loads; once Mantine runs, the theme takes over */
+html[data-mantine-color-scheme] {
+  background-color: var(--mantine-color-body);
+}
