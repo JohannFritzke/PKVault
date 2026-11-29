@@ -414,6 +414,7 @@
   "settings.backups.reason.before-save": "avant l’enregistrement",
   "settings.backups.reason.before-sync": "avant la synchronisation",
   "settings.backups.reason.manual": "manuelle",
+  "settings.backups.reason.sample-cleanup": "avant de retirer la sauvegarde d'exemple",
   "settings.backups.restore": "Restaurer",
   "settings.backups.title": "Sauvegardes sur ce PC",
   "settings.backups.today": "aujourd’hui, {{time}}",

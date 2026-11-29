@@ -414,6 +414,7 @@
   "settings.backups.reason.before-save": "antes de guardar",
   "settings.backups.reason.before-sync": "antes de sincronizar",
   "settings.backups.reason.manual": "manual",
+  "settings.backups.reason.sample-cleanup": "antes de quitar la partida de ejemplo",
   "settings.backups.restore": "Restaurar",
   "settings.backups.title": "Copias en este PC",
   "settings.backups.today": "hoy, {{time}}",

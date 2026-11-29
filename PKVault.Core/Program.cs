@@ -182,6 +182,15 @@ public class Program
 
         var sessionService = sp.GetRequiredService<ISessionServiceMinimal>();
         await sessionService.EnsureSessionCreated();
+
+#if !DEBUG
+        // fork: removes the sample save left by 3.0.0 installs
+        await new SampleSave.SampleSaveCleanup(
+            sp.GetRequiredService<ISettingsService>(),
+            sp.GetRequiredService<IFileSystem>(),
+            () => sp.GetRequiredService<BackupService>().CreateBackup(SampleSave.SampleSaveCleanup.BackupName, new())
+        ).Run();
+#endif
     }
 
 #if DEBUG

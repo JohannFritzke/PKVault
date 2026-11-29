@@ -414,6 +414,7 @@
   "settings.backups.reason.before-save": "儲存前",
   "settings.backups.reason.before-sync": "同步前",
   "settings.backups.reason.manual": "手動",
+  "settings.backups.reason.sample-cleanup": "移除範例存檔之前",
   "settings.backups.restore": "還原",
   "settings.backups.title": "這台電腦上的備份",
   "settings.backups.today": "今天 {{time}}",

@@ -16,6 +16,7 @@ const reasonKeys = {
     backup_manually: 'settings.backups.reason.manual',
     backup_before_restore: 'settings.backups.reason.before-restore',
     before_cloud_sync: 'settings.backups.reason.before-sync',
+    backup_before_sample_cleanup: 'settings.backups.reason.sample-cleanup',
 } as const;
 
 const isKnownReason = (name: string): name is keyof typeof reasonKeys => name in reasonKeys;
