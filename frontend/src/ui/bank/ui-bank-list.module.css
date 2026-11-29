@@ -65,6 +65,25 @@
     flex: 1;
 }
 
+/* every bank looks like a card; the current one has the primary border */
+.bank-list [data-expanded-wrapper] .expanded > * > :first-child {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+    background-color: var(--mantine-color-default);
+    color: var(--mantine-color-text);
+}
+
+.bank-list [data-expanded-wrapper] .expanded > * > :first-child:hover {
+    background-color: var(--mantine-color-default-hover);
+}
+
+.bank-list [data-expanded-wrapper] .expanded > * > :first-child[data-active='true'] {
+    border-color: var(--mantine-primary-color-filled);
+    background-color: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+    opacity: 1; /* the current bank is "disabled" (already chosen), but must not look faded */
+}
+
 .create {
     grid-column: 1 / -1;
 }
