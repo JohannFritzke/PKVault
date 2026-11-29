@@ -1,193 +1,27 @@
-# PKVault - Feature showcase
-<br/>
+# Welcome
 
-<div align="center">
-    <img src="../img/centralized-storage.png" alt="PKVault storage" />
-    <p align="center">
-        <b>Centralized storage</b> where you can put any pokémon from any generation.
-    </p>
-</div>
+PKVault keeps your Pokémon in one place, apart from the games. You move Pokémon between your saves and the PKVault storage, follow one Pokédex for all your games and, if you want, back up to the server and trade Pokémon with friends.
 
-<br/>
-<br/>
+<img src="../img/storage.png" alt="PKVault storage" />
 
-<img align="left" src="../img/saves-storage.png" alt="Saves list" />
+## What is in the app
 
-Access storages from your own **save files**.
+- [Quick start](./1-quick-start.md): from the first save to the first stored Pokémon in a few steps.
+- [Saves](./2-saves.md): find and manage the save files of your games.
+- [Storage](./3-storage.md): banks, boxes and everything you can do with a Pokémon.
+- [Trades](./4-trades.md): friends, trade offers and gifts.
+- [Pokédex](./5-pokedex.md): the Pokédex of all your saves together.
+- [Cloud and backups](./6-cloud-backups.md): backups, server account, notifications and updates.
+- [Settings](./7-settings.md): language, theme, folders and controls.
+- [Technical](./8-technical.md): files and folders used by the app.
 
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
+## About this project
 
-<img align="right" src="../img/banks-boxes.png" alt="Banks & boxes" />
+This app is a **fork** of [PKVault](https://github.com/Chnapy/PKVault), created by [Chnapy](https://github.com/Chnapy) and based on [PKHeX](https://github.com/kwsch/PKHeX) (kwsch). All credit for the original app goes to its author. This version, maintained by [JohannFritzke](https://github.com/JohannFritzke/PKVault), changes the look and adds a few features: save detection, server backups, friends, trades, notifications and self update.
 
-PKVault storage is scoped by **banks & boxes**.
+- It is a **fan project** for the **personal use of a small group**, with **no profit**. Nothing is sold and there are no ads.
+- The app works **100% on your computer**, without any account.
+- Only **server backups, friends and trades** need a login (Google or GitHub) and **approval by the server administrator**. The server is private and not open to the public.
+- The code is free software under the **GPLv3** license, the same as the original project and PKHeX.
 
-
-<br/>
-<br/>
-
----
-
-## Actions
-<br/>
-
-<img align="left" src="../img/move-action.png" alt="Move action" />
-
-**Move** pokémons between boxes and storages.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/move-attached.png" alt="Move attached" />
-
-**Move as attached**, making a copy synchronizing between PKVault storage and save after any change (level up, move changes, etc).
-
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/edit-action.png" alt="Edit action" />
-
-**Edit** pokémons nickname, moves and EVs balance.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/evolve-action.png" alt="Evolve action" />
-
-**Evolve** pokémons when trade is required.
-<br/>
-Held item may be required.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/multi-select.png" alt="Multi-select" />
-
-**Select** multiple pokémons before move, edit, etc.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/sort-action.png" alt="Sort action" />
-
-**Sort** pokémons on multiple boxes with given Pokédex.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
----
-
-## Pokédex
-<br/>
-
-<div align="center">
-    <img src="../img/centralized-pokedex.png" alt="Centralized Pokédex" />
-    <p align="center">
-        <b>Centralized Pokédex</b>.
-    </p>
-</div>
-
-<br/>
-<br/>
-
-<img align="left" src="../img/pokedex-saves.png" alt="Saves Pokédex" />
-
-Pokédex data from your **save files**.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/synchro-pokedex.png" alt="Synchronize Pokédex" />
-
-**Synchronize** Pokédexes between your saves, sharing pokémons seen & caught.
-
-<br/>
-<br/>
-
----
-
-## Misc
-<br/>
-
-<img align="left" src="../img/backups.png" alt="Data safety" />
-
-**Auto-backup** of data & saves on save action.
-<br/>You cannot lose your data !
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/parameters.png" alt="Parameters" />
-
-You can **hide cheats** in pokémon edit, or **skip legality checks**.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/dark-mode.png" alt="Dark mode" />
-
-**Dark mode** for better readability.
-
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/sprite-sizing.png" alt="Sprite sizing" />
-
-Change **sprite sizing** at your will.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/controllers.png" alt="Controller support" />
-
-**Gamepad** and **SteamDeck** are supported.
+Pokémon and related names and images are trademarks of Nintendo, The Pokémon Company and Game Freak. This project is not affiliated with them and does not distribute games or ROMs. Only use the app with saves of games you own.

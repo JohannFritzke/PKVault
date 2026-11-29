@@ -1,15 +1,16 @@
-# 1 - Início rápido
+# Início rápido
 
-Você pode começar a usar o PKVault rapidamente seguindo alguns passos:
+Em poucos passos você guarda o primeiro pokémon no PKVault.
 
-- Nas configurações, informe um ou mais caminhos para seus arquivos de save
-- Na página de armazenamento, selecione um dos seus saves
-- O conteúdo do armazenamento do save será exibido
-  - Selecione uma caixa do armazenamento
-  - Selecione um dos Pokémon
-  - Mova o Pokémon do save para o armazenamento do PKVault
-  - Salve
+1. Abra **Saves** e clique em **Procurar saves**. O PKVault procura nos emuladores instalados. Marque os saves que quer e clique em **Adicionar selecionados**.
+   Se o seu save não aparecer, escolha a pasta dele em **Procurar em uma pasta**, ou envie o arquivo com **Enviar arquivo de save**.
+2. Clique no card do save. Ele abre no **Armazenamento**, do lado direito. Do lado esquerdo fica o armazenamento do PKVault.
+3. Clique num pokémon do save e, na janela de detalhes, use **Mover**. Depois clique numa vaga vazia do lado do PKVault, em **Soltar aqui**.
+4. A ação entra na lista de **ações pendentes**, embaixo. Nada foi gravado ainda.
+5. Clique em **Salvar**. O PKVault cria um backup e só então grava as mudanças no save e no armazenamento.
 
-Pronto! Agora você tem um bom ponto de partida para usar o PKVault.
+<img src="../img/saves.png" alt="Tela Saves" />
 
-Considere consultar o restante da documentação para obter mais informações sobre os recursos do aplicativo.
+Pronto: o pokémon está guardado no PKVault. Antes de mexer no save de novo pelo jogo, feche o PKVault ou salve as ações pendentes.
+
+> Dica: errou? Use **Desfazer** no painel de ações pendentes. Até você clicar em **Salvar**, tudo pode ser desfeito.

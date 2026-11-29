@@ -1,193 +1,27 @@
-# PKVault - Apresentação de Recursos
-<br/>
+# Bem-vindo
 
-<div align="center">
-    <img src="../img/centralized-storage.png" alt="Armazenamento do PKVault" />
-    <p align="center">
-        <b>Armazenamento centralizado</b> onde você pode colocar qualquer pokémon de qualquer geração.
-    </p>
-</div>
+O PKVault guarda os seus pokémon num só lugar, separado dos jogos. Você move pokémon entre os seus saves e o armazenamento do PKVault, acompanha a Pokédex de todos os jogos juntos e, se quiser, faz backup no servidor e troca pokémon com amigos.
 
-<br/>
-<br/>
+<img src="../img/storage.png" alt="Armazenamento do PKVault" />
 
-<img align="left" src="../img/saves-storage.png" alt="Lista de saves" />
+## O que tem no app
 
-Acesse os armazenamentos a partir dos seus próprios **arquivos de save**.
+- [Início rápido](./1-quick-start.md): do primeiro save ao primeiro pokémon guardado, em poucos passos.
+- [Saves](./2-saves.md): encontrar e gerenciar os arquivos de save dos seus jogos.
+- [Armazenamento](./3-storage.md): bancos, caixas e tudo o que dá para fazer com um pokémon.
+- [Trocas](./4-trades.md): amigos, propostas de troca e presentes.
+- [Pokédex](./5-pokedex.md): a Pokédex de todos os seus saves juntos.
+- [Nuvem e backups](./6-cloud-backups.md): backups, conta no servidor, notificações e atualizações.
+- [Configurações](./7-settings.md): idioma, tema, pastas e controles.
+- [Técnico](./8-technical.md): arquivos e pastas que o app usa.
 
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
+## Sobre este projeto
 
-<img align="right" src="../img/banks-boxes.png" alt="Bancos e boxes" />
+Este app é um **fork** do [PKVault](https://github.com/Chnapy/PKVault), criado por [Chnapy](https://github.com/Chnapy) e baseado no [PKHeX](https://github.com/kwsch/PKHeX) (kwsch). Todo o crédito do app original é do autor dele. Esta versão, mantida por [JohannFritzke](https://github.com/JohannFritzke/PKVault), muda o visual e acrescenta alguns recursos: detecção de saves, backups no servidor, amigos, trocas, notificações e atualização automática.
 
-O armazenamento do PKVault é organizado por **bancos e boxes**.
+- É um **projeto de fã**, para **uso pessoal de um grupo pequeno**, **sem fins lucrativos**. Nada é vendido e não há anúncios.
+- O app funciona **100% no seu computador**, sem conta nenhuma.
+- Só os **backups no servidor, os amigos e as trocas** exigem login (Google ou GitHub) e a **aprovação do administrador** do servidor. O servidor é particular e não é aberto ao público.
+- O código é livre, sob a licença **GPLv3**, a mesma do projeto original e do PKHeX.
 
-
-<br/>
-<br/>
-
----
-
-## Ações
-<br/>
-
-<img align="left" src="../img/move-action.png" alt="Ação de mover" />
-
-**Mova** pokémons entre boxes e armazenamentos.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/move-attached.png" alt="Mover anexado" />
-
-**Mova como anexado**, criando uma cópia que sincroniza entre o armazenamento do PKVault e o save após qualquer alteração (subir de nível, mudança de movimentos, etc).
-
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/edit-action.png" alt="Ação de editar" />
-
-**Edite** o apelido, movimentos e a distribuição de EVs dos pokémons.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/evolve-action.png" alt="Ação de evoluir" />
-
-**Evolua** pokémons que necessitam de troca.
-<br/>
-Pode ser necessário um item segurado.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/multi-select.png" alt="Seleção múltipla" />
-
-**Selecione** múltiplos pokémons antes de mover, editar, etc.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/sort-action.png" alt="Ação de ordenar" />
-
-**Ordene** pokémons em múltiplas boxes com base em uma Pokédex específica.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
----
-
-## Pokédex
-<br/>
-
-<div align="center">
-    <img src="../img/centralized-pokedex.png" alt="Pokédex Centralizada" />
-    <p align="center">
-        <b>Pokédex Centralizada</b>.
-    </p>
-</div>
-
-<br/>
-<br/>
-
-<img align="left" src="../img/pokedex-saves.png" alt="Pokédex dos saves" />
-
-Dados da Pokédex a partir dos seus **arquivos de save**.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/synchro-pokedex.png" alt="Sincronizar Pokédex" />
-
-**Sincronize** as Pokédexes entre os seus saves, compartilhando os pokémons vistos e capturados.
-
-<br/>
-<br/>
-
----
-
-## Diversos
-<br/>
-
-<img align="left" src="../img/backups.png" alt="Segurança de dados" />
-
-**Backup automático** de dados e saves ao realizar a ação de salvar.
-<br/>Você não vai perder seus dados!
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/parameters.png" alt="Parâmetros" />
-
-Você pode **ocultar cheats** na edição de pokémon, ou **pular as verificações de legalidade**.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/dark-mode.png" alt="Modo escuro" />
-
-**Modo escuro** para melhor legibilidade.
-
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="right" src="../img/sprite-sizing.png" alt="Tamanho dos sprites" />
-
-Altere o **tamanho dos sprites** como preferir.
-
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-<br/>
-
-<img align="left" src="../img/controllers.png" alt="Suporte a controles" />
-
-Suporte a **Gamepad** e **Steam Deck**.
+Pokémon e os nomes e imagens relacionados são marcas da Nintendo, The Pokémon Company e Game Freak. Este projeto não tem ligação com elas e não distribui jogos nem ROMs. Use o app só com saves de jogos que você tem.
