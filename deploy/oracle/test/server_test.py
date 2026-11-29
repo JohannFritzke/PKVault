@@ -315,6 +315,43 @@ check("expiry: old trade -> EXPIRED", t2["status"] == "EXPIRED", t2)
 st, r = req("GET", f"/api/collections/trade_pokemon/records/{t['offered']}", A)
 check("expiry: pokemon back to sender", r["owner"] == a_id and r["status"] == "TO_CLAIM", r)
 
+# --- notifications (written by the trade and friends routes above)
+def notifs(token):
+    st, r = req("GET", "/api/pokehome/notifications", token)
+    return r if st == 200 else {"items": [], "unread": -1, "error": (st, r)}
+def kinds(n):
+    return [i["kind"] for i in n["items"]]
+na, nb, nc = notifs(A), notifs(B), notifs(C)
+check("notif: anonymous refused", req("GET", "/api/pokehome/notifications")[0] == 401)
+check("notif: friend request + accepted", "FRIEND_REQUEST" in kinds(nb) and kinds(na).count("FRIEND_ACCEPTED") >= 2, (kinds(na), kinds(nb)))
+check("notif: actor name kept", all(i["actorName"] for i in na["items"]), na)
+countered = [i for i in na["items"] if i["kind"] == "TRADE_COUNTERED"]
+check("notif: counter -> sender, with both pokemon", len(countered) == 2 and countered[-1]["pokemon"]["species"] == 133 and countered[-1]["otherPokemon"]["species"] == 25, countered)
+accepted_b = [i for i in nb["items"] if i["kind"] == "TRADE_ACCEPTED"]
+check("notif: exchange accepted -> receiver gets the offered pokemon", len(accepted_b) == 1 and accepted_b[0]["pokemon"]["species"] == 25 and accepted_b[0]["trade"] == tid, accepted_b)
+gift_a = [i for i in na["items"] if i["kind"] == "TRADE_ACCEPTED"]
+check("notif: gift taken -> sender", len(gift_a) == 1 and gift_a[0]["tradeKind"] == "GIFT" and gift_a[0]["pokemon"] is None, gift_a)
+check("notif: offers -> receiver (trade + gift)", kinds(nb).count("TRADE_OFFERED") == 4 and any(i["tradeKind"] == "GIFT" for i in nb["items"] if i["kind"] == "TRADE_OFFERED"), kinds(nb))
+declined = [i for i in na["items"] if i["kind"] == "TRADE_DECLINED"]
+check("notif: decline -> sender, pokemon coming back", len(declined) == 1 and declined[0]["pokemon"]["species"] == 25, declined)
+check("notif: newest first", nb["items"][0]["kind"] == "TRADE_CANCELLED" and nb["items"][0]["pokemon"]["species"] == 1, nb["items"][:1])
+expired = [i for i in na["items"] + nc["items"] if i["kind"] == "TRADE_EXPIRED"]
+check("notif: expiry -> both sides", len(expired) == 2 and sorted(i["pokemon"] is None for i in expired) == [False, True], expired)
+check("notif: all unread at first", na["unread"] == len(na["items"]) > 0, (na["unread"], len(na["items"])))
+st, r = req("POST", "/api/pokehome/notifications/read", A, {"ids": [na["items"][0]["id"], na["items"][1]["id"], nb["items"][0]["id"]]})
+check("notif: mark read (only my own)", st == 200 and r["read"] == 2, (st, r))
+check("notif: unread count updated", notifs(A)["unread"] == na["unread"] - 2 and notifs(B)["unread"] == nb["unread"])
+check("notif: read flag", [i["read"] for i in notifs(A)["items"][:3]] == [True, True, False])
+st, r = req("GET", "/api/collections/notifications/records", A)
+check("notif: collection not readable directly", st in (403, 404) or (st == 200 and r["totalItems"] == 0), (st, r))
+st, r = req("POST", "/api/collections/notifications/records", A, {"user": a_id, "kind": "X"})
+check("notif: collection not writable directly", st in (400, 403, 404), (st, r))
+for i in range(53):
+    req("POST", f"/api/pokehome/friends/{c_id}/request", D)
+    req("POST", f"/api/pokehome/friends/{d_id}/remove", C)
+nc = notifs(C)
+check("notif: only the last 50 kept", len(nc["items"]) == 50 and all(i["kind"] == "FRIEND_REQUEST" for i in nc["items"]), (len(nc["items"]), nc.get("error")))
+
 # --- backups prune (32 uploads -> 30 kept)
 for i in range(32):
     buf = io.BytesIO()

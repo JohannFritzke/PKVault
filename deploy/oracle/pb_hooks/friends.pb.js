@@ -103,6 +103,7 @@ routerAdd("POST", "/api/pokehome/friends/{userId}/request", (e) => {
             // that user already asked me: asking back accepts it
             existing.set("status", "ACCEPTED");
             txApp.save(existing);
+            require(`${__hooks}/notifications_lib.js`).notify(txApp, other.id, "FRIEND_ACCEPTED", me);
             result = "ACCEPTED";
             return;
         }
@@ -118,6 +119,7 @@ routerAdd("POST", "/api/pokehome/friends/{userId}/request", (e) => {
         friendship.set("addressee", other.id);
         friendship.set("status", "PENDING");
         txApp.save(friendship);
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, other.id, "FRIEND_REQUEST", me);
     });
 
     return e.json(200, { result: result });
@@ -136,6 +138,7 @@ routerAdd("POST", "/api/pokehome/friends/{userId}/accept", (e) => {
         }
         friendship.set("status", "ACCEPTED");
         txApp.save(friendship);
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, other.id, "FRIEND_ACCEPTED", me);
     });
 
     return e.json(200, { result: "ACCEPTED" });

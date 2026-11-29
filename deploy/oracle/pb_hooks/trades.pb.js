@@ -59,6 +59,8 @@ routerAdd("POST", "/api/pokehome/trades", (e) => {
 
         pokemon.set("trade", trade.id);
         txApp.save(pokemon);
+
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, to, "TRADE_OFFERED", me, { trade: trade.id, tradeKind: kind, pokemon: lib.summary(pokemon) });
     });
 
     return e.json(200, trade);
@@ -92,6 +94,11 @@ routerAdd("POST", "/api/pokehome/trades/{id}/counter", (e) => {
         // the sender gets time to answer
         trade.set("expiresAt", lib.dateFromNow(lib.EXPIRES_DAYS));
         txApp.save(trade);
+
+        const offered = lib.findPokemon(txApp, trade.getString("offered"));
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, trade.getString("from"), "TRADE_COUNTERED", me, {
+            trade: trade.id, tradeKind: "TRADE", pokemon: lib.summary(pokemon), otherPokemon: offered ? lib.summary(offered) : null,
+        });
     });
 
     return e.json(200, trade);
@@ -117,6 +124,8 @@ routerAdd("POST", "/api/pokehome/trades/{id}/accept", (e) => {
         if (status === "OPEN" && me === to && trade.getString("kind") === "GIFT") {
             lib.giveTo(txApp, offered, to);
             lib.addHistory(txApp, offered, from, to, trade.id);
+            // the sender's gift was taken
+            require(`${__hooks}/notifications_lib.js`).notify(txApp, from, "TRADE_ACCEPTED", me, { trade: trade.id, tradeKind: "GIFT", otherPokemon: lib.summary(offered) });
         } else if (status === "COUNTERED" && me === from) {
             const countered = lib.findPokemon(txApp, trade.getString("countered"));
             if (!countered || countered.getString("status") !== "CUSTODY") {
@@ -126,6 +135,8 @@ routerAdd("POST", "/api/pokehome/trades/{id}/accept", (e) => {
             lib.giveTo(txApp, countered, from);
             lib.addHistory(txApp, offered, from, to, trade.id);
             lib.addHistory(txApp, countered, to, from, trade.id);
+            // the receiver gets the offered pokémon for the one they answered with
+            require(`${__hooks}/notifications_lib.js`).notify(txApp, to, "TRADE_ACCEPTED", me, { trade: trade.id, tradeKind: "TRADE", pokemon: lib.summary(offered), otherPokemon: lib.summary(countered) });
         } else {
             throw new BadRequestError("This trade cannot be accepted by you now.");
         }
@@ -152,7 +163,11 @@ routerAdd("POST", "/api/pokehome/trades/{id}/decline", (e) => {
         if (!allowed) {
             throw new BadRequestError("This trade cannot be declined by you now.");
         }
+        const other = me === trade.getString("to") ? trade.getString("from") : trade.getString("to");
+        // the pokémon that goes back to the other user
+        const back = lib.findPokemon(txApp, trade.getString(other === trade.getString("from") ? "offered" : "countered"));
         lib.closeWithReturn(txApp, trade, "DECLINED", me);
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, other, "TRADE_DECLINED", me, { trade: trade.id, tradeKind: trade.getString("kind"), pokemon: back ? lib.summary(back) : null });
     });
 
     return e.json(200, trade);
@@ -170,7 +185,14 @@ routerAdd("POST", "/api/pokehome/trades/{id}/cancel", (e) => {
         if (me !== trade.getString("from") || (status !== "OPEN" && status !== "COUNTERED")) {
             throw new BadRequestError("This trade cannot be cancelled by you now.");
         }
+        // the receiver's answer (if any) goes back to them
+        const back = lib.findPokemon(txApp, trade.getString("countered"));
+        const offeredCancel = lib.findPokemon(txApp, trade.getString("offered"));
         lib.closeWithReturn(txApp, trade, "CANCELLED", me);
+        require(`${__hooks}/notifications_lib.js`).notify(txApp, trade.getString("to"), "TRADE_CANCELLED", me, {
+            trade: trade.id, tradeKind: trade.getString("kind"),
+            pokemon: back ? lib.summary(back) : null, otherPokemon: offeredCancel ? lib.summary(offeredCancel) : null,
+        });
     });
 
     return e.json(200, trade);
@@ -217,7 +239,15 @@ cronAdd("pokehome_trades_expire", "*/15 * * * *", () => {
                 const fresh = txApp.findRecordById("trades", trade.id);
                 const status = fresh.getString("status");
                 if (status === "OPEN" || status === "COUNTERED") {
+                    const from = fresh.getString("from");
+                    const to = fresh.getString("to");
+                    const offered = lib.findPokemon(txApp, fresh.getString("offered"));
+                    const countered = lib.findPokemon(txApp, fresh.getString("countered"));
                     lib.closeWithReturn(txApp, fresh, "EXPIRED");
+                    const fields = { trade: fresh.id, tradeKind: fresh.getString("kind") };
+                    // each one is told about the pokémon that comes back to them
+                    require(`${__hooks}/notifications_lib.js`).notify(txApp, from, "TRADE_EXPIRED", to, Object.assign({}, fields, { pokemon: offered ? lib.summary(offered) : null }));
+                    require(`${__hooks}/notifications_lib.js`).notify(txApp, to, "TRADE_EXPIRED", from, Object.assign({}, fields, { pokemon: countered ? lib.summary(countered) : null }));
                 }
             });
         } catch (err) {
