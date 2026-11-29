@@ -12,6 +12,7 @@ import { SingleLocationDialog } from '../single-location/single-location-dialog'
 import { ActionsPanel } from '../storage/actions/actions-panel';
 import { MoveSelectImplProvider } from '../storage/move/move-select-impl-provider';
 import { TradesWatcher } from '../trades/trades-watcher';
+import { FriendsPresenceWatcher } from '../friends/friends-presence-watcher';
 import type { IsItemCompatibleFn } from '../storage/move/validation/rules/validate-common';
 import { useTranslate } from '../translate/i18n';
 import { StorageModeProvider } from '../ui/inventory/context/storage-mode-provider';
@@ -56,6 +57,7 @@ export const RootPage: React.FC = () => {
             <FlatpakMigrateDialog />
             <CloudSyncWatcher />
             <TradesWatcher />
+            <FriendsPresenceWatcher />
             <SingleLocationDialog />
           </UIAppLayout>
         </MoveSelectImplProvider>

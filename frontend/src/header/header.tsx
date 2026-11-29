@@ -7,6 +7,7 @@ import { HistoryContext } from '../context/history-context';
 import { useSaveInfosScan } from '../data/sdk/save-infos/save-infos.gen';
 import { useSettingsGet } from '../data/sdk/settings/settings.gen';
 import { useHelpNavigate } from '../help/hooks/use-help-navigate';
+import { FriendsButton } from '../friends/friends-button';
 import { NotificationButton } from '../notification/notification-button';
 import { SettingsSubMenu } from '../settings/settings-sub-menu';
 import { BankList } from '../storage/bank/bank-list';
@@ -135,6 +136,8 @@ export const Header: React.FC = () => {
             </Tooltip>
 
             <NotificationButton />
+
+            <FriendsButton />
 
             <Divider orientation='vertical' mx={6} my={6} />
 
