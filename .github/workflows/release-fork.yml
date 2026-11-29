@@ -1,0 +1,76 @@
+name: Release (fork, Windows)
+
+# PokéHome fork: builds only the Windows x64 desktop app and creates the GitHub release
+# that the installed apps update from (button "Atualizar" in the bell).
+# Version = <Version> of Directory.Build.props. Started by hand: Actions > "Release (fork, Windows)" > Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build only, no tag or release
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write # tag + release
+
+jobs:
+  release:
+    name: Build Windows exe and release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: Check the version is new
+        if: ${{ !inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --tags origin | grep -q "refs/tags/$TAG$"; then
+            echo "::error::Version $TAG already exists (tag). Increase <Version> in Directory.Build.props."
+            exit 1
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::Version $TAG already exists (release)."
+            exit 1
+          fi
+
+      - name: Build Windows desktop exe
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p _export
+          docker build . --target desktop --build-arg RID=win-x64 --build-arg VERSION=$VERSION -t tmp-desktop-win
+          docker create --name tmp-desktop-win tmp-desktop-win
+          # the app updates itself from this exact name: PKVault-<version>-x64.exe
+          docker cp tmp-desktop-win:/app/PKVault.exe _export/PKVault-$VERSION-x64.exe
+          docker rm tmp-desktop-win
+          ls -la _export
+
+      - name: Upload exe (workflow artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKVault-${{ steps.version.outputs.version }}-x64
+          path: _export/*.exe
+
+      - name: Create tag and release
+        if: ${{ !inputs.dry-run }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: _export/*.exe
