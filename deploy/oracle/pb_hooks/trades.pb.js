@@ -32,6 +32,9 @@ routerAdd("POST", "/api/pokehome/trades", (e) => {
     if (!toUser || toUser.getString("status") !== "APPROVED") {
         throw new BadRequestError("This user does not exist.");
     }
+    if (!require(`${__hooks}/friends_lib.js`).areFriends(e.app, me, to)) {
+        throw new BadRequestError("You can only trade with friends.");
+    }
 
     const openCount = e.app.countRecords("trades",
         $dbx.exp("`from` = {:me} AND status IN ('OPEN', 'COUNTERED')", { me: me }));

@@ -111,6 +111,82 @@ EEVEE = b"PK3-EEVEE-BYTES"
 def offer(token, to, fp="fp-pika", content=PIKA, message="quero um eevee", kind="TRADE"):
     return req("POST", "/api/pokehome/trades", token, {**pk(fp), "to": to, "message": message, "kind": kind}, {"file": ("pika.pk3", content)})
 
+# --- friends (trades below need A-B and A-C to be friends)
+D, d_id = make_user("Dawn")
+def friends(token):
+    st, r = req("GET", "/api/pokehome/friends", token)
+    return r
+def ids(items):
+    return {x["userId"] for x in items}
+
+st, r = req("GET", "/api/pokehome/friends/search?q=bro", A)
+check("friends: search finds approved users by name", st == 200 and [u["userId"] for u in r["users"]] == [b_id] and r["users"][0]["relation"] == "NONE", (st, r))
+st, r = req("GET", "/api/pokehome/friends/search?q=a", A)
+check("friends: search hides me and pending users", st == 200 and a_id not in ids(r["users"]) and p_id not in ids(r["users"]), r)
+st, r = req("GET", "/api/pokehome/friends", P)
+check("friends: pending user refused", st == 403, (st, r))
+st, r = req("POST", f"/api/pokehome/friends/{p_id}/request", A)
+check("friends: cannot ask a pending user", st == 400, (st, r))
+st, r = req("POST", f"/api/pokehome/friends/{a_id}/request", A)
+check("friends: cannot ask myself", st == 400, (st, r))
+
+st, r = req("POST", f"/api/pokehome/friends/{b_id}/request", A)
+check("friends: request sent", st == 200 and r["result"] == "SENT", (st, r))
+st, r = req("POST", f"/api/pokehome/friends/{b_id}/request", A)
+check("friends: same request twice refused", st == 400, (st, r))
+check("friends: request listed as sent", ids(friends(A)["sent"]) == {b_id})
+check("friends: request listed as received", ids(friends(B)["received"]) == {a_id})
+st, r = req("POST", f"/api/pokehome/friends/{b_id}/accept", A)
+check("friends: the requester cannot accept", st == 400, (st, r))
+st, r = req("POST", f"/api/pokehome/friends/{a_id}/accept", C)
+check("friends: someone else cannot accept", st == 400, (st, r))
+st, r = req("POST", f"/api/pokehome/friends/{a_id}/accept", B)
+check("friends: request accepted", st == 200, (st, r))
+check("friends: both sides see the friend", ids(friends(A)["friends"]) == {b_id} and ids(friends(B)["friends"]) == {a_id} and not friends(A)["sent"])
+st, r = req("GET", "/api/pokehome/friends/search?q=bro", A)
+check("friends: search shows FRIEND", r["users"][0]["relation"] == "FRIEND", r)
+
+st, r = req("POST", f"/api/pokehome/friends/{c_id}/request", A)
+st, r = req("POST", f"/api/pokehome/friends/{a_id}/request", C)
+check("friends: asking back accepts", st == 200 and r["result"] == "ACCEPTED" and c_id in ids(friends(A)["friends"]), (st, r))
+
+st, r = req("POST", f"/api/pokehome/friends/{c_id}/request", B)
+st, r = req("POST", f"/api/pokehome/friends/{b_id}/remove", C)
+check("friends: decline removes the request", st == 200 and not friends(B)["sent"] and not friends(C)["received"], (st, r))
+
+st, r = req("POST", f"/api/pokehome/friends/{d_id}/request", A)
+req("POST", f"/api/pokehome/friends/{a_id}/accept", D)
+st, r = req("POST", f"/api/pokehome/friends/{d_id}/remove", A)
+check("friends: remove a friend", st == 200 and d_id not in ids(friends(A)["friends"]) and a_id not in ids(friends(D)["friends"]), (st, r))
+st, r = req("POST", "/api/pokehome/trades", A, {**pk("fp-ex"), "to": d_id, "kind": "GIFT"}, {"file": ("x.pk3", b"x")})
+check("friends: no trade with a removed friend", st == 400, (st, r))
+st, r = req("POST", "/api/pokehome/trades", B, {**pk("fp-nf"), "to": c_id, "kind": "GIFT"}, {"file": ("x.pk3", b"x")})
+check("friends: no trade with a non-friend", st == 400, (st, r))
+
+st, r = req("GET", "/api/collections/friendships/records", A)
+check("friends: collection not readable directly", st in (403, 404) or (st == 200 and r["totalItems"] == 0), (st, r))
+st, r = req("POST", "/api/collections/friendships/records", A, {"requester": a_id, "addressee": d_id, "status": "ACCEPTED"})
+check("friends: collection not writable directly", st in (400, 403, 404), (st, r))
+st, r = req("POST", "/api/collections/presence/records", A, {"user": b_id, "lastSeenMs": 1})
+check("presence: collection not writable directly", st in (400, 403, 404), (st, r))
+
+def status_of(token, user_id):
+    return next((f for f in friends(token)["friends"] if f["userId"] == user_id), None)
+check("presence: never seen = OFFLINE", status_of(A, b_id)["status"] == "OFFLINE")
+st, r = req("POST", "/api/pokehome/presence", B, {"away": False})
+check("presence: heartbeat accepted", st == 200, (st, r))
+f = status_of(A, b_id)
+check("presence: friend ONLINE", f["status"] == "ONLINE" and f["lastSeen"] and not f["awaySince"], f)
+req("POST", "/api/pokehome/presence", B, {"away": True})
+f = status_of(A, b_id)
+check("presence: friend AWAY with since", f["status"] == "AWAY" and f["awaySince"], f)
+since = f["awaySince"]
+time.sleep(0.05)
+req("POST", "/api/pokehome/presence", B, {"away": True})
+check("presence: away since kept", status_of(A, b_id)["awaySince"] == since)
+req("POST", "/api/pokehome/presence", B, {"away": False})
+check("presence: back to ONLINE", status_of(A, b_id)["status"] == "ONLINE")
+
 # --- login session
 st, r = req("GET", "/api/collections/users", admin)
 check("session: user tokens last 30 days", st == 200 and r["authToken"]["duration"] == 30 * 24 * 60 * 60, (st, r.get("authToken") if isinstance(r, dict) else r))
