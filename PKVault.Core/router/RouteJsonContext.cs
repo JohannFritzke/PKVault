@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Primitives;
 using PKHeX.Core;
 using PKVault.Core.Cloud;
+using PKVault.Core.Friends;
 using PKVault.Core.SaveDiscovery;
 using PKVault.Core.Trades;
 
@@ -22,6 +23,9 @@ namespace PKVault.Core;
 [JsonSerializable(typeof(TradeActionResultDTO))]
 [JsonSerializable(typeof(List<PokemonHistoryEntryDTO>))]
 [JsonSerializable(typeof(List<TradeBlockDTO>))]
+[JsonSerializable(typeof(FriendsStatusDTO))]
+[JsonSerializable(typeof(FriendsSearchResultDTO))]
+[JsonSerializable(typeof(FriendActionResultDTO))]
 [JsonSerializable(typeof(SingleLocationStatusDTO))]
 [JsonSerializable(typeof(SingleLocationResultDTO))]
 [JsonSerializable(typeof(DirectoryContent))]

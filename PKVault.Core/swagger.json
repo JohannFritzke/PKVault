@@ -392,6 +392,181 @@
         }
       }
     },
+    "/api/friends/{userId}/accept": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Accept",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendActionResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/{userId}/remove": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Remove",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendActionResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/{userId}/request": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Request",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendActionResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/presence": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Presence",
+        "parameters": [
+          {
+            "name": "away",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendActionResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/search": {
+      "get": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Search",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendsSearchResultDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/status": {
+      "get": {
+        "tags": [
+          "Friends"
+        ],
+        "operationId": "Friends_Status",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendsStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/save-discovery": {
       "get": {
         "tags": [
@@ -5350,6 +5525,197 @@
             "items": {
               "type": "integer"
             }
+          }
+        }
+      },
+      "FriendActionResultDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "error": {
+            "$ref": "#/components/schemas/FriendsError"
+          },
+          "errorDetail": {
+            "type": "string"
+          }
+        }
+      },
+      "FriendsError": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "NOT_LOGGED_IN",
+          "NOT_APPROVED",
+          "SERVER"
+        ],
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "FriendsSearchResultDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "users"
+        ],
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendSearchUserDTO"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/FriendsError"
+          },
+          "errorDetail": {
+            "type": "string"
+          }
+        }
+      },
+      "FriendSearchUserDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "name",
+          "relation"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FriendRelation"
+          }
+        }
+      },
+      "FriendRelation": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "NONE",
+          "FRIEND",
+          "SENT",
+          "RECEIVED"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "FriendsStatusDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "loggedIn",
+          "friends",
+          "received",
+          "sent"
+        ],
+        "properties": {
+          "loggedIn": {
+            "type": "boolean"
+          },
+          "friends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendDTO"
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendRequestDTO"
+            }
+          },
+          "sent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendRequestDTO"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/FriendsError"
+          },
+          "errorDetail": {
+            "type": "string"
+          }
+        }
+      },
+      "FriendDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FriendPresence"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "awaySince": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FriendPresence": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "ONLINE",
+          "AWAY",
+          "OFFLINE"
+        ],
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "FriendRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "name",
+          "created"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

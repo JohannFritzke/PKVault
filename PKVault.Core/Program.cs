@@ -7,6 +7,7 @@ using PKVault.Core.saveinfos.routes;
 using PKVault.Core.BackupProviders;
 using PKVault.Core.Cloud;
 using PKVault.Core.Trades;
+using PKVault.Core.Friends;
 using PKVault.Core.SaveDiscovery;
 using PKVault.Core.settings.routes;
 using PKVault.Core.storage.routes;
@@ -148,6 +149,7 @@ public class Program
         services.AddBackupProviders();
         services.AddCloud();
         services.AddTrades();
+        services.AddFriends();
         services.AddSingleLocation();
 
         Log.Information($"Setup services - Finished");

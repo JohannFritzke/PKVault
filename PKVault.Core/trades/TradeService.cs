@@ -41,7 +41,8 @@ public sealed class TradeService(
             var usersTask = client.ListUsers(config.ServerUrl, token, ct);
             var tradesTask = client.ListTrades(config.ServerUrl, token, ct);
             var toClaimTask = client.ListPokemonToClaim(config.ServerUrl, token, config.UserId!, ct);
-            await Task.WhenAll(usersTask, tradesTask, toClaimTask);
+            var friendsTask = client.GetFriends(config.ServerUrl, token, ct);
+            await Task.WhenAll(usersTask, tradesTask, toClaimTask, friendsTask);
 
             var users = usersTask.Result;
             var names = users.ToDictionary(u => u.Id, u => u.Name);
@@ -81,7 +82,8 @@ public sealed class TradeService(
                 LoggedIn: true,
                 UserId: config.UserId,
                 Trades: trades,
-                Friends: [.. users.Where(u => u.Id != config.UserId)],
+                // trades and gifts are only allowed between friends (checked by the server)
+                Friends: [.. friendsTask.Result.Friends.Select(f => new TradeUserDTO(f.UserId, f.Name))],
                 ToClaimCount: toClaim,
                 ClaimRevision: ClaimRevision,
                 Error: null,

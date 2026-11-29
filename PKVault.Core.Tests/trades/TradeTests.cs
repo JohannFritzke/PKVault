@@ -41,6 +41,9 @@ public class TradeTests : IAsyncDisposable
                 case ("GET", "/api/collections/users/records"):
                     return Json("""{"items":[{"id":"u1","name":"Ash"},{"id":"u2","name":"Brock"}]}""");
 
+                case ("GET", "/api/pokehome/friends"):
+                    return Json("""{"friends":[{"userId":"u2","name":"Brock","status":"ONLINE","lastSeen":"2026-11-21T10:00:00.000Z","awaySince":""}],"received":[],"sent":[]}""");
+
                 case ("GET", "/api/collections/trades/records"):
                     return Json("""
                     {"items":[{"id":"t1","from":"u2","to":"u1","status":"COUNTERED","message":"hi","counterMessage":"",

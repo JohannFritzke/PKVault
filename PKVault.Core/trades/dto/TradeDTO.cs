@@ -72,7 +72,7 @@ public record TradesStatusDTO(
     bool LoggedIn,
     string? UserId,
     List<TradeDTO> Trades,
-    /// <summary>Other users, to choose who receives an offer.</summary>
+    /// <summary>Friends of the current user, to choose who receives an offer.</summary>
     List<TradeUserDTO> Friends,
     /// <summary>Pokémon waiting on the server to be stored here.</summary>
     int ToClaimCount,
