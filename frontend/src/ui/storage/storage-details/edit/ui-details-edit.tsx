@@ -92,7 +92,8 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
                     maxValues={4}
                     renderPill={({ option, onRemove }) => option && renderMoveItemPill(Number(option.value), onRemove)}
                     renderOption={({ option, checked = false }) => option && renderMoveItemOption(Number(option.value), checked, watchMoves.length === 4)}
-                    searchable
+                    // not searchable: opening the list moves the focus to the options (gamepad focus system),
+                    // and a searchable MultiSelect closes as soon as its input loses the focus
                     maw={300}
                     comboboxProps={{
                         withinPortal: false,
