@@ -34,7 +34,7 @@
 }
 
 .ui-header .second-line {
-    padding: var(--mantine-spacing-xs) var(--pk-page-gutter);
+    padding: calc(var(--mantine-spacing-xs) + 4px) var(--pk-page-gutter);
     overflow: visible;
     border-top: 1px solid var(--mantine-color-default-border);
 }
@@ -58,7 +58,7 @@
     }
 
     .ui-header .second-line {
-        padding: var(--mantine-spacing-xs) var(--pk-page-gutter);
+        padding: calc(var(--mantine-spacing-xs) + 4px) var(--pk-page-gutter);
     }
 }
 

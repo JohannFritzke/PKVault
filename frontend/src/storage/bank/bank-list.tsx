@@ -1,4 +1,5 @@
 import type React from 'react';
+import { Route } from '../../routes/storage';
 import { useStorageCreateMainBank, useStorageGetMainBanks } from '../../data/sdk/storage/storage.gen';
 import { UIBankList, type UIBankTabData } from '../../ui/bank/ui-bank-list';
 import { BankContext } from './bank-context';
@@ -12,6 +13,8 @@ export const BankList: React.FC = () => {
 
     const selectedBankBoxes = BankContext.useSelectedBankBoxes();
     const selectBankProps = BankContext.useSelectBankProps();
+
+    const navigate = Route.useNavigate();
 
     const bankList = [ ...banksQuery.data?.data ?? [] ].sort((b1, b2) => b1.order < b2.order ? -1 : 1);
 
@@ -31,6 +34,8 @@ export const BankList: React.FC = () => {
             };
         })}
         onCreate={() => bankCreateMutation.mutateAsync()}
+        // like when the storage page opens: PKVault on the left, the "choose what to show" list on the right
+        onHome={() => navigate({ search: search => ({ ...search, storages: undefined, selected: undefined }) })}
         onChange={console.log}
         renderExpanded={(data) =>
             data.map(({ item, selected }) => <BankExpanded

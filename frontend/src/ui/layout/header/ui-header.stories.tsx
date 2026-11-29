@@ -41,6 +41,7 @@ export const WithSingleBank: Story = {
                 { id: '1', label: 'Bank 1', container: '' },
             ]}
             onCreate={console.log}
+            onHome={console.log}
             onChange={console.log}
         />,
     },
@@ -63,6 +64,7 @@ export const WithStorageBanks: Story = {
                 { id: '9', label: 'Bank 9', container: '' },
             ]}
             onCreate={console.log}
+            onHome={console.log}
             onChange={console.log}
         />,
     },

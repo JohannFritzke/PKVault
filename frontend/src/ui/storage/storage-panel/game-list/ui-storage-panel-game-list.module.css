@@ -76,7 +76,15 @@
 .sort {
   display: flex;
   flex-shrink: 0;
+  gap: var(--mantine-spacing-sm);
+  align-items: center;
   padding-top: 12px;
+}
+
+/* 30% wider than the default input (216px) */
+.search {
+  width: 280px;
+  max-width: 100%;
 }
 
 .empty {

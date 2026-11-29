@@ -3,11 +3,6 @@
     position: relative;
 }
 
-.label {
-    font-size: 12px;
-    color: var(--mantine-color-dimmed);
-    white-space: nowrap;
-}
 
 /* stylelint-disable selector-class-pattern */
 .bank-list :global(.mantine-Tabs-list)::before {

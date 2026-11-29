@@ -127,6 +127,8 @@ export const Primary: Story = {
                 },
             ]}
             onSortChange={console.log}
+            search=''
+            onSearchChange={console.log}
             renderExpanded={(data, { reduce }) => data.map(({ item, selected }) =>
                 <UIGameExpanded
                     key={item.id}
@@ -237,6 +239,8 @@ export const EmptyData: Story = {
                 },
             ]}
             onSortChange={console.log}
+            search=''
+            onSearchChange={console.log}
             renderExpanded={(data, { reduce }) => data.map(({ item, selected }) =>
                 <UIGameExpanded
                     key={item.id}

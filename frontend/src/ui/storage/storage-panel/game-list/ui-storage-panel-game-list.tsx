@@ -1,9 +1,10 @@
 import { Card, Stack, Tabs, Text, Tooltip } from '@mantine/core';
-import { ChevronDownIcon, PanelLeftIcon } from 'lucide-react';
+import { ChevronDownIcon, PanelLeftIcon, SearchIcon } from 'lucide-react';
 import type React from 'react';
 import { useTranslate } from '../../../../translate/i18n';
 import { UIExpandableTabs, type UIExpandableTabsProps } from '../../../expandable-tabs/ui-expandable-tabs';
 import { UISelect, type UISelectItem } from '../../../form/select/ui-select';
+import { UITextInput } from '../../../form/text-input/ui-text-input';
 import { UIPokedexIcons } from '../../../pokedex/icons/ui-pokedex-icons';
 import { useCurrentPanel } from '../../storage-content/context/ui-panel-context';
 import classes from './ui-storage-panel-game-list.module.css';
@@ -29,12 +30,15 @@ export type UIStoragePanelGameListProps = Pick<UIExpandableTabsProps<UIGameData>
     hideSort?: boolean;
     /** shown under the list when there is no save */
     empty?: React.ReactNode;
+    /** search by save or trainer name, next to the sort select */
+    search: string;
+    onSearchChange: (value: string) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onSortChange: (value: any) => void;
 };
 
 export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
-    value, data, onChange, renderExpanded, renderMenu, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange, hideSort, empty,
+    value, data, onChange, renderExpanded, renderMenu, renderHoverCard, expanded, createActions, sortValue, sortData, onSortChange, hideSort, empty, search, onSearchChange,
 }) => {
     const { t } = useTranslate();
 
@@ -82,6 +86,20 @@ export const UIStoragePanelGameList: React.FC<UIStoragePanelGameListProps> = ({
         </Tooltip>}
         renderExpanded={(data, opt) => expanded !== true && renderMenu ? renderMenu(data, opt) : <Card withBorder={false} bdrs={0} className={classes.expanded} data-expanded-overlay>
             {!hideSort && <Card.Section inheritPadding className={classes.sort}>
+                <UITextInput
+                    name='saves-search'
+                    placeholder={t('storage.games.search')}
+                    aria-label={t('storage.games.search')}
+                    value={search}
+                    onChange={e => onSearchChange(e.currentTarget.value)}
+                    leftSection={<SearchIcon size={14} />}
+                    className={classes.search}
+                    __vars={() => ({
+                        '--input-height': '25px',
+                        '--input-size': '25px',
+                    })}
+                />
+
                 <UISelect
                     name='saves-sort'
                     controlLabel={t('action.select')}

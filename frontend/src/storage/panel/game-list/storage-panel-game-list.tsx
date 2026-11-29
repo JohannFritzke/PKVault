@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { ArrowDown01Icon, BoxIcon, FolderSearchIcon, ScanSearchIcon, SortDescIcon } from 'lucide-react';
-import type React from 'react';
+import React from 'react';
 import type { SaveInfosDTO } from '../../../data/sdk/model';
 import { useSaveInfosGetAll } from '../../../data/sdk/save-infos/save-infos.gen';
 import { useSettingsGet } from '../../../data/sdk/settings/settings.gen';
@@ -98,6 +98,8 @@ export const StoragePanelGameList: React.FC = () => {
         },
     ];
 
+    const [ search, setSearch ] = React.useState('');
+
     const [ savesSort, setSavesSort ] = useLocalStorage<SavesSort>({
         key: 'saves-sort',
         defaultValue: 'last-modified',
@@ -107,9 +109,16 @@ export const StoragePanelGameList: React.FC = () => {
         return null;
     }
 
-    const saveInfos = Object.values(saveInfosQuery.data.data)
+    const allSaveInfos = Object.values(saveInfosQuery.data.data)
         .filter(filterIsDefined)
         .sort(sortFns[ savesSort ]);
+
+    // search by game name (Emerald...) or trainer name
+    const searchValue = search.trim().toLowerCase();
+    const saveInfos = searchValue
+        ? allSaveInfos.filter(({ displayedVersion, trainerName }) => [ staticData.versions[ displayedVersion ]?.name ?? '', trainerName ]
+            .some(text => text.toLowerCase().includes(searchValue)))
+        : allSaveInfos;
 
     const onChange = (id: string) => {
         const saveId = id === pkvaultStorageId ? null : Number(id);
@@ -147,8 +156,10 @@ export const StoragePanelGameList: React.FC = () => {
         sortValue={savesSort}
         sortData={sortData}
         onSortChange={(v: SavesSort) => setSavesSort(v)}
-        hideSort={saveInfos.length === 0}
-        empty={saveInfos.length === 0 && <div className={listClasses.empty}>
+        hideSort={allSaveInfos.length === 0}
+        search={search}
+        onSearchChange={setSearch}
+        empty={allSaveInfos.length === 0 && <div className={listClasses.empty}>
             <BoxIcon className={listClasses.emptyIcon} />
             <Text fw={700}>{t('storage.games.empty.title')}</Text>
             <span className={listClasses.emptyText}>{t('storage.games.empty.description')}</span>
