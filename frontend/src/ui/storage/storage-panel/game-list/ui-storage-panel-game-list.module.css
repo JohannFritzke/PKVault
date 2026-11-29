@@ -108,5 +108,25 @@
   flex-direction: column;
   align-items: flex-start;
   max-width: 160px;
+  padding-top: 2px;
   line-height: 1.15;
 }
+
+/* current storage picker: some room between the icon and the texts, the arrow near the right edge */
+/* stylelint-disable selector-class-pattern */
+.ui-storage-panel-game-list [role='tab'][data-active='true'] {
+  padding-inline: 10px 8px;
+}
+
+.ui-storage-panel-game-list [role='tab'][data-active='true'] :global(.mantine-Tabs-tabSection)[data-position='left'] {
+  margin-inline-end: 10px;
+}
+
+.ui-storage-panel-game-list [role='tab'][data-active='true'] :global(.mantine-Tabs-tabLabel) {
+  flex-grow: 1;
+}
+
+.ui-storage-panel-game-list [role='tab'][data-active='true'] :global(.mantine-Tabs-tabSection)[data-position='right'] {
+  margin-inline-start: 14px;
+}
+/* stylelint-enable selector-class-pattern */
