@@ -49,14 +49,29 @@ export const StorageDetails: React.FC = withErrorCatcher('default', () => {
     }
   }, [ isMoveDragging, wasDragging, unselect ]);
 
-  const opened = !!selectedId && !isMoveDragging && !wasDragging;
+  // closing plays the animation first; the selection (which the content reads) is cleared after it
+  const [ closingId, setClosingId ] = React.useState<string>();
+  const closing = !!selectedId && closingId === selectedId;
+  const close = React.useCallback(() => setClosingId(selectedId), [ selectedId ]);
 
-  return <UIStorageDetailsDialog opened={opened} onClose={unselect}>
-    {opened && <StorageDetailsDialogInner
+  const visible = !!selectedId && !isMoveDragging && !wasDragging;
+  const opened = visible && !closing;
+
+  return <UIStorageDetailsDialog
+    opened={opened}
+    onClose={close}
+    onExited={() => {
+      if (closing) {
+        setClosingId(undefined);
+        void unselect();
+      }
+    }}
+  >
+    {visible && <StorageDetailsDialogInner
       key={`${selectedSaveId}-${selectedId}`}
       id={selectedId}
       saveId={selectedSaveId ?? null}
-      onClose={unselect}
+      onClose={close}
     />}
   </UIStorageDetailsDialog>;
 });

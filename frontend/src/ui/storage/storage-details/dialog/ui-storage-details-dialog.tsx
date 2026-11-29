@@ -6,11 +6,13 @@ import classes from './ui-storage-details-dialog.module.css';
 type UIStorageDetailsDialogProps = {
     opened: boolean;
     onClose: () => void;
+    /** once the close animation is over */
+    onExited?: () => void;
     children: React.ReactNode;
 };
 
 /** Pokémon details in a centered dialog (replaces the side panel for a single pokémon). */
-export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ opened, onClose, children }) => {
+export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ opened, onClose, onExited, children }) => {
     const fullScreen = useMatches({ base: true, sm: false });
 
     const reduceMotion = useReducedMotion();
@@ -25,7 +27,8 @@ export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ 
         size={760}
         fullScreen={fullScreen}
         padding={0}
-        // fades in while growing from 95%, like the shadcn dialog
+        // fades in while growing from 95% and goes back the same way, like the shadcn dialog
+        onExitTransitionEnd={onExited}
         transitionProps={{
             transition: {
                 in: { opacity: 1, transform: 'scale(1)' },
@@ -33,11 +36,9 @@ export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ 
                 transitionProperty: 'opacity, transform',
             },
             duration: reduceMotion ? 0 : 150,
-            // the content goes away with the selection, closing must not show an empty box shrinking
-            exitDuration: 0,
             timingFunction: 'ease-out',
         }}
-        overlayProps={{ transitionProps: { duration: reduceMotion ? 0 : 150, exitDuration: 0 } }}
+        overlayProps={{ transitionProps: { duration: reduceMotion ? 0 : 150 } }}
         styles={{
             // nested popovers (trade, release...) must not be cut by the dialog
             content: { overflow: 'visible' },
