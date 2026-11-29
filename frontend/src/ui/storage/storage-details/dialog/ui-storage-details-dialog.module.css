@@ -58,6 +58,6 @@
 }
 
 /* tabs start where the content starts */
-.body :global(.mantine-Tabs-list) {
+.body [role='tablist'] {
     padding-inline: 12px;
 }

@@ -1,5 +1,6 @@
-import { Alert, Box, Group, NumberFormatter, Stack, Text } from '@mantine/core';
-import { AlertCircleIcon, ExternalLinkIcon, InfoIcon } from 'lucide-react';
+import { Alert, Box, Group, NumberFormatter, SimpleGrid, Stack, Text } from '@mantine/core';
+import sectionClasses from '../../ui/storage/storage-details/content/ui-details-facts.module.css';
+import { AlertCircleIcon, ExternalLinkIcon, InfoIcon, MapPinIcon } from 'lucide-react';
 import React from 'react';
 import { usePkmAttachState } from '../../data/hooks/use-pkm-attach-state';
 import { usePkmIndex } from '../../data/hooks/use-pkm-index';
@@ -18,14 +19,14 @@ import { UIPokedexIcons } from '../../ui/pokedex/icons/ui-pokedex-icons';
 import { UIGameImg } from '../../ui/sprite-img/ui-game-img';
 import { UIContest } from '../../ui/storage/storage-details/content/cosmetic/ui-contest';
 import { UIDetailsContentCosmetic } from '../../ui/storage/storage-details/content/cosmetic/ui-details-content-cosmetic';
-import { UIDetailsContentMisc } from '../../ui/storage/storage-details/content/misc/ui-details-content-misc';
-import { UIDetailsContentMove } from '../../ui/storage/storage-details/content/moves/ui-details-content-moves';
+import { UIDetailsMoveCards } from '../../ui/storage/storage-details/content/moves/ui-details-move-cards';
 import { UIDetailsContentOrigin } from '../../ui/storage/storage-details/content/origin/ui-details-content-origin';
 import { UIDetailsContentStats } from '../../ui/storage/storage-details/content/stats/ui-details-content-stats';
 import { UIDetailsStatsRow, type UIDetailsStatName, type UIDetailsStatsRowProps } from '../../ui/storage/storage-details/content/stats/ui-details-stats-row';
 import { UIDetailsStatsTotalRow } from '../../ui/storage/storage-details/content/stats/ui-details-stats-total-row';
 import { UIDetailsContent, type UIDetailsContentProps } from '../../ui/storage/storage-details/content/ui-details-content';
-import { UIDetailsContentSummary } from '../../ui/storage/storage-details/content/ui-details-content-summary';
+import { UIDetailsFacts } from '../../ui/storage/storage-details/content/ui-details-facts';
+import { UISpriteSizeWrapper } from '../../ui/sprite-img/ui-sprite-size-wrapper';
 import { UIDetailsInfoBox, UIDetailsInfoBoxes } from '../../ui/storage/storage-details/content/ui-details-info-box';
 import { switchUtilRequired } from '../../util/switch-util';
 import { useCurrentStorage } from '../panel/storage-panel-context';
@@ -229,7 +230,7 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
                 </React.Fragment>)}
 
                 <UIDetailsInfoBoxes>
-                    <UIDetailsInfoBox label={t('details.location.title')} value={location} />
+                    <UIDetailsInfoBox label={t('details.location.title')} value={<Group component='span' gap={6} wrap='nowrap'><MapPinIcon size={14} />{location}</Group>} />
                     {pkm.isEnabled && <UIDetailsInfoBox
                         label={t('details.legality.title')}
                         value={pkmLegality.isValid ? t('details.legality.valid') : t('details.legality.invalid')}
@@ -238,36 +239,52 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
                     />}
                 </UIDetailsInfoBoxes>
 
-                {pkm.isEnabled && <UIDetailsContentSummary
-                id={pkm.id}
-                heldItem={pkm.generation > 1
-                    ? (pkm.heldItem > 0
-                        ? <Group gap={4}>
-                            <ItemImg item={pkm.heldItem} version={pkm.contextVersion} />
-                            {staticData.getItem(pkm.contextVersion, pkm.heldItem)?.name ?? '???'}
-                        </Group>
-                        : '-')
-                    : null}
-                nature={pkm.generation > 2 ? staticData.natures[ pkm.nature ]?.name : undefined}
-                ability={pkm.ability > 0 ? staticData.abilities[ pkm.ability ]?.name : undefined}
-                specialAbility={pkm.generation === 3}
-                isAbilityHidden={pkm.isAbilityHidden}
-                pid={pkm.pid}
-            />}
-
-                {pkm.isEnabled && <UIDetailsContentMisc
-                isEgg={pkm.isEgg}
-                eggHatchCount={pkm.eggHatchCount}
-                friendship={pkm.friendship}
-                language={staticData.languages[ pkm.languageID ]}
-                homeTracker={pkm.homeTracker}
-            />}
+                {pkm.isEnabled && <UIDetailsFacts facts={[
+                    pkm.generation > 1 && {
+                        label: t('details.held-item'),
+                        value: pkm.heldItem > 0
+                            ? <UISpriteSizeWrapper component='span' itemSize='1lh' style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                <ItemImg item={pkm.heldItem} version={pkm.contextVersion} />
+                                {staticData.getItem(pkm.contextVersion, pkm.heldItem)?.name ?? '???'}
+                            </UISpriteSizeWrapper>
+                            : '-',
+                    },
+                    pkm.generation > 2 && {
+                        label: t('details.nature'),
+                        value: staticData.natures[ pkm.nature ]?.name ?? '-',
+                    },
+                    pkm.ability > 0 && {
+                        label: pkm.generation === 3 ? t('details.ability.old') : t('details.ability'),
+                        value: <>{staticData.abilities[ pkm.ability ]?.name} {pkm.isAbilityHidden && `(${t('details.ability.hidden')})`}</>,
+                    },
+                    {
+                        label: pkm.isEgg ? t('details.hatch-count') : t('details.friendship'),
+                        value: pkm.isEgg ? pkm.eggHatchCount : pkm.friendship,
+                    },
+                    pkm.pid > 0 && {
+                        label: t('details.pid'),
+                        value: pkm.pid,
+                    },
+                    {
+                        label: t('details.language'),
+                        value: staticData.languages[ pkm.languageID ] || '-',
+                    },
+                    {
+                        label: t('details.home-tracker'),
+                        value: pkm.homeTracker ?? '-',
+                    },
+                    {
+                        label: t('details.id'),
+                        value: pkm.id,
+                        title: pkm.id,
+                    },
+                ]} />}
             </Stack>,
         },
         pkm.isEnabled && {
             name: 'moves',
             label: t('details.moves.title'),
-            content: <UIDetailsContentMove
+            content: <UIDetailsMoveCards
                 moves={pkm.moves.map((move, i) => (
                     <MoveItem
                         key={i}
@@ -276,6 +293,7 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
                         move={move}
                         isAlpha={pkm.alphaMove === move}
                         isValid={pkmLegality.movesLegality[ i ]}
+                        asCard
                     />
                 ))}
                 relearnMoves={pkm.relearnMoves && pkm.relearnMoves.map((move, i) => (
@@ -286,6 +304,7 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
                         move={move}
                         isAlpha={pkm.alphaMove === move}
                         isValid={pkmLegality.relearnMovesLegality[ i ]}
+                        asCard
                     />
                 ))}
             />,
@@ -293,11 +312,12 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
         pkm.isEnabled && {
             name: 'more',
             label: t('details.origin'),
-            content: <Stack>
-                <Text fw={700}>{t('details.origin')}</Text>
+            content: <SimpleGrid cols={{ base: 1, xs: (pkm.contest || pkm.ribbons) ? 2 : 1 }} spacing={24}>
+                <Stack gap={0}>
+                <Text className={sectionClasses.sectionLabel}>{t('details.origin')}</Text>
 
                 <UIDetailsContentOrigin
-                game={<Group>
+                game={<Group component='span' gap={6} wrap='nowrap'>
                     <UIGameImg
                         size='1lh'
                         version={pkm.version}
@@ -316,15 +336,18 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
                 originMetDate={pkm.originMetDate}
                 fatefulEncounter={pkm.fatefulEncounter}
             />
+                </Stack>
 
-                {(pkm.contest || pkm.ribbons) && <Text fw={700}>{t('details.contest')}</Text>}
+                {(pkm.contest || pkm.ribbons) && <Stack gap={0}>
+                <Text className={sectionClasses.sectionLabel}>{t('details.contest')}</Text>
 
-                {(pkm.contest || pkm.ribbons) && <UIDetailsContentCosmetic
+                <UIDetailsContentCosmetic
                 contest={pkm.contest?.map((value, i) => <UIContest key={i} index={i} value={value} />)}
                 ribbons={pkm.ribbons && Object.entries(pkm.ribbons)
                     .map(([ name, count ]) => <Ribbon key={name} name={name} count={count} />)}
-            />}
-            </Stack>,
+            />
+                </Stack>}
+            </SimpleGrid>,
         },
         {
             name: 'history',

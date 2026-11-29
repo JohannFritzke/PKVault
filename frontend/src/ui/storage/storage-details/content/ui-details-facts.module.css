@@ -1,0 +1,52 @@
+.facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+}
+
+.facts[data-columns="1"] {
+    grid-template-columns: 1fr;
+}
+
+.fact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.label {
+    flex-shrink: 0;
+    color: var(--mantine-color-dimmed);
+}
+
+.value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (width < 36em) {
+    .facts {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* small caps title above a list (Origin, Contests) */
+.section-label {
+    padding-bottom: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mantine-color-dimmed);
+}

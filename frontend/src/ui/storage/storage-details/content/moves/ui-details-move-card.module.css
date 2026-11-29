@@ -1,0 +1,52 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.name {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.numbers {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+}
+
+.dim {
+    color: var(--mantine-color-dimmed);
+}
+
+/* moves in two columns, one on small screens */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (width < 36em) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mantine-color-dimmed);
+}
