@@ -1,5 +1,6 @@
 import { EmptyState, Group } from '@mantine/core';
 import { PackageOpenIcon } from 'lucide-react';
+import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
 import { usePkmIndex } from '../../../data/hooks/use-pkm-index';
 import { useTranslate } from '../../../translate/i18n';
@@ -14,6 +15,7 @@ import type { MoveContainerValue } from '../../move/move-container-fns';
 import { useCurrentStorageWithFallback } from '../hooks/use-current-storage-with-fallback';
 import { useFilteredBoxes } from '../hooks/use-filtered-boxes';
 import { useCurrentStorage } from '../storage-panel-context';
+import { useBoxSlide } from './use-box-slide';
 import { useFitBoxSize } from './use-fit-box-size';
 
 export const StoragePanelItems: React.FC = () => {
@@ -151,8 +153,13 @@ export const StoragePanelItems: React.FC = () => {
     // square slots as big as the panel allows
     const fitRef = useFitBoxSize(fitCols, fitCols && Math.ceil(fitSlotCount / fitCols));
 
+    // the box slides in from the side of the arrow when changing box
+    const slideRef = useBoxSlide(`${storageIndex}-${saveId}`, box?.idInt, box?.order);
+
+    const gridRef = useMergedRef(fitRef, slideRef);
+
     return <Group
-        ref={fitRef}
+        ref={gridRef}
         gap='sm'
         wrap='wrap'
         mx='auto'
