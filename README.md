@@ -1,43 +1,56 @@
 <p align="center">
-    <img height="200" src="frontend\public\logo.svg" alt="PKVault logo" />
+    <img height="200" src="frontend/public/logo.svg" alt="PKVault logo" />
 </p>
 
-<h1 align="center">PKVault</h1>
-
-<h4 align="center">
-    <a href="https://pkvault-demo.chnapy.dev"><b>DEMO</b></a>
-</h4>
+<h1 align="center">PKVault (fork by JohannFritzke)</h1>
 
 <h6 align="center">
-    <a href="https://github.com/Chnapy/PKVault/releases"><b>RELEASES</b></a>
+    <a href="https://github.com/JohannFritzke/PKVault/releases/latest"><b>RELEASES (Windows)</b></a>
     &nbsp;|&nbsp;
-    <a href="https://projectpokemon.org/home/files/file/5766-pkvault/"><b>PROJECT POKEMON TOOL PAGE</b></a>
-    &nbsp;|&nbsp;
-    <a href="https://projectpokemon.org/home/forums/topic/67239-pkvault-centralized-pkm-storage-management-pokedex-app"><b>PROJECT POKEMON DISCUSSION PAGE</b></a>
+    <a href="https://github.com/Chnapy/PKVault"><b>ORIGINAL PROJECT</b></a>
 </h6>
-
-PKVault is a Pokémon storage & save manipulation tool based on [PKHeX](https://github.com/kwsch/PKHeX).
-Similar to Pokémon Home, offline as online.
-
-<img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/microsoft-windows.svg" width="100" /> | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/linux.svg" width="100" /> | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/apple-light.svg" width="100" /> | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/steam-deck-light.png" width="100" /> |
-|:---:|:---:|:---:|:---:|
-| [![Download for Windows](https://img.shields.io/badge/Windows-Release-blue)](https://github.com/Chnapy/PKVault/releases/latest) | <a href='https://flathub.org/apps/details/io.github.chnapy.pkvault'><img width='110' alt='Download on Flathub' src='https://flathub.org/api/badge?locale=en' /></a><br/>[![Download for Linux](https://img.shields.io/badge/Linux-Release-blue)](https://github.com/Chnapy/PKVault/releases/latest) | [![Download for macOS](https://img.shields.io/badge/macOS-Release-blue)](https://github.com/Chnapy/PKVault/releases/latest) | <a href='https://flathub.org/apps/details/io.github.chnapy.pkvault'><img width='110' alt='Download on Flathub' src='https://flathub.org/api/badge?locale=en' /></a><br/>[![Download for SteamDeck](https://img.shields.io/badge/SteamDeck-Release-blue)](https://github.com/Chnapy/PKVault/releases/latest) |
-| PKVault.exe<br/>(x64, arm64) | pkvault.flatpak<br/>pkvault.AppImage<br/>pkvault.deb<br/>pkvault.linux<br/>(x64, arm64) | pkvault-osx.app.zip<br/>(x64, arm64) | pkvault.flatpak<br/>(x64) |
-
-<img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/android-robot.svg" width="100" /> | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/docker.png" width="100" /> |
-|:---:|:---:|
-| [![Download for Android](https://img.shields.io/badge/Android-Release-blue)](https://github.com/Chnapy/PKVault/releases/latest) | [![Docker usage](https://img.shields.io/badge/Docker-Setup-purple)](#docker-usage) |
-| pkvault.apk<br/>(x64, arm64) | `ghcr.io/chnapy/pkvault`<br/>(x64, arm64) |
 
 ![License](https://img.shields.io/badge/License-GPLv3-green.svg)
 
-<p align="center">
-    <img src="img/snap_storage.png" alt="PKVault snapshot 1" />
-    <img src="img/snap_storage_dark.png" alt="PKVault snapshot 2" style="display: inline-block; width: 24%" />
-    <img src="img/snap_storage_details.png" alt="PKVault snapshot 3" style="display: inline-block; width: 24%" />
-    <img src="img/snap_dex.png" alt="PKVault snapshot 4" style="display: inline-block; width: 24%" />
-    <img src="img/snap_saves.png" alt="PKVault snapshot 5" style="display: inline-block; width: 24%" />
-</p>
+## About this fork
+
+This repository is a **fork** of [PKVault](https://github.com/Chnapy/PKVault), created by [Chnapy](https://github.com/Chnapy).
+PKVault is a Pokémon storage and save manipulation tool based on [PKHeX](https://github.com/kwsch/PKHeX) by kwsch.
+**All credit for the original app goes to its author.**
+
+What this fork changes:
+
+- a new, neutral visual design;
+- automatic detection of saves;
+- optional backups to a private server, with conflict resolution;
+- friends, trades and notifications between approved users;
+- self update of the Windows app from this repository's releases.
+
+What this fork is:
+
+- a **fan project** for the **personal use of a small group**, with **no commercial purpose**: nothing is sold, there are no ads, no donations are asked;
+- **100% usable locally**: everything works on your computer without any account;
+- the online features (server backups of saves and storage, friends, trades) need a login (Google or GitHub) and **manual approval by the server administrator** (the fork author). The server is private and is not offered to the public.
+
+This fork does not distribute games, ROMs or save files.
+
+## Sobre este fork (pt-br)
+
+Este repositório é um **fork** do [PKVault](https://github.com/Chnapy/PKVault), criado por [Chnapy](https://github.com/Chnapy), que é baseado no [PKHeX](https://github.com/kwsch/PKHeX) (kwsch). **Todo o crédito do app original é do autor dele.**
+
+Esta versão muda o visual e acrescenta alguns recursos: detecção automática de saves, backups num servidor, amigos, trocas, notificações e atualização automática no Windows.
+
+É um **projeto de fã**, para **uso pessoal de um grupo pequeno**, **sem fins lucrativos**. O app funciona **100% localmente**. Só os backups no servidor, os amigos e as trocas exigem login e **aprovação do administrador** (o autor do fork). O servidor é particular e não é aberto ao público.
+
+## Legal
+
+- License: **GPLv3**, the same as the original project and PKHeX (see [LICENSE](./LICENSE) and [Licenses](#licenses)). The source code of every change is public in this repository.
+- Pokémon and all related names, characters and images are trademarks and © of **Nintendo, The Pokémon Company and Game Freak**. This project is **not affiliated with, endorsed or sponsored by** them.
+- No game files are included or distributed. Use the app only with saves of games you own.
+
+---
+
+> The sections below come from the original PKVault README and describe the **original project** (its downloads, Docker image and Steam usage), not this fork.
 
 ## Bulk features
 
@@ -175,6 +188,7 @@ Includes quick start.
 ## Licenses
 
 This app (PKVault) is licensed under GPLv3 terms, as described in file [LICENSE](./LICENSE).
+This fork keeps the same license; its changes are © JohannFritzke, also under GPLv3.
 Your can use this app for your own projects following license restrictions.
 
 - Backend / Desktop

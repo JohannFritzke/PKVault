@@ -247,7 +247,7 @@ public sealed class AppUpdateService
     private async Task<Release> FetchLatest(CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestApiUrl);
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("PokeHome", CurrentVersion));
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("PKVault-fork", CurrentVersion));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
