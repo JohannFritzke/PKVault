@@ -190,6 +190,12 @@
     padding-bottom: 96px;
 }
 
+/* long lists (backups) scroll inside their card, so the page itself doesn't */
+.list-scroll {
+  max-height: max(220px, calc(100vh - 380px));
+  overflow-y: auto;
+}
+
 /* path / backup lists: one compact row per item inside a section */
 .list-row {
     display: flex;

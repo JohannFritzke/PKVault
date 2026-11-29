@@ -73,6 +73,8 @@ export const SettingsBackupRight: React.FC = () => {
                 {t('settings.backups.empty')}
             </div>}
 
+            {/* only the list scrolls when there are many backups, the page stays put */}
+            {sortedBackups.length > 0 && <div className={classes.listScroll}>
             {sortedBackups.map((backup, i) => <UIBackupItem
                 key={backup.filepath}
                 order={i}
@@ -83,6 +85,7 @@ export const SettingsBackupRight: React.FC = () => {
                 onDelete={() => backupDeleteMutation.mutateAsync({ params: { createdAt: backup.createdAt } })}
                 disabled={settings?.demoMode}
             />)}
+            </div>}
         </UISettingsSection>
 
         <p className={classes.note}>{t('settings.backups.hint')}</p>
