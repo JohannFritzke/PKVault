@@ -1,0 +1,104 @@
+/* details dialog header: sprite card + identity, like the approved prototype */
+.root {
+    display: flex;
+    gap: 18px;
+    min-width: 0;
+}
+
+.sprite {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 132px;
+    height: 132px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+    background-color: var(--mantine-color-default-hover);
+}
+
+.held-item {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+    background-color: var(--mantine-color-body);
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+
+    /* room for the close button in the corner */
+    padding-right: 36px;
+}
+
+.name {
+    font-size: 22px;
+}
+
+.level {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--mantine-color-dimmed);
+}
+
+.level strong {
+    font-size: 15px;
+    color: var(--mantine-color-text);
+}
+
+.meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--mantine-color-dimmed);
+}
+
+.tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tera {
+    display: inline-flex;
+    opacity: 0.85;
+}
+
+.separator {
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background-color: var(--mantine-color-default-border);
+}
+
+.actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+}

@@ -17,7 +17,8 @@
 }
 
 .main {
-    padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) 0;
+    position: relative;
+    padding: 20px 20px 16px;
 }
 
 .notice {
@@ -43,4 +44,20 @@
     border-top: 1px solid var(--mantine-color-default-border);
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
     border-radius: 0 0 var(--mantine-radius-md) var(--mantine-radius-md);
+}
+
+/* no versions strip for most pokémon */
+.header:empty {
+    display: none;
+}
+
+.close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+/* tabs start where the content starts */
+.body :global(.mantine-Tabs-list) {
+    padding-inline: 12px;
 }

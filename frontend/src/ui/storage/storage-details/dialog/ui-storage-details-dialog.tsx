@@ -32,8 +32,8 @@ export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ 
 };
 
 export type UIStorageDetailsDialogLayoutProps = {
-    /** Receives the close button, shown at the end of the header. */
-    header: (closeBtn: React.ReactNode) => React.ReactNode;
+    /** Versions strip of the pokémon, only when there is a choice (renders nothing otherwise). */
+    header: React.ReactNode;
     main: React.ReactNode;
     notice?: React.ReactNode;
     /** Tabs, or the edit form. */
@@ -44,8 +44,11 @@ export type UIStorageDetailsDialogLayoutProps = {
 
 export const UIStorageDetailsDialogLayout: React.FC<UIStorageDetailsDialogLayoutProps> = ({ header, main, notice, body, footer, onClose }) => {
     return <div className={classes.root}>
-        <div className={classes.header}>{header(<CloseButton onClick={onClose} />)}</div>
-        <div className={classes.main}>{main}</div>
+        <div className={classes.header}>{header}</div>
+        <div className={classes.main}>
+            {main}
+            <CloseButton className={classes.close} onClick={onClose} />
+        </div>
         {notice && <div className={classes.notice}>{notice}</div>}
         <div className={classes.body}>{body}</div>
         <div className={classes.footer}>{footer}</div>

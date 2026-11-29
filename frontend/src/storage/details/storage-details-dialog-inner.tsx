@@ -60,7 +60,7 @@ export const StorageDetailsDialogInner: React.FC<StorageDetailsDialogInnerProps>
     <Stack gap={0} {...controlProps('back')}>
       <UIStorageDetailsDialogLayout
         onClose={onClose}
-        header={actions => <DetailsSaves actions={actions} />}
+        header={<DetailsSaves />}
         main={<DetailsMain />}
         notice={block && <Alert variant='outline' color='yellow' icon={<ShieldXIcon />} title={t('details.trade-block.title')}>
           {tradeBlockText(t, block)}

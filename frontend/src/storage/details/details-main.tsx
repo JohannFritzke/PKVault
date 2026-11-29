@@ -1,4 +1,7 @@
 import { Badge, Group, Tooltip } from '@mantine/core';
+import { getEntityContextGenerationName } from '../../data/util/get-entity-context-generation-name';
+import { UIGameImg } from '../../ui/sprite-img/ui-game-img';
+import { UIDetailsLegality } from '../../ui/storage/storage-details/ui-details-legality';
 import { t } from 'i18next';
 import { CircleSmallIcon, DiffIcon } from 'lucide-react';
 import type React from 'react';
@@ -45,6 +48,8 @@ export const DetailsMain: React.FC = () => {
 
     const ballName = staticData.getItem(pkm.version, pkm.ball)?.name;
 
+    const versionName = staticData.versions[ pkm.version ]?.name;
+
     return <UIDetailsMain
         saveId={selectedSaveId}
         species={pkm.species}
@@ -68,7 +73,16 @@ export const DetailsMain: React.FC = () => {
         isPokerusCured={pkm.isPokerusCured}
         canEvolve={pkm.canEvolve}
         isDuplicate={pkm.isDuplicate}
-        warning={!!pkmLegality && !pkmLegality.isValid}
+        meta={<>
+            <span>·</span>
+            <Group component='span' gap={6} wrap='nowrap'>
+                <UIGameImg version={pkm.version} name={versionName} size={14} />
+                {versionName} · {getEntityContextGenerationName(pkm.context, true)}
+            </Group>
+            <span>·</span>
+            <span>{t('save.ot')} {pkm.originTrainerName}</span>
+        </>}
+        legality={pkmLegality && <UIDetailsLegality valid={pkmLegality.isValid} />}
         main={!selectedSaveId && <>
             {(pkm as PkmVariantDTO).isMain
                 ? <Tooltip label={t('details.main.description')}>

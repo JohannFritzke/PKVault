@@ -16,9 +16,11 @@ import { DetailsSaveExpanded } from './details-card/details-save-expanded';
 import { DetailsTab } from './details-card/details-tab';
 import { DetailsTabCreate } from './details-card/details-tab-create';
 
-type DetailsSavesProps = Pick<UIDetailsSavesProps, 'actions'>;
-
-export const DetailsSaves: React.FC<DetailsSavesProps> = ({ actions }) => {
+/**
+ * Versions of a PKVault pokémon (G3, G4...) and "create a version for the other panel's save".
+ * Hidden when there is no choice: save pokémon, or a single version with nothing to create.
+ */
+export const DetailsSaves: React.FC = () => {
     const { getSelected, storageIndex } = useCurrentStorage();
     const selectedSaveId = Route.useSearch({ select: search => getSelected(search.selected)?.saveId });
     const selectedId = Route.useSearch({ select: search => getSelected(search.selected)?.id });
@@ -72,28 +74,6 @@ export const DetailsSaves: React.FC<DetailsSavesProps> = ({ actions }) => {
 
     const pkmLegalityMapQuery = usePkmLegalityMap(variants.map(pkm => pkm.id) ?? []);
     const pkmLegalityMap = pkmLegalityMapQuery.data?.data ?? {};
-
-    const getSaveProps = (saveId: number): UIDetailsSavesProps => {
-        return {
-            value: selectedId ?? '',
-            data: [
-                {
-                    id: selectedId ?? '',
-                    label: '',
-                    imgSrc: '',
-                },
-            ],
-            onSelect: () => void 0,
-            actions,
-            renderTab: ({ item, selected }) => <DetailsTab
-                key={item.id}
-                id={item.id}
-                saveId={saveId}
-                selected={selected}
-            />,
-            renderExpanded: undefined,
-        };
-    };
 
     const getMainProps = (): UIDetailsSavesProps => {
         const firstVariant = variants[ 0 ];
@@ -202,13 +182,14 @@ export const DetailsSaves: React.FC<DetailsSavesProps> = ({ actions }) => {
                         }}
                     />)}
             </Group>,
-            actions,
+            actions: null,
         };
     };
 
-    const props = selectedSaveId
-        ? getSaveProps(selectedSaveId)
-        : getMainProps();
+    if (selectedSaveId || (variants.length <= 1 && !canCreateVariantContext))
+        return null;
+
+    const props = getMainProps();
 
     return <UIDetailsSaves
         {...props}

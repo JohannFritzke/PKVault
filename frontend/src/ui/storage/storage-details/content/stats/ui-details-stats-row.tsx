@@ -62,10 +62,9 @@ export const UIDetailsStatsRow: React.FC<UIDetailsStatsRowProps> = ({ stat, valu
                 {iv}
                 <Progress
                     className={classes.ivEvBar}
-                    color='green'
+                    color={iv >= maxIv ? 'green' : 'gray'}
                     value={100 * iv / maxIv}
-                    size={4}
-                    animated={iv >= maxIv}
+                    size={3}
                 />
             </Box>
         </Table.Td>}
@@ -74,10 +73,9 @@ export const UIDetailsStatsRow: React.FC<UIDetailsStatsRowProps> = ({ stat, valu
                 <NumberFormatter value={ev} />
                 <Progress
                     className={classes.ivEvBar}
-                    color='blue'
+                    color={ev >= maxEv ? 'primary' : 'gray'}
                     value={100 * ev / maxEv}
-                    size={4}
-                    animated={ev >= maxEv}
+                    size={3}
                 />
             </Box>
         </Table.Td>}

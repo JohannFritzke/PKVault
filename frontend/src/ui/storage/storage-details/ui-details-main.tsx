@@ -1,4 +1,5 @@
-import { Center, Group, Space, Stack, Text, Tooltip } from '@mantine/core';
+import { Text, Tooltip } from '@mantine/core';
+import { BookOpenIcon } from 'lucide-react';
 import type React from 'react';
 import { type Gender } from '../../../data/sdk/model';
 import { Route as PokedexRoute } from '../../../routes/pokedex';
@@ -11,9 +12,9 @@ import { UIPokerusIcon } from '../../icon/ui-pokerus-icon';
 import { UIShinyIcon } from '../../icon/ui-shiny-icon';
 import { UIPokedexIcons } from '../../pokedex/icons/ui-pokedex-icons';
 import { UISpriteSizeWrapper } from '../../sprite-img/ui-sprite-size-wrapper';
-import { UIDetailsLevel } from './ui-details-level';
 import { useTranslate } from '../../../translate/i18n';
 import { UIDynaIcon } from '../../icon/ui-dyna-icon';
+import classes from './ui-details-main.module.css';
 
 export type UIDetailsMainProps = {
     saveId?: number;
@@ -31,53 +32,90 @@ export type UIDetailsMainProps = {
     ball: React.ReactNode;
     nickname: string;
     level: number;
-    // eggHatchCount?: number;
+    /** game, generation and original trainer, after the dex number */
+    meta?: React.ReactNode;
     pokerusDays?: number;
     isPokerusCured?: boolean;
     canEvolve?: boolean;
     isDuplicate?: boolean;
-    warning?: boolean;
+    /** legality chip, next to the actions */
+    legality?: React.ReactNode;
     main?: React.ReactNode;
     heldItem?: React.ReactNode;
     attachedBtn?: React.ReactNode;
     children: React.ReactNode;
 };
 
+/** Top of the pokémon details dialog: sprite card on the left, identity and quick actions on the right. */
 export const UIDetailsMain: React.FC<UIDetailsMainProps> = ({
     saveId,
     ball, nickname, gender, isEnabled, isShiny, isAlpha, canGigantamax, isN,
-    species, speciesName, level, pokerusDays = 0, isPokerusCured,
-    canEvolve, isDuplicate, warning,
+    species, speciesName, level, meta, pokerusDays = 0, isPokerusCured,
+    canEvolve, isDuplicate, legality,
     types, teraType, main, heldItem, markings, attachedBtn,
     children,
 }) => {
     const { t } = useTranslate();
 
-    return <Stack gap='xs' w={280} maw='100%'>
-        {isEnabled && <>
-            <Group>
+    const hasFlags = isAlpha || canGigantamax || isShiny || isN || !!pokerusDays || isPokerusCured || canEvolve || isDuplicate;
+
+    return <div className={classes.root}>
+        <UISpriteSizeWrapper component='div' speciesSize='lg' itemSize='md' className={classes.sprite}>
+            {children}
+
+            {isEnabled && heldItem && <span className={classes.heldItem}>{heldItem}</span>}
+        </UISpriteSizeWrapper>
+
+        {isEnabled && <div className={classes.info}>
+            <div className={classes.nameRow}>
                 {ball}
-                <Text size='xl'>{nickname}</Text>
-                <UIGender gender={gender} size='big' />
+                <Text component='strong' className={classes.name} truncate>{nickname}</Text>
+                <UIGender gender={gender} />
+                <span className={classes.level}>
+                    {t('details.level')} <strong>{level}</strong>
+                </span>
+            </div>
 
-                <Space ml='auto' />
-                <Text component='div' size='lg'>
-                    <UIDetailsLevel level={level} showBar />
-                </Text>
-            </Group>
+            <div className={classes.metaRow}>
+                <span>#{getSpeciesNO(species)}</span>
+                {nickname.toLowerCase() !== speciesName.toLowerCase() && <>
+                    <span>·</span>
+                    <span>{speciesName}</span>
+                </>}
+                {meta}
+            </div>
 
-            <Group wrap='nowrap'>
-                <Text component='b' size='lg'>#{getSpeciesNO(species)}</Text>
-                <Text
-                    size='lg'
-                    tt='uppercase'
-                    style={{
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                >{speciesName}</Text>
+            <div className={classes.tagsRow}>
+                {types}
+                {teraType && <Tooltip label={t('details.teratype')}>
+                    <span className={classes.tera}>{teraType}</span>
+                </Tooltip>}
 
+                {(markings || hasFlags) && <span className={classes.separator} />}
+
+                {markings}
+
+                {isAlpha && <UIAlphaIcon />}
+                {canGigantamax && <UIDynaIcon />}
+                {isShiny && <UIShinyIcon />}
+                {isN && <Tooltip label={t('details.n.description')}>
+                    <UIPokedexIcons.N />
+                </Tooltip>}
+                {(pokerusDays || isPokerusCured) && <Tooltip label={isPokerusCured
+                    ? t('details.pokerus.cured')
+                    : t('details.pokerus.infected', { days: pokerusDays })}
+                >
+                    <UIPokerusIcon cured={isPokerusCured} />
+                </Tooltip>}
+                {canEvolve && <Tooltip label={t('storage.actions.evolve.description')}>
+                    <UIPokedexIcons.Evolve size='sm' />
+                </Tooltip>}
+                {isDuplicate && <Tooltip label={t('details.duplicate.description')}>
+                    <UIPokedexIcons.Duplicate size='sm' />
+                </Tooltip>}
+            </div>
+
+            <div className={classes.actionsRow}>
                 <UIButton
                     component={StorageRoute.Link}
                     to={PokedexRoute.to}
@@ -93,69 +131,19 @@ export const UIDetailsMain: React.FC<UIDetailsMainProps> = ({
                     }}
                     name='pokedex-link'
                     controlLabel={t('details.dex.go')}
-                    size='compact-xs'
-                    mr='auto'
+                    variant='default'
+                    size='compact-sm'
+                    leftSection={<BookOpenIcon size={14} />}
                 >
-                    {t('details.dex')}
+                    {t('details.dex.go')}
                 </UIButton>
 
-                {isAlpha && <UIAlphaIcon size='big' />}
-                {canGigantamax && <UIDynaIcon size='big' />}
-                {isShiny && <UIShinyIcon size='big' />}
-                {isN && <Tooltip label={t('details.n.description')}>
-                    <UIPokedexIcons.N />
-                </Tooltip>}
-            </Group>
-        </>}
-
-        <UISpriteSizeWrapper
-            speciesSize='lg'
-            itemSize='lg'
-            component={Group}
-            grow align='stretch' gap='xs'>
-            <Stack>
-                {isEnabled && <>
-                    {types}
-
-                    {teraType && <Stack gap='xs'>
-                        <Text c='dimmed' size='sm'>{t('details.teratype')}</Text>
-                        {teraType}
-                    </Stack>}
-
-                    <Space mt='auto' />
-                    {heldItem}
-                </>}
-            </Stack>
-            <Center>{children}</Center>
-            <Stack align='flex-end'>
                 {main}
 
-                {markings}
-
-                {(pokerusDays || isPokerusCured) && <Tooltip label={isPokerusCured
-                    ? t('details.pokerus.cured')
-                    : t('details.pokerus.infected', { days: pokerusDays })}
-                >
-                    <UIPokerusIcon
-                        cured={isPokerusCured}
-                        size='big'
-                    />
-                </Tooltip>}
-
-                <Group justify='flex-end' gap='xs'>
-                    {canEvolve && <Tooltip label={t('storage.actions.evolve.description')}>
-                        <UIPokedexIcons.Evolve size='sm' />
-                    </Tooltip>}
-                    {isDuplicate && <Tooltip label={t('details.duplicate.description')}>
-                        <UIPokedexIcons.Duplicate size='sm' />
-                    </Tooltip>}
-                    {warning && <Tooltip label={t('details.issues.description')}>
-                        <UIPokedexIcons.Warn size='sm' />
-                    </Tooltip>}
-                </Group>
-
                 {attachedBtn}
-            </Stack>
-        </UISpriteSizeWrapper>
-    </Stack>;
+
+                {legality}
+            </div>
+        </div>}
+    </div>;
 };

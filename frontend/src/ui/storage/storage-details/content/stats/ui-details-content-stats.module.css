@@ -1,12 +1,49 @@
+/* the stats table sits in a card, header in small caps, one line between rows */
+.ui-details-content-stats {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 6px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.ui-details-content-stats tr > * {
+    border-bottom: 1px solid var(--mantine-color-default-border);
+}
 
 .ui-details-content-stats tr > *:not(:nth-child(2)) {
     /* 0 not working in linux */
     width: 1px;
 }
 
+.ui-details-content-stats thead th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mantine-color-dimmed);
+}
+
+.ui-details-content-stats tbody td {
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-details-content-stats tbody tr:last-child > * {
+    border-bottom: none;
+}
+
+.ui-details-content-stats tbody .total-row th {
+    font-weight: 700;
+    color: var(--mantine-color-dimmed);
+}
+
+.ui-details-content-stats tbody .total-row td {
+    font-weight: 700;
+}
+
 .iv-ev {
     position: relative;
-    min-width: 26px;
+    min-width: 44px;
+    padding-bottom: 5px;
     text-align: center;
 }
 

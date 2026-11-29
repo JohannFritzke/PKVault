@@ -21,9 +21,7 @@ export const UIDetailsStatsTotalRow: React.FC<UIDetailsStatsTotalRowProps> = ({ 
     const maxStatsRatio = minStats + (maxStats - minStats) * (level / 100);
     const progressValue = total / maxStatsRatio * 100;
 
-    return <Table.Tr style={{
-        borderTop: '1px solid var(--mantine-color-gray-3)',
-    }}>
+    return <Table.Tr className={classes.totalRow}>
         <Table.Th>
             <Group wrap='nowrap' gap='xs'>
                 {t('total')}
@@ -44,10 +42,9 @@ export const UIDetailsStatsTotalRow: React.FC<UIDetailsStatsTotalRowProps> = ({ 
                 {iv}
                 <Progress
                     className={classes.ivEvBar}
-                    color='green'
+                    color={iv >= (maxIv * 6) ? 'green' : 'gray'}
                     value={100 * iv / (maxIv * 6)}
-                    size={4}
-                    animated={iv >= (maxIv * 6)}
+                    size={3}
                 />
             </Box>
         </Table.Td>}
@@ -56,10 +53,9 @@ export const UIDetailsStatsTotalRow: React.FC<UIDetailsStatsTotalRowProps> = ({ 
                 <NumberFormatter value={ev} />
                 <Progress
                     className={classes.ivEvBar}
-                    color='blue'
+                    color={ev >= maxEvTotal ? 'primary' : 'gray'}
                     value={100 * ev / maxEvTotal}
-                    size={4}
-                    animated={ev >= maxEvTotal}
+                    size={3}
                 />
             </Box>
         </Table.Td>}

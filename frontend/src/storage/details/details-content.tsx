@@ -1,4 +1,4 @@
-import { Alert, Box, Group, Stack, Text } from '@mantine/core';
+import { Alert, Box, Group, NumberFormatter, Stack, Text } from '@mantine/core';
 import { AlertCircleIcon, ExternalLinkIcon, InfoIcon } from 'lucide-react';
 import React from 'react';
 import { usePkmAttachState } from '../../data/hooks/use-pkm-attach-state';
@@ -70,6 +70,16 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
     const totalStats = pkm.stats.reduce((acc, stat) => acc + stat, 0);
     const totalIvs = pkm.iVs.reduce((acc, iv) => acc + iv, 0);
     const totalEvs = pkm.eVs.reduce((acc, ev) => acc + ev, 0);
+
+    const statNames = [ t('details.stats.hp'), t('details.stats.atk'), t('details.stats.def'), t('details.stats.spa'), t('details.stats.spd'), t('details.stats.spe') ];
+    const maxIv = staticData.versions[ pkm.contextVersion ]?.maxIV;
+    const maxEvTotal = pkm.generation > 2 ? 510 : 65535 * 6;
+    // "+Atk −Spe" (stat indexes start at 1, 0 = none)
+    const natureUp = natureObj?.increasedStatIndex ?? 0;
+    const natureDown = natureObj?.decreasedStatIndex ?? 0;
+    const natureEffect = natureUp && natureDown && natureUp !== natureDown
+        ? `+${statNames[ natureUp - 1 ] ?? ''} −${statNames[ natureDown - 1 ] ?? ''}`
+        : undefined;
 
     const issues: React.ReactNode[] = [
         isVariant(pkm) && pkm.isExternal && <Alert
@@ -158,6 +168,56 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
             : t('details.location.save', { save: saveName ?? '', box: pkm.boxId + 1, slot: pkm.boxSlot + 1 });
 
     const content: UIDetailsContentProps[ 'content' ] = [
+        // opens on the first tab: Status
+        pkm.isEnabled && {
+            name: 'stats',
+            label: t('details.stats.title'),
+            content: <Stack gap='md'>
+                <UIDetailsInfoBoxes>
+                    {pkm.generation > 2 && <UIDetailsInfoBox
+                        label={t('details.nature')}
+                        value={<><strong>{natureObj?.name ?? '-'}</strong> <Text span size='xs' c='dimmed'>{natureEffect}</Text></>}
+                    />}
+                    {maxIv !== undefined && <UIDetailsInfoBox
+                        label={pkm.generation < 3 ? t('details.stats.ivs.dv') : t('details.stats.ivs')}
+                        value={<><strong>{totalIvs}</strong> <Text span size='xs' c='dimmed'>{t('details.stats.of-max', { max: maxIv * 6 })}</Text></>}
+                    />}
+                    <UIDetailsInfoBox
+                        label={t('details.stats.evs')}
+                        value={<><strong><NumberFormatter value={totalEvs} /></strong> <Text span size='xs' c='dimmed'>{t('details.stats.of-max', { max: maxEvTotal.toLocaleString() })}</Text></>}
+                    />
+                </UIDetailsInfoBoxes>
+
+            <UIDetailsContentStats iv ev asDv={pkm.generation < 3}>
+                {([ 'hp', 'atk', 'def', 'spa', 'spd', 'spe' ] satisfies UIDetailsStatName[])
+                    .map((stat, i): UIDetailsStatsRowProps => {
+                        return {
+                            stat,
+                            level: pkm.level,
+                            value: pkm.stats[ i ] ?? 0,
+                            natureEffect: natureObj?.decreasedStatIndex === i + 1
+                                ? 'decrease'
+                                : (natureObj?.increasedStatIndex === i + 1
+                                    ? 'increase'
+                                    : undefined),
+                            maxIv: staticData.versions[ pkm.contextVersion ]?.maxIV,
+                            maxEv: staticData.versions[ pkm.contextVersion ]?.maxEV,
+                            iv: pkm.iVs[ i ] ?? 0,
+                            ev: pkm.eVs[ i ] ?? 0,
+                        };
+                    })
+                    .map((props) => <UIDetailsStatsRow key={props.stat} {...props} />)}
+                <UIDetailsStatsTotalRow
+                    total={totalStats}
+                    level={pkm.level}
+                    maxIv={staticData.versions[ pkm.contextVersion ]?.maxIV}
+                    maxEvTotal={maxEvTotal}
+                    iv={totalIvs}
+                    ev={totalEvs}
+                />
+            </UIDetailsContentStats>
+            </Stack>,
+        },
         {
             name: 'summary',
             label: <>{issues.length > 0 && <UIPokedexIcons.Warn size='xs' />} {t('details.summary.title')}</>,
@@ -205,38 +265,6 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
             </Stack>,
         },
         pkm.isEnabled && {
-            name: 'stats',
-            label: t('details.stats.title'),
-            content: <UIDetailsContentStats iv ev asDv={pkm.generation < 3}>
-                {([ 'hp', 'atk', 'def', 'spa', 'spd', 'spe' ] satisfies UIDetailsStatName[])
-                    .map((stat, i): UIDetailsStatsRowProps => {
-                        return {
-                            stat,
-                            level: pkm.level,
-                            value: pkm.stats[ i ] ?? 0,
-                            natureEffect: natureObj?.decreasedStatIndex === i + 1
-                                ? 'decrease'
-                                : (natureObj?.increasedStatIndex === i + 1
-                                    ? 'increase'
-                                    : undefined),
-                            maxIv: staticData.versions[ pkm.contextVersion ]?.maxIV,
-                            maxEv: staticData.versions[ pkm.contextVersion ]?.maxEV,
-                            iv: pkm.iVs[ i ] ?? 0,
-                            ev: pkm.eVs[ i ] ?? 0,
-                        };
-                    })
-                    .map((props) => <UIDetailsStatsRow key={props.stat} {...props} />)}
-                <UIDetailsStatsTotalRow
-                    total={totalStats}
-                    level={pkm.level}
-                    maxIv={staticData.versions[ pkm.contextVersion ]?.maxIV}
-                    maxEvTotal={pkm.generation > 2 ? 510 : 65535 * 6}
-                    iv={totalIvs}
-                    ev={totalEvs}
-                />
-            </UIDetailsContentStats>,
-        },
-        pkm.isEnabled && {
             name: 'moves',
             label: t('details.moves.title'),
             content: <UIDetailsContentMove
@@ -264,7 +292,7 @@ export const DetailsContent: React.FC = withErrorCatcher('default', () => {
         },
         pkm.isEnabled && {
             name: 'more',
-            label: t('details.more.title'),
+            label: t('details.origin'),
             content: <Stack>
                 <Text fw={700}>{t('details.origin')}</Text>
 
