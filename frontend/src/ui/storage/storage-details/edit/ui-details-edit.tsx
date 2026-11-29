@@ -82,7 +82,7 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
         disabled={formDisabled}
         miw={hideCheats ? 150 : 475}
     >
-        <Group align='flex-start'>
+        <Group align='flex-start' justify='space-between'>
             <Stack className={classes.left}>
                 <UITextInput
                     {...register('nickname', {
