@@ -12,6 +12,7 @@ import { SettingsSubMenu } from '../settings/settings-sub-menu';
 import { BankList } from '../storage/bank/bank-list';
 import { useTranslate } from '../translate/i18n';
 import { UIActionIcon } from '../ui/form/button/ui-action-icon';
+import classes from './header.module.css';
 import { UISpriteSizingButton } from '../ui/layout/header/sub-header/ui-sprite-sizing-button';
 import { UIToggleColorScheme } from '../ui/layout/header/sub-header/ui-toggle-color-scheme';
 import { UIHeader } from '../ui/layout/header/ui-header';
@@ -95,26 +96,26 @@ export const Header: React.FC = () => {
                 <UIActionIcon
                     name='refresh-data'
                     controlLabel={t('header.reload.controls-label')}
-                    onClick={() => savesScanMutation.mutateAsync()}
-                    loading={savesScanMutation.isPending}
-                    disabled={!settings?.canScanSaves}
-                    variant='subtle'
-                    color='gray'
+                    // no promise returned: the icon itself spins while it works, instead of the loader
+                    onClick={() => savesScanMutation.mutate()}
+                    disabled={!settings?.canScanSaves || savesScanMutation.isPending}
+                    className={savesScanMutation.isPending ? classes.spinning : undefined}
+                    variant='default'
                     size={36}
                 >
                     <RefreshCwIcon />
                 </UIActionIcon>
             </Tooltip>
 
-            <UIToggleColorScheme variant='subtle' color='gray' size={36} />
+            <UIToggleColorScheme variant='default' size={36} />
 
             <Tooltip label={t('header.settings')}>
                 <UIActionIcon
                     name={'settings' satisfies HeaderValue}
                     controlLabel={t('header.settings')}
                     onClick={() => navigate({ to: '/settings', search: history[ '/settings' ]?.search ?? {} })}
-                    variant={value === 'settings' ? 'filled' : 'subtle'}
-                    color={value === 'settings' ? 'primary' : 'gray'}
+                    variant={value === 'settings' ? 'filled' : 'default'}
+                    color={value === 'settings' ? 'primary' : undefined}
                     size={36}
                 >
                     <SettingsIcon />
@@ -126,8 +127,7 @@ export const Header: React.FC = () => {
                     name='help'
                     controlLabel={t('header.help')}
                     onClick={() => helpNavigate('README.md')}
-                    variant='subtle'
-                    color='gray'
+                    variant='default'
                     size={36}
                 >
                     <CircleHelpIcon />

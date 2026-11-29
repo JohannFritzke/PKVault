@@ -1,0 +1,16 @@
+/* refresh button: the icon spins while the saves are scanned */
+.spinning svg {
+    animation: header-spin 0.9s linear infinite;
+}
+
+@keyframes header-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinning svg {
+        animation-duration: 3s;
+    }
+}

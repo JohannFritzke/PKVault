@@ -88,3 +88,19 @@
 .empty-state-title {
     color: inherit;
 }
+
+/* switches: clickable look, and a thumb that stays visible on the (near white) primary track
+   of the dark theme */
+.switch-track,
+.switch-label {
+    cursor: pointer;
+}
+
+.switch-thumb {
+    border: none;
+    background-color: var(--mantine-color-white);
+}
+
+input:checked + * > .switch-thumb {
+    background-color: var(--mantine-primary-color-contrast);
+}

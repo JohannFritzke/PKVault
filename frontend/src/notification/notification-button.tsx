@@ -58,8 +58,7 @@ export const NotificationButton: React.FC = withErrorCatcher('item', () => {
                 <UIActionIcon
                     name='alerts-btn'
                     controlLabel={t('header.notifications.controls-label')}
-                    variant='subtle'
-                    color='gray'
+                    variant='default'
                     onClick={hasAlerts
                         ? (() => setOpened(value => !value))
                         : undefined}

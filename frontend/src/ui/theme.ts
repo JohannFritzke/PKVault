@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Combobox, createTheme, Drawer, EmptyState, Indicator, Menu, mergeThemeOverrides, Modal, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Tabs, Tooltip, type MantineTransition, type TransitionProps } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Combobox, createTheme, Drawer, EmptyState, Indicator, Menu, mergeThemeOverrides, Modal, NumberFormatter, Paper, Popover, Scroller, SegmentedControl, Switch, Tabs, Tooltip, type MantineTransition, type TransitionProps } from '@mantine/core';
 import { clsx } from 'clsx';
 import type React from 'react';
 import { baseTheme, cssVariablesResolver } from './base-theme';
@@ -153,6 +153,17 @@ export const theme = mergeThemeOverrides(
           },
           events: { hover: true, focus: true, touch: true },
           transitionProps: { duration: 0 },
+        },
+      }),
+      Switch: Switch.extend({
+        defaultProps: {
+          // the inner dot of the thumb sits off-center at this size: plain thumb instead
+          withThumbIndicator: false,
+        },
+        classNames: {
+          track: classes.switchTrack,
+          thumb: classes.switchThumb,
+          label: classes.switchLabel,
         },
       }),
       SegmentedControl: SegmentedControl.extend({
