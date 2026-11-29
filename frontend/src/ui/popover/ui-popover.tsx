@@ -15,6 +15,8 @@ export const UIPopover: React.FC<UIPopoverProps> = ({ popoverRef, dropdown, chil
             {children}
         </TargetOpenPopover>}
         dropdown={dropdown}
+        // above the pokémon dialog (Modal: 200), so its confirm popovers can be clicked; under tooltips (300)
+        zIndex={250}
         {...rest}
     />;
 };

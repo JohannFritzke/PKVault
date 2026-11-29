@@ -57,7 +57,7 @@ const useOpened = () => {
 };
 
 export const StoragePanelWrapperDetails: React.FC = () => {
-    const { opened, selectOpened, multiSelectOpened } = useOpened();
+    const { opened, multiSelectOpened } = useOpened();
 
     const { useMoveStore } = useMoveContext();
     const isMoveDragging = useMoveStore(({ state }) => state.status === 'dragging');
@@ -103,6 +103,7 @@ export const StoragePanelWrapperDetails: React.FC = () => {
         <StoragePanel />
     </UIStoragePanelWrapperDetails>
 
-    {selectOpened && <StorageDetails />}
+    {/* always mounted so the dialog can animate when it opens */}
+    <StorageDetails />
     </>;
 };

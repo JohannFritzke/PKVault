@@ -1,4 +1,5 @@
 import { CloseButton, Modal, useMatches } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import type React from 'react';
 import classes from './ui-storage-details-dialog.module.css';
 
@@ -12,6 +13,8 @@ type UIStorageDetailsDialogProps = {
 export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ opened, onClose, children }) => {
     const fullScreen = useMatches({ base: true, sm: false });
 
+    const reduceMotion = useReducedMotion();
+
     return <Modal
         opened={opened}
         onClose={onClose}
@@ -22,6 +25,19 @@ export const UIStorageDetailsDialog: React.FC<UIStorageDetailsDialogProps> = ({ 
         size={760}
         fullScreen={fullScreen}
         padding={0}
+        // fades in while growing from 95%, like the shadcn dialog
+        transitionProps={{
+            transition: {
+                in: { opacity: 1, transform: 'scale(1)' },
+                out: { opacity: 0, transform: 'scale(0.95)' },
+                transitionProperty: 'opacity, transform',
+            },
+            duration: reduceMotion ? 0 : 150,
+            // the content goes away with the selection, closing must not show an empty box shrinking
+            exitDuration: 0,
+            timingFunction: 'ease-out',
+        }}
+        overlayProps={{ transitionProps: { duration: reduceMotion ? 0 : 150, exitDuration: 0 } }}
         styles={{
             // nested popovers (trade, release...) must not be cut by the dialog
             content: { overflow: 'visible' },

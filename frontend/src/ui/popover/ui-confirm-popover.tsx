@@ -46,7 +46,7 @@ const Dropdown: React.FC<Pick<UIConfirmPopoverProps, 'label' | 'icon' | 'descrip
                 popover.setOpened(false);
             }}
         >
-            Confirm ?
+            {t('action.confirm')}
         </UIButton>
     </UIPopoverCard>;
 };
