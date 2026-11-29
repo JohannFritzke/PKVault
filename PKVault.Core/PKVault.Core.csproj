@@ -44,7 +44,8 @@
   <ItemGroup>
     <EmbeddedResource Include="static-data/generated/api-data/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <EmbeddedResource Include="static-data/generated/sheets/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
-    <EmbeddedResource Include="default-files/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <!-- fork: the Emerald sample save is only embedded in Debug (development) -->
+    <EmbeddedResource Include="default-files/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="'$(Configuration)' == 'Debug'" />
     
     <Content Remove="static-data/generated/**/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
   </ItemGroup>

@@ -511,7 +511,8 @@ public class SettingsService(IServiceProvider sp) : ISettingsService
         settings = new(
             LANGUAGE: language,
             DB_PATH: "./db",
-            SAVE_GLOBS: [DefaultSavePath],
+            // fork: the Emerald sample save is only for development
+            SAVE_GLOBS: [],
             PKM_EXTERNAL_GLOBS: [],
             STORAGE_PATH: "./storage",
             BACKUP_PATH: "./backup",

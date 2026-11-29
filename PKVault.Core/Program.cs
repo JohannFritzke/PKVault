@@ -175,12 +175,16 @@ public class Program
 
     public static async Task SetupData(IServiceProvider sp)
     {
+#if DEBUG
+        // fork: the Emerald sample save is only for development
         await SetupSampleSaveFile(sp);
+#endif
 
         var sessionService = sp.GetRequiredService<ISessionServiceMinimal>();
         await sessionService.EnsureSessionCreated();
     }
 
+#if DEBUG
     private static async Task SetupSampleSaveFile(IServiceProvider sp)
     {
         var settingsService = sp.GetRequiredService<ISettingsService>();
@@ -203,6 +207,7 @@ public class Program
             defaultSaveStream.CopyTo(fileStream);
         }
     }
+#endif
 
     public static bool HasEmptyActionList(IServiceProvider sp)
     {
