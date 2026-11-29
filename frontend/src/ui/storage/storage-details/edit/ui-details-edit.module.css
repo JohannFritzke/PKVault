@@ -1,0 +1,31 @@
+/* picked moves of the edit form, each with reorder/remove buttons */
+.moves {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.move {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.move > :not(.move-item) {
+    flex-shrink: 0;
+}
+
+.move button:disabled {
+    background-color: transparent;
+    opacity: 0.3;
+}
+
+.move-item {
+    flex-grow: 1;
+    margin-right: 6px;
+}
+
+.add-hint {
+    color: var(--mantine-color-dimmed);
+    white-space: nowrap;
+}

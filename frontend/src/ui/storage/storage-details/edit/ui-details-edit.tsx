@@ -1,14 +1,16 @@
 import { Alert, Group, InputWrapper, NumberInput, Slider, Stack, Text, useMatches, type FloatingPosition } from '@mantine/core';
-import { InfoIcon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, InfoIcon, Trash2Icon } from 'lucide-react';
 import React from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { type EditPkmVariantPayload } from '../../../../data/sdk/model';
 import { useTranslate } from '../../../../translate/i18n';
 import { switchUtil } from '../../../../util/switch-util';
+import { UIActionIcon } from '../../../form/button/ui-action-icon';
 import { UIMultiSelect } from '../../../form/select/ui-multi-select';
 import { UITextInput } from '../../../form/text-input/ui-text-input';
 import { usePopover } from '../../../interaction/focus-controls/components/popover/hooks/use-popover';
 import { UIFormCard } from '../../../popover/popover-card/ui-form-card';
+import classes from './ui-details-edit.module.css';
 import type { UIDetailsStatName } from '../content/stats/ui-details-stats-row';
 
 type UIDetailsEditProps = {
@@ -18,13 +20,13 @@ type UIDetailsEditProps = {
     minEv: number;
     maxEv: number;
     availableMoves: number[];
-    renderMoveItemPill: (move: number, onRemove?: () => void) => React.ReactNode;
+    renderMoveItem: (move: number) => React.ReactNode;
     renderMoveItemOption: (move: number, selected: boolean, full: boolean) => React.ReactNode;
     onSubmit: (editPayload: EditPkmVariantPayload) => Promise<void>;
 };
 
 export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
-    defaultValues, hideCheats, nicknameMaxLength, minEv, maxEv, availableMoves, renderMoveItemPill, renderMoveItemOption, onSubmit: onSubmitRaw
+    defaultValues, hideCheats, nicknameMaxLength, minEv, maxEv, availableMoves, renderMoveItem, renderMoveItemOption, onSubmit: onSubmitRaw
 }) => {
     const { t } = useTranslate();
 
@@ -47,6 +49,24 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
 
     const formDisabled = !formState.isValid || remainingEVs > 0;
 
+    // swaps the move at index with the one at index + offset
+    const shiftMove = (index: number, offset: -1 | 1) => {
+        const next = [ ...watchMoves ];
+        const target = index + offset;
+        if (target < 0 || target >= next.length)
+            return;
+
+        [ next[ index ], next[ target ] ] = [ next[ target ]!, next[ index ]! ];
+        setValue('moves', next);
+    };
+
+    const removeMove = (index: number) => {
+        if (watchMoves.length <= 1)
+            return;
+
+        setValue('moves', watchMoves.filter((_, i) => i !== index));
+    };
+
     const onSubmit = handleSubmit(async (data) => {
         await onSubmitRaw(data);
         popover?.setOpened(false);
@@ -68,10 +88,56 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
                     label={t('details.edit.nickname')}
                 />
 
+                {!hideCheats && <InputWrapper label={t('details.moves')}>
+                    <div className={classes.moves}>
+                        {watchMoves.map((move, i) => <div key={move} className={classes.move}>
+                            <div className={classes.moveItem}>{renderMoveItem(move)}</div>
+
+                            <UIActionIcon
+                                name={`move-${i}-up`}
+                                controlLabel={t('details.edit.moves.up')}
+                                aria-label={t('details.edit.moves.up')}
+                                variant='subtle'
+                                color='gray'
+                                size='sm'
+                                disabled={i === 0}
+                                onClick={() => shiftMove(i, -1)}
+                            >
+                                <ArrowUpIcon size={14} />
+                            </UIActionIcon>
+                            <UIActionIcon
+                                name={`move-${i}-down`}
+                                controlLabel={t('details.edit.moves.down')}
+                                aria-label={t('details.edit.moves.down')}
+                                variant='subtle'
+                                color='gray'
+                                size='sm'
+                                disabled={i === watchMoves.length - 1}
+                                onClick={() => shiftMove(i, 1)}
+                            >
+                                <ArrowDownIcon size={14} />
+                            </UIActionIcon>
+                            <UIActionIcon
+                                name={`move-${i}-remove`}
+                                controlLabel={t('details.edit.moves.remove')}
+                                aria-label={t('details.edit.moves.remove')}
+                                variant='subtle'
+                                color='red'
+                                c='red.6'
+                                size='sm'
+                                disabled={watchMoves.length <= 1}
+                                onClick={() => removeMove(i)}
+                            >
+                                <Trash2Icon size={14} />
+                            </UIActionIcon>
+                        </div>)}
+                    </div>
+                </InputWrapper>}
+
                 {!hideCheats && <UIMultiSelect
                     name='moves'
-                    controlLabel={t('details.moves')}
-                    label={t('details.moves')}
+                    controlLabel={t('details.edit.moves.add', { count: watchMoves.length })}
+                    aria-label={t('details.edit.moves.add', { count: watchMoves.length })}
                     value={watchMoves.map(String)}
                     onChange={value => {
                         if (value.length < 1 || value.length > 4)
@@ -90,7 +156,12 @@ export const UIDetailsEdit: React.FC<UIDetailsEditProps> = ({
                         };
                     })}
                     maxValues={4}
-                    renderPill={({ option, onRemove }) => option && renderMoveItemPill(Number(option.value), onRemove)}
+                    // the picked moves are listed above (with reorder/remove buttons): the field only shows a hint,
+                    // as the single "pill" of the first value (a placeholder would make the input focusable,
+                    // and the focus system blurring it would close the list at once)
+                    renderPill={({ option }) => option?.value === String(watchMoves[ 0 ])
+                        ? <span className={classes.addHint}>{t('details.edit.moves.add', { count: watchMoves.length })}</span>
+                        : null}
                     renderOption={({ option, checked = false }) => option && renderMoveItemOption(Number(option.value), checked, watchMoves.length === 4)}
                     // not searchable: opening the list moves the focus to the options (gamepad focus system),
                     // and a searchable MultiSelect closes as soon as its input loses the focus
