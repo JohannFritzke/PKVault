@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Primitives;
 using PKHeX.Core;
+using PKVault.Core.AppUpdate;
 using PKVault.Core.Cloud;
 using PKVault.Core.Friends;
 using PKVault.Core.Notifications;
@@ -30,6 +31,7 @@ namespace PKVault.Core;
 [JsonSerializable(typeof(NotificationsDTO))]
 [JsonSerializable(typeof(NotificationsReadRequestDTO))]
 [JsonSerializable(typeof(NotificationsReadResultDTO))]
+[JsonSerializable(typeof(AppUpdateStatusDTO))]
 [JsonSerializable(typeof(SingleLocationStatusDTO))]
 [JsonSerializable(typeof(SingleLocationResultDTO))]
 [JsonSerializable(typeof(DirectoryContent))]

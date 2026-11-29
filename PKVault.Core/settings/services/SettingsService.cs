@@ -278,10 +278,9 @@ public class SettingsService(IServiceProvider sp) : ISettingsService
 
         var isDesktop = RuntimeSystem != RuntimeSystem.DOCKER;
 
+        // PokéHome fork: releases of the fork (the Windows app also updates itself, see app-update/)
         var updateUrl = sourceProvider == SourceProvider.GithubRelease
-            ? RuntimeSystem == RuntimeSystem.WINDOWS
-                ? "https://projectpokemon.org/home/files/file/5766-pkvault"
-                : "https://github.com/Chnapy/PKVault/releases/latest"
+            ? AppUpdate.AppUpdateService.ReleaseUrl
             : null;
 
         var canUploadSaves = !isDesktop;

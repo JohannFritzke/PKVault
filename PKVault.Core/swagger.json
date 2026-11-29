@@ -11,6 +11,57 @@
     }
   ],
   "paths": {
+    "/api/app-update/install": {
+      "post": {
+        "tags": [
+          "AppUpdate"
+        ],
+        "operationId": "AppUpdate_Install",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/app-update/status": {
+      "get": {
+        "tags": [
+          "AppUpdate"
+        ],
+        "operationId": "AppUpdate_Status",
+        "parameters": [
+          {
+            "name": "force",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/backup": {
       "get": {
         "tags": [
@@ -2320,6 +2371,88 @@
   },
   "components": {
     "schemas": {
+      "AppUpdateStatusDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currentVersion",
+          "available",
+          "canInstall",
+          "releaseUrl",
+          "state",
+          "progress"
+        ],
+        "properties": {
+          "currentVersion": {
+            "type": "string"
+          },
+          "latestVersion": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "canInstall": {
+            "type": "boolean"
+          },
+          "releaseUrl": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AppUpdateState"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "$ref": "#/components/schemas/AppUpdateError"
+          },
+          "errorDetail": {
+            "type": "string"
+          }
+        }
+      },
+      "AppUpdateState": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "IDLE",
+          "DOWNLOADING",
+          "RESTARTING",
+          "ERROR"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "AppUpdateError": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "NOT_SUPPORTED",
+          "PENDING_ACTIONS",
+          "NO_UPDATE",
+          "DOWNLOAD",
+          "INVALID_FILE",
+          "INSTALL"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
       "BackupDTO": {
         "type": "object",
         "additionalProperties": false,
