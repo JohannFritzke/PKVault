@@ -100,3 +100,10 @@ svg.lucide {
 html[data-mantine-color-scheme] {
   background-color: var(--mantine-color-body);
 }
+
+/* theme switch: the new theme grows as a circle from the theme button (see ui-toggle-color-scheme) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
