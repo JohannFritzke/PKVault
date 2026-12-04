@@ -280,6 +280,9 @@ public class ActionService(
             return flags;
         }
 
+        // fork: cloud save sync conflicts (docs/fork/save-sync.md)
+        Cloud.SaveSync.SaveSyncGuard.EnsureCanSave(sp, savesLoadersService);
+
         Log.Information("SAVING IN PROGRESS");
 
         await backupService.PrepareBackupThenRun("backup_before_save", flags, async () =>

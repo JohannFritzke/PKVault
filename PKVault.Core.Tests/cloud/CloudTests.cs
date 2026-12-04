@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using PKVault.Core.BackupProviders;
 using PKVault.Core.Cloud;
+using PKVault.Core.Cloud.SaveSync;
 
 public class CloudTests
 {
@@ -318,35 +319,54 @@ public class CloudTests
         Assert.False(new CloudStore(fs, StorePath).Get().SessionExpired);
     }
 
-    private static (PocketBaseBackupProvider provider, FakePocketBase handler, CloudStore store) NewProvider(string? lastBackup, bool shaExists, bool parentExists = true)
+    private static (PocketBaseBackupProvider provider, FakePocketBase handler, CloudStore store) NewProvider(string? lastBackup, string? serverHead = "r-parent")
     {
         var token = Jwt(DateTimeOffset.UtcNow.AddDays(7));
         var handler = new FakePocketBase();
         handler.Route = (req, _) => (req.Method.Method, req.RequestUri!.AbsolutePath) switch
         {
-            ("GET", "/api/collections/vault_backups/records") => FakePocketBase.Json(shaExists
-                ? """{"items":[{"id":"existing1"}]}"""
-                : """{"items":[]}"""),
-            ("GET", "/api/collections/vault_backups/records/r-parent") when parentExists => FakePocketBase.Json("""{"id":"r-parent"}"""),
-            ("POST", "/api/collections/vault_backups/records") => FakePocketBase.Json("""{"id":"new1"}"""),
+            ("GET", "/api/pokehome/vault/state") => FakePocketBase.Json(serverHead == null
+                ? """{"db":null,"saves":[]}"""
+                : $$"""{"db":{"id":"{{serverHead}}","created":"2026-11-21 10:00:00.000Z","device":"NOTEBOOK","file":"db.zip","sha256":"","saves":[]},"saves":[]}"""),
+            ("POST", "/api/pokehome/vault/commit") => FakePocketBase.Json(
+                """{"db":{"id":"new1","created":"2026-11-21 18:30:00.000Z","device":"PC-TEST","file":"db.zip","sha256":"","saves":[]},"saves":[]}"""),
             _ => null,
         };
 
-        var store = LoggedInStore(token, lastBackup);
+        var fs = new MockFileSystem();
+        var store = new CloudStore(fs, StorePath);
+        store.Update(c => c with { ServerUrl = Server, Token = token, UserId = "u1", UserName = "Ash", Provider = "google", LastBackupRecordId = lastBackup });
         var client = new PocketBaseClient(new HttpClient(handler));
-        var auth = new CloudAuthService(store, client, new ServiceCollection().BuildServiceProvider(), TimeProvider.System) { RefreshOnStart = false };
-        return (new PocketBaseBackupProvider(store, auth, client) { Device = "PC-TEST", AppVersion = "9.9.9" }, handler, store);
+        var services = new ServiceCollection();
+        services.AddSingleton(new SaveSyncService(client, new SaveSyncStore(fs, "C:/app/config/cloud-saves.json"), store, new NoSavesLocal()));
+        services.AddSingleton(sp => new CloudSyncService(store, sp.GetRequiredService<CloudAuthService>(), sp, TimeProvider.System));
+        services.AddSingleton(sp => new CloudAuthService(store, client, sp, TimeProvider.System) { RefreshOnStart = false });
+        var sp = services.BuildServiceProvider();
+        return (new PocketBaseBackupProvider(store, sp.GetRequiredService<CloudAuthService>(), sp), handler, store);
+    }
+
+    private static byte[] DbZip()
+    {
+        using var output = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(output, System.IO.Compression.ZipArchiveMode.Create, true))
+        {
+            using (var w = new StreamWriter(zip.CreateEntry("db/pkvault.db").Open()))
+                w.Write("db");
+            using (var w = new StreamWriter(zip.CreateEntry("saves/1.sav").Open()))
+                w.Write("save");
+        }
+        return output.ToArray();
     }
 
     private static readonly BackupArtifact artifact = new(
         Name: "after_save", CreatedAt: new DateTime(2026, 11, 21, 18, 30, 0, DateTimeKind.Utc),
-        Content: [ 0x50, 0x4B, 0x05, 0x06 ], Sha256: new string('b', 64)
+        Content: DbZip(), Sha256: new string('b', 64)
     );
 
     [Fact]
     public async Task Provider_AccountNotApproved_KeepsSavePendingWithoutUploading()
     {
-        var (provider, handler, store) = NewProvider(lastBackup: "r-parent", shaExists: false);
+        var (provider, handler, store) = NewProvider(lastBackup: "r-parent");
         store.Update(c => c with { AccountStatus = CloudAccountStatus.PENDING });
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.Push(artifact, CancellationToken.None));
@@ -365,51 +385,37 @@ public class CloudTests
     }
 
     [Fact]
-    public async Task Provider_UploadsWithParent_AndRemembersRecord()
+    public async Task Provider_CommitsDataWithParent_AndRemembersRecord()
     {
-        var (provider, handler, store) = NewProvider(lastBackup: "r-parent", shaExists: false);
+        var (provider, handler, store) = NewProvider(lastBackup: "r-parent");
 
         Assert.True(provider.IsEnabled());
         await provider.Push(artifact, CancellationToken.None);
 
-        var upload = handler.Requests.Single(r => r.Method == HttpMethod.Post);
-        Assert.Contains("name=owner", upload.Body);
-        Assert.Contains("u1", upload.Body);
-        Assert.Contains("PC-TEST", upload.Body);
-        Assert.Contains("9.9.9", upload.Body);
-        Assert.Contains("r-parent", upload.Body);
-        Assert.Contains("after_save_20261121T183000.zip", upload.Body);
-        Assert.Contains(new string('b', 64), upload.Body);
+        var commit = handler.Requests.Single(r => r.Method == HttpMethod.Post);
+        Assert.Contains("PC-TEST", commit.Body);
+        Assert.Contains("9.9.9", commit.Body);
+        Assert.Contains("\"parent\":\"r-parent\"", commit.Body);
         Assert.Equal("new1", store.Get().LastBackupRecordId);
+        Assert.Null(store.Get().PendingLocalSaveAt);
     }
 
     [Fact]
-    public async Task Provider_SameSha_DoesNotUploadAgain()
+    public async Task Provider_DataChangedOnAnotherComputer_IsNotSent_AndStaysPending()
     {
-        var (provider, handler, store) = NewProvider(lastBackup: null, shaExists: true);
+        var (provider, handler, store) = NewProvider(lastBackup: "r-parent", serverHead: "r-other");
 
         await provider.Push(artifact, CancellationToken.None);
 
         Assert.DoesNotContain(handler.Requests, r => r.Method == HttpMethod.Post);
-        Assert.Contains(Uri.EscapeDataString($"sha256='{new string('b', 64)}'"), handler.Requests[ 0 ].Url);
-        Assert.Equal("existing1", store.Get().LastBackupRecordId);
-    }
-
-    [Fact]
-    public async Task Provider_ParentDeletedOnServer_UploadsWithoutParent()
-    {
-        var (provider, handler, _) = NewProvider(lastBackup: "r-parent", shaExists: false, parentExists: false);
-
-        await provider.Push(artifact, CancellationToken.None);
-
-        var upload = handler.Requests.Single(r => r.Method == HttpMethod.Post);
-        Assert.DoesNotContain("name=parent", upload.Body);
+        Assert.Equal("r-parent", store.Get().LastBackupRecordId);
+        Assert.Equal(artifact.CreatedAt, store.Get().PendingLocalSaveAt);
     }
 
     [Fact]
     public async Task Provider_ServerError_Throws_WithServerMessage()
     {
-        var (provider, handler, _) = NewProvider(lastBackup: null, shaExists: false);
+        var (provider, handler, _) = NewProvider(lastBackup: null, serverHead: null);
         handler.Route = (_, _) => FakePocketBase.Json("""{"message":"Failed to create record.","data":{"file":{"message":"too big"}}}""", HttpStatusCode.BadRequest);
 
         var ex = await Assert.ThrowsAsync<PocketBaseException>(() => provider.Push(artifact, CancellationToken.None));
@@ -423,6 +429,6 @@ public class CloudTests
         var client = new PocketBaseClient(new HttpClient(new FakePocketBase()));
         using var auth = new CloudAuthService(store, client, new ServiceCollection().BuildServiceProvider(), TimeProvider.System);
 
-        Assert.False(new PocketBaseBackupProvider(store, auth, client).IsEnabled());
+        Assert.False(new PocketBaseBackupProvider(store, auth, new ServiceCollection().BuildServiceProvider()).IsEnabled());
     }
 }

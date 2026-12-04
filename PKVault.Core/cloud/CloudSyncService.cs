@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using PKVault.Core.BackupProviders;
 using PKVault.Core.Notifications;
@@ -7,22 +6,13 @@ using Serilog;
 
 namespace PKVault.Core.Cloud;
 
-public enum CloudSyncDecision
-{
-    NOTHING,
-    /// <summary>This computer has the newest data: send a snapshot.</summary>
-    PUSH_LOCAL,
-    /// <summary>The server has newer data from another computer: replace local data.</summary>
-    PULL_REMOTE,
-}
-
 /// <summary>
-/// Automatic sync with the server, the newest version always wins.
+/// Automatic sync with the server: PKVault data and saves follow the rules of docs/fork/save-sync.md (<see cref="SaveSync.SaveSyncService"/>).
 /// Runs when the app asks for the cloud status (at most every <see cref="Interval"/>), after login, or on demand.
-/// Never runs while there are unsaved actions or while an upload is in progress.
+/// Never runs while an upload is in progress; with unsaved actions nothing is downloaded.
 /// </summary>
 public sealed class CloudSyncService(
-    CloudStore store, CloudAuthService auth, PocketBaseClient client, IServiceProvider sp, TimeProvider timeProvider
+    CloudStore store, CloudAuthService auth, IServiceProvider sp, TimeProvider timeProvider
 ) : IDisposable
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(2);
@@ -42,27 +32,9 @@ public sealed class CloudSyncService(
     private string? errorDetail;
 
     /// <summary>Overridable for tests.</summary>
-    public Func<byte[], Task<CloudBackupApplier.Result>> ApplyBackup { get; set; } = null!;
     public Func<Task> PushSnapshot { get; set; } = null!;
     /// <summary>Runs after each successful sync, with the sync lock held. Default: store pokémon received by trade.</summary>
     public Func<string, CancellationToken, Task>? AfterSync { get; set; }
-
-    public static CloudSyncDecision Decide(CloudConfig config, PocketBaseBackupRecord? latest)
-    {
-        // empty server: give it a copy
-        if (latest == null)
-            return CloudSyncDecision.PUSH_LOCAL;
-
-        if (latest.Id == config.LastBackupRecordId)
-            return config.PendingLocalSaveAt != null ? CloudSyncDecision.PUSH_LOCAL : CloudSyncDecision.NOTHING;
-
-        // a save made here that is not on the server yet, and more recent than the server one
-        if (config.PendingLocalSaveAt != null && config.PendingLocalSaveAt > latest.Created)
-            return CloudSyncDecision.PUSH_LOCAL;
-
-        // includes the first sync of a computer: the server copy wins (local data goes to a local safety backup)
-        return CloudSyncDecision.PULL_REMOTE;
-    }
 
     public CloudSyncStatus GetStatus()
     {
@@ -108,13 +80,8 @@ public sealed class CloudSyncService(
             if (dispatcher != null && !dispatcher.IsIdle)
                 return;     // an upload is running, check again later
 
-            if (!HasNoPendingActions())
-            {
-                SetState(CloudSyncState.WAITING_LOCAL_CHANGES);
-                return;
-            }
-
-            SetState(CloudSyncState.CHECKING);
+            // uploads go on, downloads wait for the actions to be saved or undone
+            SetState(HasNoPendingActions() ? CloudSyncState.CHECKING : CloudSyncState.WAITING_LOCAL_CHANGES);
 
             var token = await auth.GetValidToken(cts.Token);
             if (token == null)
@@ -131,20 +98,25 @@ public sealed class CloudSyncService(
             }
 
             var config = store.Get();
-            var latest = (await client.ListBackups(config.ServerUrl, token, 1, cts.Token)).FirstOrDefault();
-            var decision = Decide(config, latest);
-            Log.Information($"Cloud sync: {decision} (local last={config.LastBackupRecordId ?? "none"}, pending={config.PendingLocalSaveAt?.ToString("o") ?? "none"}, server latest={latest?.Id ?? "none"} {latest?.Created:o} from {latest?.Device})");
+            var saveSync = sp.GetRequiredService<SaveSync.SaveSyncService>();
+            var pulledBefore = saveSync.LastPull;
+            var needsPush = await saveSync.RunCycle(new(config.ServerUrl, token, config.UserId!), cts.Token);
 
-            switch (decision)
+            if (saveSync.LastPull is { } pull && pull != pulledBefore)
             {
-                case CloudSyncDecision.PUSH_LOCAL:
-                    await (PushSnapshot?.Invoke() ?? DefaultPushSnapshot());
-                    break;
-
-                case CloudSyncDecision.PULL_REMOTE:
-                    await Pull(config, latest!, token, cts.Token);
-                    break;
+                lock (gate)
+                {
+                    revision++;
+                    lastPulledDevice = pull.Device;
+                    lastPulledBackupAt = pull.At;
+                    lastPulledSavesSkipped = 0;
+                }
+                sp.GetService<LocalNotificationStore>()?.Add(NotificationKind.CLOUD_PULLED, actorName: pull.Device);
             }
+
+            // PKVault data saved here and not sent yet: a snapshot goes to the backup providers (save sync package)
+            if (needsPush)
+                await (PushSnapshot?.Invoke() ?? DefaultPushSnapshot());
 
             // after a pull, so received pokémon go into the newest data
             if (AfterSync != null)
@@ -195,39 +167,6 @@ public sealed class CloudSyncService(
         {
             running.Release();
         }
-    }
-
-    private async Task Pull(CloudConfig config, PocketBaseBackupRecord latest, string token, CancellationToken ct)
-    {
-        SetState(CloudSyncState.PULLING);
-
-        var zip = await client.DownloadBackup(config.ServerUrl, token, latest, ct);
-
-        if (latest.Sha256 != "" && Convert.ToHexStringLower(SHA256.HashData(zip)) != latest.Sha256)
-            throw new CloudSyncException(CloudSyncError.INVALID_BACKUP, "Downloaded backup does not match its sha256");
-
-        // a save may have started while downloading
-        if (!HasNoPendingActions())
-        {
-            SetState(CloudSyncState.WAITING_LOCAL_CHANGES);
-            return;
-        }
-
-        var result = await (ApplyBackup?.Invoke(zip) ?? CloudBackupApplier.Apply(sp, zip, new()));
-
-        store.Update(c => c.UserId == config.UserId
-            ? c with { LastBackupRecordId = latest.Id, PendingLocalSaveAt = null }
-            : c);
-
-        lock (gate)
-        {
-            revision++;
-            lastPulledDevice = latest.Device;
-            lastPulledBackupAt = latest.Created;
-            lastPulledSavesSkipped = result.SavesSkipped;
-        }
-        sp.GetService<LocalNotificationStore>()?.Add(NotificationKind.CLOUD_PULLED, actorName: latest.Device, count: result.SavesSkipped);
-        Log.Information($"Cloud sync: applied backup {latest.Id} from {latest.Device} ({result.SavesUpdated} saves updated, {result.SavesSkipped} skipped)");
     }
 
     private Task DefaultPushSnapshot()

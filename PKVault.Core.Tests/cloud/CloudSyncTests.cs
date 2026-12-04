@@ -8,6 +8,7 @@ using Moq;
 using PKHeX.Core;
 using PKVault.Core;
 using PKVault.Core.Cloud;
+using PKVault.Core.Cloud.SaveSync;
 
 public class CloudSyncTests
 {
@@ -21,48 +22,6 @@ public class CloudSyncTests
     private static readonly DateTime T10 = new(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime T11 = new(2026, 11, 21, 11, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime T12 = new(2026, 11, 21, 12, 0, 0, DateTimeKind.Utc);
-
-    private static PocketBaseBackupRecord Record(string id, DateTime created, string device = "NOTEBOOK", string sha = "") =>
-        new(id, "col1", created, device, $"after_save_{id}.zip", null, sha);
-
-    [Fact]
-    public void Decide_EmptyServer_Pushes()
-    {
-        Assert.Equal(CloudSyncDecision.PUSH_LOCAL, CloudSyncService.Decide(new(), null));
-    }
-
-    [Fact]
-    public void Decide_FirstSyncOfAComputer_PullsServerCopy()
-    {
-        Assert.Equal(CloudSyncDecision.PULL_REMOTE, CloudSyncService.Decide(new(), Record("r1", T10)));
-    }
-
-    [Fact]
-    public void Decide_ServerLatestIsOurs_Nothing_OrPushWhenPending()
-    {
-        var config = new CloudConfig { LastBackupRecordId = "r1" };
-
-        Assert.Equal(CloudSyncDecision.NOTHING, CloudSyncService.Decide(config, Record("r1", T10)));
-        Assert.Equal(CloudSyncDecision.PUSH_LOCAL, CloudSyncService.Decide(config with { PendingLocalSaveAt = T11 }, Record("r1", T10)));
-    }
-
-    [Fact]
-    public void Decide_OtherComputerSavedLater_Pulls()
-    {
-        var config = new CloudConfig { LastBackupRecordId = "r1" };
-
-        Assert.Equal(CloudSyncDecision.PULL_REMOTE, CloudSyncService.Decide(config, Record("r2", T11)));
-        // unsent local save, but older than the server one: newest wins
-        Assert.Equal(CloudSyncDecision.PULL_REMOTE, CloudSyncService.Decide(config with { PendingLocalSaveAt = T10 }, Record("r2", T11)));
-    }
-
-    [Fact]
-    public void Decide_UnsentLocalSaveNewerThanServer_Pushes()
-    {
-        var config = new CloudConfig { LastBackupRecordId = "r1", PendingLocalSaveAt = T12 };
-
-        Assert.Equal(CloudSyncDecision.PUSH_LOCAL, CloudSyncService.Decide(config, Record("r2", T11)));
-    }
 
     private static byte[] Zip(Dictionary<string, byte[]> files)
     {
@@ -178,65 +137,59 @@ public class CloudSyncTests
         return $"{B64("{}")}.{B64($$"""{"exp":{{DateTimeOffset.UtcNow.AddDays(7).ToUnixTimeSeconds()}}}""")}.sig";
     }
 
-    private static (CloudSyncService sync, CloudStore store, FakeServer server, Mock<ISessionService> session) NewSync(
+    private static (CloudSyncService sync, CloudStore store, FakeServer server, NoSavesLocal local) NewSync(
         byte[] remoteZip, string remoteSha, string? lastBackupRecordId, string accountStatus = "APPROVED"
     )
     {
         var server = new FakeServer(req => (req.Method.Method, req.RequestUri!.AbsolutePath) switch
         {
             ("GET", "/api/collections/users/records/u1") => Json($$"""{"id":"u1","status":"{{accountStatus}}"}"""),
-            ("GET", "/api/collections/vault_backups/records") => Json(
-                $$$"""{"items":[{"id":"r2","collectionId":"col1","created":"2026-11-21 11:00:00.000Z","device":"NOTEBOOK","file":"after_save_r2.zip","sha256":"{{{remoteSha}}}"}]}"""),
+            ("GET", "/api/pokehome/vault/state") => Json(
+                $$$"""{"db":{"id":"r2","created":"2026-11-21 11:00:00.000Z","device":"NOTEBOOK","file":"after_save_r2.zip","sha256":"{{{remoteSha}}}","saves":[]},"saves":[]}"""),
             ("POST", "/api/files/token") => Json("""{"token":"ft"}"""),
-            ("GET", "/api/files/col1/r2/after_save_r2.zip") => new(HttpStatusCode.OK) { Content = new ByteArrayContent(remoteZip) },
+            ("GET", "/api/files/vault_backups/r2/after_save_r2.zip") => new(HttpStatusCode.OK) { Content = new ByteArrayContent(remoteZip) },
             _ => null,
         });
 
-        var store = new CloudStore(new MockFileSystem(), "C:/app/config/cloud.json");
+        var fs = new MockFileSystem();
+        var store = new CloudStore(fs, "C:/app/config/cloud.json");
         store.Update(c => c with { ServerUrl = Server, Token = Jwt(), UserId = "u1", LastBackupRecordId = lastBackupRecordId });
 
-        var session = new Mock<ISessionService>();
-        session.Setup(s => s.HasEmptyActionList()).Returns(true);
-
+        var local = new NoSavesLocal();
+        var client = new PocketBaseClient(new HttpClient(server));
         var services = new ServiceCollection();
-        services.AddSingleton(session.Object);
+        services.AddSingleton(new SaveSyncService(client, new SaveSyncStore(fs, "C:/app/config/cloud-saves.json"), store, local));
         var sp = services.BuildServiceProvider();
 
-        var client = new PocketBaseClient(new HttpClient(server));
         var auth = new CloudAuthService(store, client, sp, TimeProvider.System) { RefreshOnStart = false };
-        return (new CloudSyncService(store, auth, client, sp, TimeProvider.System), store, server, session);
+        return (new CloudSyncService(store, auth, sp, TimeProvider.System), store, server, local);
     }
 
     private static HttpResponseMessage Json(string json) => new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 
     [Fact]
-    public async Task Run_NewerBackupFromOtherComputer_IsDownloadedAndApplied()
+    public async Task Run_NewerDataFromOtherComputer_IsDownloadedAndApplied()
     {
         byte[] zip = [ 1, 2, 3 ];
-        var (sync, store, _, _) = NewSync(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), lastBackupRecordId: "r1");
-
-        byte[]? applied = null;
-        sync.ApplyBackup = bytes => { applied = bytes; return Task.FromResult(new CloudBackupApplier.Result(1, 2)); };
+        var (sync, store, _, local) = NewSync(zip, Convert.ToHexStringLower(SHA256.HashData(zip)), lastBackupRecordId: "r1");
         sync.PushSnapshot = () => throw new InvalidOperationException("must not push");
 
         await sync.Run();
 
-        Assert.Equal(zip, applied);
+        Assert.Equal(zip, Assert.Single(local.Applied).Db);
         Assert.Equal("r2", store.Get().LastBackupRecordId);
 
         var status = sync.GetStatus();
         Assert.Equal(CloudSyncState.IDLE, status.State);
         Assert.Equal(1, status.Revision);
         Assert.Equal("NOTEBOOK", status.LastPulledDevice);
-        Assert.Equal(2, status.LastPulledSavesSkipped);
         Assert.Equal(T11, status.LastPulledBackupAt);
     }
 
     [Fact]
     public async Task Run_CorruptDownload_IsNotApplied()
     {
-        var (sync, store, _, _) = NewSync([ 1, 2, 3 ], new string('f', 64), lastBackupRecordId: "r1");
-        sync.ApplyBackup = _ => throw new InvalidOperationException("must not apply");
+        var (sync, store, _, local) = NewSync([ 1, 2, 3 ], new string('f', 64), lastBackupRecordId: "r1");
 
         await sync.Run();
 
@@ -244,32 +197,46 @@ public class CloudSyncTests
         Assert.Equal(CloudSyncState.ERROR, status.State);
         Assert.Equal(CloudSyncError.INVALID_BACKUP, status.Error);
         Assert.Equal("r1", store.Get().LastBackupRecordId);
+        Assert.Empty(local.Applied);
     }
 
     [Fact]
-    public async Task Run_WithUnsavedActions_Waits()
+    public async Task Run_WithUnsavedActions_DoesNotDownload()
     {
-        var (sync, _, server, session) = NewSync([ 1 ], "", lastBackupRecordId: "r1");
-        session.Setup(s => s.HasEmptyActionList()).Returns(false);
+        var (sync, store, _, local) = NewSync([ 1 ], "", lastBackupRecordId: "r1");
+        local.Pending = true;
 
         await sync.Run();
 
-        Assert.Equal(CloudSyncState.WAITING_LOCAL_CHANGES, sync.GetStatus().State);
-        Assert.Empty(server.Requests);
+        Assert.Empty(local.Applied);
+        Assert.Equal("r1", store.Get().LastBackupRecordId);
     }
 
     [Fact]
     public async Task Run_InSync_DoesNothing()
     {
-        var (sync, _, server, _) = NewSync([ 1 ], "", lastBackupRecordId: "r2");
-        sync.ApplyBackup = _ => throw new InvalidOperationException("must not apply");
+        var (sync, _, server, local) = NewSync([ 1 ], "", lastBackupRecordId: "r2");
         sync.PushSnapshot = () => throw new InvalidOperationException("must not push");
 
         await sync.Run();
 
         Assert.Equal(CloudSyncState.IDLE, sync.GetStatus().State);
         Assert.Equal(0, sync.GetStatus().Revision);
-        Assert.Equal([ "GET /api/collections/users/records/u1", "GET /api/collections/vault_backups/records" ], server.Requests);
+        Assert.Empty(local.Applied);
+        Assert.Equal([ "GET /api/collections/users/records/u1", "GET /api/pokehome/vault/state" ], server.Requests);
+    }
+
+    [Fact]
+    public async Task Run_UnsentLocalSave_PushesSnapshot()
+    {
+        var (sync, store, _, _) = NewSync([ 1 ], "", lastBackupRecordId: "r2");
+        store.Update(c => c with { PendingLocalSaveAt = T12 });
+        var pushed = false;
+        sync.PushSnapshot = () => { pushed = true; return Task.CompletedTask; };
+
+        await sync.Run();
+
+        Assert.True(pushed);
     }
 
     [Theory]
@@ -278,7 +245,6 @@ public class CloudSyncTests
     public async Task Run_AccountNotApproved_NeitherPullsNorPushes(string serverStatus, CloudAccountStatus expected)
     {
         var (sync, store, server, _) = NewSync([ 1 ], "", lastBackupRecordId: "r1", accountStatus: serverStatus);
-        sync.ApplyBackup = _ => throw new InvalidOperationException("must not apply");
         sync.PushSnapshot = () => throw new InvalidOperationException("must not push");
 
         await sync.Run();

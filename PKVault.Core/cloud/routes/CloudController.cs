@@ -8,7 +8,10 @@ namespace PKVault.Core.cloud.routes;
 /// api/cloud
 /// </summary>
 [Route("api/[controller]")]
-public class CloudController(CloudAuthService cloudAuthService, CloudSyncService cloudSyncService, BackupProviderDispatcher dispatcher, TradeService tradeService)
+public class CloudController(
+    CloudAuthService cloudAuthService, CloudSyncService cloudSyncService, BackupProviderDispatcher dispatcher, TradeService tradeService,
+    PKVault.Core.Cloud.SaveSync.SaveSyncService saveSyncService
+)
 {
     /// <summary>
     /// Also starts an automatic sync when the last one is older than CloudSyncService.Interval:
@@ -42,6 +45,7 @@ public class CloudController(CloudAuthService cloudAuthService, CloudSyncService
     public CloudStatusDTO Logout()
     {
         cloudAuthService.Logout();
+        saveSyncService.Reset();
         return GetStatus();
     }
 

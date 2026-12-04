@@ -1,21 +1,18 @@
+using Microsoft.Extensions.DependencyInjection;
 using PKVault.Core.BackupProviders;
-using Serilog;
+using PKVault.Core.Cloud.SaveSync;
 
 namespace PKVault.Core.Cloud;
 
 /// <summary>
-/// Sends after-save snapshots to the vault_backups collection of the user's PocketBase server.
-/// Same content twice (same sha256) is not uploaded again.
+/// Sends after-save snapshots to the user's PocketBase server: the PKVault data with the saves it changed,
+/// as one package (docs/fork/save-sync.md, R8). Runs inside the cloud sync lock.
 /// </summary>
-public class PocketBaseBackupProvider(CloudStore store, CloudAuthService auth, PocketBaseClient client) : IBackupProvider
+public class PocketBaseBackupProvider(CloudStore store, CloudAuthService auth, IServiceProvider sp) : IBackupProvider
 {
     public const string ProviderId = "pocketbase";
 
     public string Id => ProviderId;
-
-    /// <summary>Overridable for tests.</summary>
-    public string Device { get; init; } = Environment.MachineName;
-    public string AppVersion { get; init; } = SettingsService.GetBuildInfo().Version;
 
     public bool IsEnabled() => auth.IsLoggedIn;
 
@@ -25,7 +22,6 @@ public class PocketBaseBackupProvider(CloudStore store, CloudAuthService auth, P
             ?? throw new InvalidOperationException("Not logged in to the cloud");
 
         var config = store.Get();
-        var serverUrl = config.ServerUrl;
 
         // remembered until the upload succeeds, so sync knows this computer has newer unsent data
         if (config.PendingLocalSaveAt == null || config.PendingLocalSaveAt < artifact.CreatedAt)
@@ -35,30 +31,11 @@ public class PocketBaseBackupProvider(CloudStore store, CloudAuthService auth, P
         if (!config.IsApproved)
             throw new InvalidOperationException("Cloud account waiting for approval");
 
-        var existing = await client.FindBackupBySha256(serverUrl, token, artifact.Sha256, cancellationToken);
-        if (existing != null)
+        var saveSync = sp.GetRequiredService<SaveSyncService>();
+        await sp.GetRequiredService<CloudSyncService>().RunExclusive(async () =>
         {
-            Log.Information($"Cloud: backup {artifact.Sha256[ ..12 ]} already on the server ({existing})");
-            RememberLast(config.UserId, existing);
-            return;
-        }
-
-        var parent = config.LastBackupRecordId;
-        if (parent != null && !await client.BackupExists(serverUrl, token, parent, cancellationToken))
-            parent = null;      // deleted on the server
-
-        var fileName = $"{artifact.Name}_{artifact.CreatedAt:yyyyMMdd'T'HHmmss}.zip";
-        var id = await client.CreateBackup(
-            serverUrl, token, config.UserId!, fileName, artifact.Content,
-            artifact.Sha256, Device, AppVersion, parent, cancellationToken
-        );
-
-        Log.Information($"Cloud: backup uploaded ({id}, {artifact.Size} bytes, parent={parent ?? "none"})");
-        RememberLast(config.UserId, id);
-    }
-
-    private void RememberLast(string? userId, string recordId)
-    {
-        store.Update(c => c.UserId == userId ? c with { LastBackupRecordId = recordId, PendingLocalSaveAt = null } : c);
+            await saveSync.CommitPackage(new(config.ServerUrl, token, config.UserId!), artifact.Content, cancellationToken);
+            return true;
+        }, cancellationToken);
     }
 }

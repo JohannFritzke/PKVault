@@ -61,7 +61,8 @@ public static class CloudBackupApplier
 
     public record Plan(List<(string Target, byte[] Content)> Files, int SavesUpdated, int SavesSkipped);
 
-    public static async Task<Plan> BuildPlan(byte[] zip, string mainDbPath, ISavesLoadersService savesLoadersService)
+    /// <param name="includeSaves">fork save sync: false = saves travel as their own versions, the ones in the zip are ignored.</param>
+    public static async Task<Plan> BuildPlan(byte[] zip, string mainDbPath, ISavesLoadersService savesLoadersService, bool includeSaves = true)
     {
         using var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
 
@@ -117,6 +118,9 @@ public static class CloudBackupApplier
 
             if (name.StartsWith("saves/", StringComparison.Ordinal))
             {
+                if (!includeSaves)
+                    continue;
+
                 uint? saveId = null;
                 try
                 {

@@ -39,6 +39,7 @@ public partial class CoreRouter
         typeof(StaticDataController),
         typeof(SaveDiscoveryController),
         typeof(CloudController),
+        typeof(PKVault.Core.cloud.savesync.routes.SaveSyncController),
         typeof(TradeController),
         typeof(PKVault.Core.friends.routes.FriendsController),
         typeof(PKVault.Core.notifications.routes.NotificationsController),

@@ -936,6 +936,218 @@
         }
       }
     },
+    "/api/save-sync/db/resolve": {
+      "post": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_ResolveDb",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSyncResolveRequestDTO"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-sync/saves/{saveId}": {
+      "delete": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_DeleteFromCloud",
+        "parameters": [
+          {
+            "name": "saveId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-sync/saves/{saveId}/enabled": {
+      "post": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_Enabled",
+        "parameters": [
+          {
+            "name": "saveId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSyncEnabledRequestDTO"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-sync/saves/{saveId}/found": {
+      "post": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_Found",
+        "parameters": [
+          {
+            "name": "saveId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSyncFoundRequestDTO"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-sync/saves/{saveId}/resolve": {
+      "post": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_Resolve",
+        "parameters": [
+          {
+            "name": "saveId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSyncResolveRequestDTO"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/save-sync/status": {
+      "get": {
+        "tags": [
+          "SaveSync"
+        ],
+        "operationId": "SaveSync_Status",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSyncStatusDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings": {
       "get": {
         "tags": [
@@ -6367,6 +6579,243 @@
         "properties": {
           "path": {
             "type": "string"
+          }
+        }
+      },
+      "SaveSyncResolveRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "choice"
+        ],
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/SaveSyncChoice"
+          }
+        }
+      },
+      "SaveSyncChoice": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "LOCAL",
+          "CLOUD"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "SaveSyncStatusDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "saves",
+          "saveBlocked",
+          "revision"
+        ],
+        "properties": {
+          "saves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveCloudStatusDTO"
+            }
+          },
+          "saveBlocked": {
+            "type": "boolean"
+          },
+          "dbConflict": {
+            "$ref": "#/components/schemas/DbConflictDTO"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SaveCloudStatusDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "saveId",
+          "state",
+          "imported",
+          "version",
+          "generation",
+          "trainerName",
+          "tid"
+        ],
+        "properties": {
+          "saveId": {
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SaveCloudState"
+          },
+          "conflictKind": {
+            "$ref": "#/components/schemas/SaveConflictKind"
+          },
+          "cloudUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cloudDevice": {
+            "type": "string"
+          },
+          "errorDetail": {
+            "type": "string"
+          },
+          "foundPath": {
+            "type": "string"
+          },
+          "imported": {
+            "type": "boolean"
+          },
+          "local": {
+            "$ref": "#/components/schemas/SaveSyncSideDTO"
+          },
+          "cloud": {
+            "$ref": "#/components/schemas/SaveSyncSideDTO"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "generation": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "trainerName": {
+            "type": "string"
+          },
+          "tid": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SaveCloudState": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "ON",
+          "OFF",
+          "SENDING",
+          "WAITING",
+          "CONFLICT",
+          "ERROR",
+          "FOUND"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "SaveConflictKind": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "GAME",
+          "TIME",
+          "FIRST",
+          "PACKAGE"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "SaveSyncSideDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "playTime"
+        ],
+        "properties": {
+          "playTime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ownedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "device": {
+            "type": "string"
+          },
+          "changedBy": {
+            "$ref": "#/components/schemas/SaveChangedBy"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "SaveChangedBy": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "GAME",
+          "PKVAULT"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "DbConflictDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cloudDevice",
+          "cloudSavedAt"
+        ],
+        "properties": {
+          "localSavedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cloudDevice": {
+            "type": "string"
+          },
+          "cloudSavedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SaveSyncEnabledRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SaveSyncFoundRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "use"
+        ],
+        "properties": {
+          "use": {
+            "type": "boolean"
           }
         }
       },
