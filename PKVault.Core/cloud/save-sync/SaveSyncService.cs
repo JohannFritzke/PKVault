@@ -21,6 +21,7 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
     private SaveCloudStatusDTO[] statuses = [];
     private DbConflictDTO? dbConflict;
     private bool packageConflict;
+    // changes only when sync wrote files here (the app reloads its data)
     private int revision;
 
     // user choices waiting for the next cycle / commit
@@ -272,7 +273,6 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
                 forceLocal.ExceptWith(result.Saves.Keys);
                 foreach (var id in result.Saves.Keys)
                     errors.Remove(id);
-                revision++;
             }
             Log.Information($"Save sync: data sent with {members.Count} saves ({result.Db!.Id})");
         }
@@ -296,8 +296,7 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
         if (vault.Saves.Any(s => s.SaveId == id))
             await client.SetSaveEnabled(session.ServerUrl, session.Token, id, enabled, ct);
         store.Update(session.UserId, c => c.WithExcluded(id, !enabled));
-        lock (gate)
-            revision++;
+        Patch(saveId, enabled ? SaveCloudState.SENDING : SaveCloudState.OFF);
     }
 
     public async Task DeleteFromCloud(Session session, uint saveId, CancellationToken ct)
@@ -305,8 +304,14 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
         var id = saveId.ToString();
         await client.DeleteCloudSave(session.ServerUrl, session.Token, id, ct);
         store.Update(session.UserId, c => c.WithBase(id, null).WithExcluded(id, true));
+        Patch(saveId, SaveCloudState.OFF);
+    }
+
+    /// <summary>Shown at once, until the next cycle builds the real status.</summary>
+    private void Patch(uint saveId, SaveCloudState state)
+    {
         lock (gate)
-            revision++;
+            statuses = [ .. statuses.Select(s => s.SaveId == saveId ? s with { State = state, ConflictKind = null, Local = null, Cloud = null } : s) ];
     }
 
     public void Resolve(uint saveId, SaveSyncChoice choice)
@@ -340,7 +345,6 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
                 forceCloud.Add(id);
                 forceLocal.Remove(id);
             }
-            revision++;
         }
     }
 
@@ -350,7 +354,6 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
         {
             forceLocalDb = choice == SaveSyncChoice.LOCAL;
             forceCloudDb = choice == SaveSyncChoice.CLOUD;
-            revision++;
         }
     }
 
@@ -385,7 +388,6 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
             declinedFound.Clear();
             imported.Clear();
             errors.Clear();
-            revision++;
         }
     }
 
@@ -566,7 +568,6 @@ public sealed class SaveSyncService(PocketBaseClient client, SaveSyncStore store
         lock (gate)
         {
             statuses = [ .. list.OrderBy(s => s.SaveId) ];
-            revision++;
         }
     }
 

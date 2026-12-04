@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { useCloudStatus } from '../data/sdk/cloud/cloud.gen';
+import { useSaveSync } from '../saves/cloud/use-save-sync';
 
 const POLL_INTERVAL = 30_000;
 
@@ -30,6 +31,20 @@ export const CloudSyncWatcher: React.FC = () => {
         }
         lastTradeRevision.current = tradeRevision;
     }, [ tradeRevision, queryClient ]);
+
+    // save files written by the save sync: loaded saves changed
+    const saveSyncRevision = useSaveSync().status?.revision;
+    const lastSaveSyncRevision = React.useRef<number | undefined>(undefined);
+
+    React.useEffect(() => {
+        if (saveSyncRevision === undefined)
+            return;
+
+        if (lastSaveSyncRevision.current !== undefined && saveSyncRevision !== lastSaveSyncRevision.current) {
+            void queryClient.invalidateQueries();
+        }
+        lastSaveSyncRevision.current = saveSyncRevision;
+    }, [ saveSyncRevision, queryClient ]);
 
     const revision = statusQuery.data?.data.syncRevision;
     const firstRevision = React.useRef<number | undefined>(undefined);

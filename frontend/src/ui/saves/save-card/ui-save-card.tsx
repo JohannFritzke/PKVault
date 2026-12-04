@@ -38,12 +38,22 @@ export type UISaveCardProps = {
     modified?: string;
     /** Items of the ⋮ menu (open, download, delete…). */
     menu?: React.ReactNode;
+    /** Cloud button, left of the ⋮ menu. */
+    cloud?: React.ReactNode;
+    /** Small tags after the path (from the cloud, read only…). */
+    badges?: React.ReactNode;
+    /** Bottom line (cloud status). */
+    footer?: React.ReactNode;
+    footerTone?: 'default' | 'attention' | 'danger';
+    /** Amber border: needs the user's choice. */
+    attention?: boolean;
 };
 
 export const UISaveCard: React.FC<UISaveCardProps> = ({
     id, generation, label, imgSrc, path, ot, otGender, tid, language,
     caughtCount, ownedCount, shinyCount, playTime,
     loading: loadingInner, disabled, hasDuplicates, onSelect: onSelectInner, editDropdown, modified, menu,
+    cloud, badges, footer, footerTone = 'default', attention,
 }) => {
     const { t } = useTranslate();
 
@@ -85,6 +95,7 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
         className={classes.uiSaveCard}
         title={title}
         data-clickable={!disabled && !!onSelect}
+        data-attention={attention || undefined}
         {...focusProps}
         {...openProps}
         // inner buttons (download, delete, edit) keep their own action
@@ -117,7 +128,7 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
 
             {loading && <Loader size='xs' />}
 
-            {!loading && (editDropdown || menu) && <div className={classes.actions}>
+            {!loading && (editDropdown || menu || cloud) && <div className={classes.actions}>
                 {editDropdown && <UIPopover
                     position='right'
                     dropdown={editDropdown}
@@ -137,6 +148,8 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
                         </Button>
                     </WithControlsIcons>
                 </UIPopover>}
+
+                {cloud}
 
                 {menu && <UIMenu
                     position='bottom-end'
@@ -184,9 +197,14 @@ export const UISaveCard: React.FC<UISaveCardProps> = ({
         <div className={classes.path}>
             <FileIcon size={12} className={classes.pathIcon} />
             <UIPathLine>{path}</UIPathLine>
+            {badges}
             {modified && <span className={classes.modified}>
                 <ClockIcon size={12} /> {modified}
             </span>}
         </div>
+
+        {footer && <div className={classes.footer} data-tone={footerTone}>
+            {footer}
+        </div>}
     </article>;
 };

@@ -1,4 +1,6 @@
 .ui-save-card {
+    --save-attention: light-dark(var(--mantine-color-yellow-8), var(--mantine-color-yellow-6));
+
     display: flex;
     flex-direction: column;
     gap: var(--mantine-spacing-md);
@@ -8,6 +10,11 @@
     border-radius: 6px;
     background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-8));
     transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ui-save-card[data-attention="true"],
+.ui-save-card[data-attention="true"][data-clickable="true"]:hover {
+    border-color: color-mix(in srgb, var(--save-attention) 55%, transparent);
 }
 
 .ui-save-card[data-clickable="true"] {
@@ -112,4 +119,24 @@
     margin-left: auto;
     font-family: var(--mantine-font-family);
     white-space: nowrap;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    min-height: 36px;
+    margin: 0 calc(var(--mantine-spacing-md) * -1) calc(var(--mantine-spacing-md) * -1);
+    padding: 0 var(--mantine-spacing-md);
+    border-top: 1px solid var(--mantine-color-default-border);
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+}
+
+.footer[data-tone="attention"] {
+    color: var(--save-attention);
+}
+
+.footer[data-tone="danger"] {
+    color: var(--mantine-color-red-6);
 }

@@ -12,6 +12,8 @@ export type UIActionsDrawerContentProps = {
     })[];
     onDelete: UITimelineActionProps[ 'onDelete' ];
     onSave?: () => Promise<unknown>;
+    /** Why Save is refused (cloud conflict): shown on the Save button. */
+    saveBlockedLabel?: string;
 };
 
 export const UIActionsDrawerContent: React.FC<UIActionsDrawerContentProps> = ({ data, onDelete, onSave }) => {

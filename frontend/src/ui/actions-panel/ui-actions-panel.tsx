@@ -1,5 +1,5 @@
 import { Button, Card, Group, Text, Tooltip } from '@mantine/core';
-import { ListIcon, SaveIcon, ShieldCheckIcon, SortDescIcon, Undo2Icon } from 'lucide-react';
+import { ListIcon, LockIcon, SaveIcon, ShieldCheckIcon, SortDescIcon, Undo2Icon } from 'lucide-react';
 import { clsx } from 'clsx';
 import React from 'react';
 import { useTranslate } from '../../translate/i18n';
@@ -15,7 +15,7 @@ import classes from './ui-actions-panel.module.css';
 
 export type UIActionsPanelProps = UIActionsDrawerContentProps;
 
-export const UIActionsPanel: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave }) => {
+export const UIActionsPanel: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave, saveBlockedLabel }) => {
     const { panelProps, nodeId, childScopeId, controlIcons } = usePanelControls('actions');
 
     // floating bar, only while there is something to save
@@ -35,20 +35,21 @@ export const UIActionsPanel: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
                     data={data}
                     onDelete={onDelete}
                     onSave={onSave}
+                    saveBlockedLabel={saveBlockedLabel}
                 />
             </FocusScope>
         </Card>
     </WithControlsIcons>;
 };
 
-const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave }) => {
+const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, onSave, saveBlockedLabel }) => {
     const { t } = useTranslate();
 
     const hasActions = data.length > 0;
 
     const [ opened, setOpened ] = React.useState(false);
 
-    const onSaveAndClose = hasActions && onSave
+    const onSaveAndClose = hasActions && onSave && !saveBlockedLabel
         ? (async () => {
             await onSave();
             setOpened(false);
@@ -155,7 +156,7 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
             </UIButton>
         </Tooltip>}
 
-        <Tooltip label={<>
+        <Tooltip label={saveBlockedLabel ?? <>
             <ShieldCheckIcon style={{
                 verticalAlign: 'text-bottom',
                 marginRight: 4,
@@ -169,7 +170,7 @@ const UIActionsPanelContent: React.FC<UIActionsPanelProps> = ({ data, onDelete, 
                 variant='filled'
                 color='primary'
                 size='compact-md'
-                leftSection={<SaveIcon />}
+                leftSection={saveBlockedLabel ? <LockIcon /> : <SaveIcon />}
                 onClick={onSaveAndClose}
                 disabled={!onSaveAndClose || !hasActions}
             >

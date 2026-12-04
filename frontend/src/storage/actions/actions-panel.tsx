@@ -2,6 +2,8 @@ import React from 'react';
 import { useSettingsGet } from '../../data/sdk/settings/settings.gen';
 import { useStorageDeleteActions, useStorageGetActions, useStorageSave } from '../../data/sdk/storage/storage.gen';
 import { withErrorCatcher } from '../../error/with-error-catcher';
+import { useSaveSync } from '../../saves/cloud/use-save-sync';
+import { useTranslate } from '../../translate/i18n';
 import { UIActionsPanel } from '../../ui/actions-panel/ui-actions-panel';
 import { ActionLabel } from './action-label';
 import { useActionDescription } from './hooks/use-action-description';
@@ -14,6 +16,8 @@ export const ActionsPanel: React.FC = withErrorCatcher('default', () => {
     const actionsQuery = useStorageGetActions();
     const deleteActionsMutation = useStorageDeleteActions();
     const saveMutation = useStorageSave();
+    const { t } = useTranslate();
+    const saveBlocked = !!useSaveSync().status?.saveBlocked;
 
     const getActionDescription = useActionDescription();
 
@@ -36,5 +40,6 @@ export const ActionsPanel: React.FC = withErrorCatcher('default', () => {
         onSave={settingsQuery.data?.data.demoMode
             ? undefined
             : () => saveMutation.mutateAsync()}
+        saveBlockedLabel={saveBlocked ? t('save-sync.blocked.save-help') : undefined}
     />;
 });
