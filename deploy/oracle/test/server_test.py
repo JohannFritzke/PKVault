@@ -90,8 +90,8 @@ check("approval: a user cannot delete its account", st in (403, 404), (st, r))
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, "w") as z:
     z.writestr("n.txt", "pending")
-st, r = req("POST", "/api/collections/vault_backups/records", P, {"owner": p_id, "sha256": hashlib.sha256(buf.getvalue()).hexdigest(), "device": "PC"}, {"file": ("p.zip", buf.getvalue())})
-check("approval: a pending user cannot upload backups", st in (400, 403), (st, r))
+st, r = req("POST", "/api/pokehome/vault/commit", P, {"manifest": json.dumps({"device": "PC", "db": {"parent": None, "sha256": hashlib.sha256(buf.getvalue()).hexdigest()}, "saves": []})}, {"db": ("p.zip", buf.getvalue())})
+check("approval: a pending user cannot upload backups", st == 403, (st, r))
 st, r = req("GET", "/api/settings", admin)
 check("approval: rate limiter on", st == 200 and r["rateLimits"]["enabled"] is True and len(r["rateLimits"]["rules"]) > 0, (st, r.get("rateLimits") if isinstance(r, dict) else r))
 
@@ -352,17 +352,126 @@ for i in range(53):
 nc = notifs(C)
 check("notif: only the last 50 kept", len(nc["items"]) == 50 and all(i["kind"] == "FRIEND_REQUEST" for i in nc["items"]), (len(nc["items"]), nc.get("error")))
 
-# --- backups prune (32 uploads -> 30 kept)
-for i in range(32):
+# --- save sync (docs/fork/save-sync.md)
+def zipped(text):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("n.txt", str(i))
-    data = buf.getvalue()
-    sha = hashlib.sha256(data).hexdigest()
-    st, r = req("POST", "/api/collections/vault_backups/records", A, {"owner": a_id, "sha256": sha, "device": "PC"}, {"file": (f"b{i}.zip", data)})
+        z.writestr("n.txt", text)
+    return buf.getvalue()
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def commit(token, db=None, saves=(), device="PC-A"):
+    """db = (parent, bytes) or None; saves = [(saveId, parent, bytes, playTime)]"""
+    manifest = {"device": device, "appVersion": "test", "saves": []}
+    files = {}
+    if db is not None:
+        manifest["db"] = {"parent": db[0], "sha256": sha(db[1])}
+        files["db"] = ("db.zip", db[1])
+    for n, (save_id, parent, content, play) in enumerate(saves):
+        manifest["saves"].append({"saveId": save_id, "parent": parent, "sha256": sha(content), "playTime": play,
+                                  "file": f"save_{n}", "version": 3, "generation": 3, "trainerName": "ASH", "tid": 12345})
+        files[f"save_{n}"] = (f"{save_id}.sav", content)
+    return req("POST", "/api/pokehome/vault/commit", token, {"manifest": json.dumps(manifest)}, files)
+
+def state(token):
+    st, r = req("GET", "/api/pokehome/vault/state", token)
+    return r
+
+def save_of(token, save_id):
+    return next((x for x in state(token)["saves"] if x["saveId"] == save_id), None)
+
+st, r = req("GET", "/api/pokehome/vault/state", P)
+check("sync: pending user refused", st == 403, (st, r))
+check("sync: empty state", state(B) == {"db": None, "saves": []}, state(B))
+
+st, r = commit(B, saves=[("111", None, b"EMERALD-1", 100)])
+check("sync: first save version accepted", st == 200 and r["saves"][0]["version"]["parent"] is None, (st, r))
+v1 = r["saves"][0]["version"]["id"]
+s = save_of(B, "111")
+check("sync: save row created enabled with head", s and s["enabled"] is True and s["head"]["id"] == v1 and s["head"]["playTime"] == 100 and s["trainerName"] == "ASH", s)
+
+st, r = commit(B, saves=[("111", None, b"EMERALD-OTHER", 90)])
+check("sync: first contact on an existing save -> 409", st == 409 and r["conflicts"][0]["kind"] == "SAVE" and r["conflicts"][0]["head"]["id"] == v1, (st, r))
+st, r = commit(B, saves=[("111", v1, b"EMERALD-2", 200)], device="PC-B")
+check("sync: version on the head accepted", st == 200, (st, r))
+v2 = r["saves"][0]["version"]["id"]
+st, r = commit(B, saves=[("111", v1, b"EMERALD-3", 300)])
+check("sync: version on an old head -> 409 (R2)", st == 409 and r["conflicts"][0]["head"]["id"] == v2 and r["conflicts"][0]["head"]["device"] == "PC-B", (st, r))
+check("sync: head unchanged after 409", save_of(B, "111")["head"]["id"] == v2)
+
+# package: db + saves together, or nothing
+st, r = commit(B, db=(None, zipped("db1")), saves=[("111", v2, b"EMERALD-4", 400), ("222", None, b"RUBY-1", 50)])
+check("sync: package accepted", st == 200 and r["db"] and len(r["saves"]) == 2, (st, r))
+db1 = r["db"]["id"]
+pkg_versions = {x["version"]["id"] for x in r["saves"]}
+v4 = next(x["version"]["id"] for x in r["saves"] if x["saveId"] == "111")
+stt = state(B)
+check("sync: db head lists the package saves", stt["db"]["id"] == db1 and set(stt["db"]["saves"]) == pkg_versions, stt["db"])
+check("sync: package versions point to the db", all(x["head"]["package"] == db1 for x in stt["saves"]), stt["saves"])
+
+before = state(B)
+st, r = commit(B, db=(db1, zipped("db2")), saves=[("111", v4, b"EMERALD-5", 500), ("222", None, b"RUBY-OTHER", 60)])
+check("sync: package with one stale save -> 409", st == 409 and [c["saveId"] for c in r["conflicts"]] == ["222"], (st, r))
+check("sync: nothing of the package written", state(B) == before, state(B))
+st, r = commit(B, db=(None, zipped("db3")))
+check("sync: db on an old head -> 409 (R9)", st == 409 and r["conflicts"][0]["kind"] == "DB" and r["conflicts"][0]["head"]["id"] == db1, (st, r))
+st, r = commit(B, db=(db1, zipped("db1")))
+check("sync: same db content again is a new version", st == 200 and r["db"]["parent"] == db1, (st, r))
+
+st, r = commit(A, saves=[("111", None, b"MISTY-EMERALD", 10)])
+check("sync: same save id on another account is separate", st == 200 and save_of(B, "111")["head"]["id"] == v4, (st, r))
+
+# enable / delete
+st, r = req("DELETE", "/api/pokehome/vault/saves/222", B)
+check("sync: cannot delete an enabled save", st == 400, (st, r))
+st, r = req("POST", "/api/pokehome/vault/saves/222/enabled", B, {"enabled": False})
+check("sync: turn off", st == 200 and r["enabled"] is False, (st, r))
+ruby_head = save_of(B, "222")["head"]["id"]
+st, r = commit(B, saves=[("222", ruby_head, b"RUBY-2", 70)])
+check("sync: no version for a disabled save", st == 409 and r["conflicts"][0]["kind"] == "DISABLED", (st, r))
+st, r = req("POST", "/api/pokehome/vault/saves/999/enabled", B, {"enabled": False})
+check("sync: unknown save", st == 404, (st, r))
+st, r = req("DELETE", "/api/pokehome/vault/saves/222", A)
+check("sync: cannot touch another account's save", st == 404, (st, r))
+st, r = req("DELETE", "/api/pokehome/vault/saves/222", B)
+check("sync: delete a disabled save", st == 200 and save_of(B, "222") is None, (st, r))
+st, r = req("GET", f"/api/collections/vault_save_versions/records?filter=(sha256='{sha(b'RUBY-1')}')", B)
+check("sync: its versions are gone", st == 200 and r["totalItems"] == 0, (st, r))
+
+# reads and direct writes
+st, r = req("GET", "/api/collections/vault_save_versions/records", A)
+check("sync: versions only listed by the owner", st == 200 and r["totalItems"] == 1, (st, r))
+st, r = req("GET", f"/api/collections/vault_save_versions/records/{v4}", A)
+check("sync: other users cannot view a version", st == 404, (st, r))
+st, r = req("POST", "/api/collections/vault_backups/records", B, {"owner": b_id, "sha256": sha(b"x"), "device": "PC"}, {"file": ("b.zip", zipped("x"))})
+check("sync: direct backup upload refused", st in (400, 403), (st, r))
+st, r = req("POST", "/api/collections/vault_save_versions/records", B, {"owner": b_id}, {"file": ("s.sav", b"x")})
+check("sync: direct version upload refused", st in (400, 403), (st, r))
+st, r = req("PATCH", f"/api/collections/vault_saves/records/{save_of(B, '111')['head']['id']}", B, {"enabled": False})
+check("sync: direct save update refused", st in (400, 403, 404), (st, r))
+
+# prune: 5 versions per save
+head = save_of(B, "111")["head"]["id"]
+for i in range(6):
+    st, r = commit(B, saves=[("111", head, f"EMERALD-P{i}".encode(), 600 + i)])
+    if st != 200:
+        check("prune: save upload", False, (i, st, r)); break
+    head = r["saves"][0]["version"]["id"]
+    time.sleep(0.3)
+st, r = req("GET", "/api/collections/vault_save_versions/records?perPage=50&sort=-created", B)
+check("prune: 5 newest versions of a save kept", len([x for x in r["items"] if x["save"] == r["items"][0]["save"]]) == 5 and r["items"][0]["id"] == head, (len(r["items"]), r["items"][0]["id"], head))
+
+# --- backups prune (32 uploads -> 30 kept)
+parent = state(A)["db"]["id"] if state(A)["db"] else None
+for i in range(32):
+    data = zipped(str(i))
+    st, r = commit(A, db=(parent, data))
     if st != 200:
         check("prune: upload", False, (i, st, r)); break
-    time.sleep(0.3)   # stay under the rate limiter (create: 20 per 5 s)
+    parent = r["db"]["id"]
+    time.sleep(0.3)   # stay under the rate limiter
 st, r = req("GET", "/api/collections/vault_backups/records?perPage=50", A)
 check("prune: 30 newest kept", r["totalItems"] == 30, r["totalItems"])
 
