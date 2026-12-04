@@ -77,7 +77,7 @@ export const SaveCloudButton: React.FC<SaveCloudProps> = ({ save, sync, onChoose
         </Text>
 
         {rows.map(([ key, value ]) => <Group key={key} justify='space-between' gap='xs' wrap='nowrap' fz='sm'>
-            <Text span size='sm' c='dimmed'>{key}</Text>
+            <Text span size='sm' c='dimmed' className={classes.label}>{key}</Text>
             <Text span size='sm' ta='right' className={classes.value}>{value}</Text>
         </Group>)}
 
@@ -98,7 +98,7 @@ export const SaveCloudButton: React.FC<SaveCloudProps> = ({ save, sync, onChoose
             {save.cloudUpdatedAt && <UIButton
                 name={`save-cloud-delete-${save.saveId}`}
                 controlLabel={t('save-sync.action.delete-cloud')}
-                variant='default'
+                variant='light'
                 color='red'
                 leftSection={<TrashIcon />}
                 onClick={() => {

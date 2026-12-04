@@ -36,7 +36,7 @@ export const UISyncChoice: React.FC<UISyncChoiceProps> = ({ name, title, tag, wh
         ],
     });
 
-    return <WithControlsIcons placement='out' icons={controlIcons('open')}>
+    return <WithControlsIcons placement='out' icons={controlIcons('open')} className={classes.wrapper}>
         <div
             role='radio'
             aria-checked={selected}

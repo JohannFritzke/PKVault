@@ -150,7 +150,11 @@ export const SaveConflictDialog: React.FC<{
             note: isPackage ? t('save-sync.conflict.package.note.cloud') : t('save-sync.conflict.note.cloud'),
         }}
         onClose={onClose}
-        onChoose={choice => onChoose(save!.saveId, choice)}
+        onChoose={async choice => {
+            const saveId = save?.saveId;
+            if (saveId !== undefined)
+                await onChoose(saveId, choice);
+        }}
     />;
 };
 
@@ -197,6 +201,13 @@ export const SaveFoundDialog: React.FC<{
 }> = ({ save, gameName, onClose, onAnswer }) => {
     const { t } = useTranslate();
 
+    const saveId = save?.saveId;
+    const answer = async (use: boolean) => {
+        if (saveId !== undefined)
+            await onAnswer(saveId, use);
+        onClose();
+    };
+
     return <Modal
         opened={!!save}
         onClose={onClose}
@@ -214,10 +225,7 @@ export const SaveFoundDialog: React.FC<{
                     <UIButton
                         name='save-found-no'
                         controlLabel={t('save-sync.found.no')}
-                        onClick={async () => {
-                            await onAnswer(save!.saveId, false);
-                            onClose();
-                        }}
+                        onClick={() => answer(false)}
                         variant='default'
                     >
                         {t('save-sync.found.no')}
@@ -226,10 +234,7 @@ export const SaveFoundDialog: React.FC<{
                     <UIButton
                         name='save-found-yes'
                         controlLabel={t('save-sync.action.use-file')}
-                        onClick={async () => {
-                            await onAnswer(save!.saveId, true);
-                            onClose();
-                        }}
+                        onClick={() => answer(true)}
                         variant='filled'
                         leftSection={<FolderInputIcon />}
                     >
