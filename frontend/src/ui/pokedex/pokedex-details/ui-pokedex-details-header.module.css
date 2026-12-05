@@ -1,0 +1,44 @@
+/* Pokédex details dialog header: same layout as the storage details header (ui-details-main.module.css) */
+.number {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--mantine-color-dimmed);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.chip > :first-child {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+}
+
+.shiny {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+}
+
+.row-label {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+}
+
+.forms-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}

@@ -1,84 +1,65 @@
-import { Group } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
 import type React from 'react';
-import { HistoryContext } from '../../../context/history-context';
-import { usePkmIndex } from '../../../data/hooks/use-pkm-index';
-import { Gender, type PkmBaseDTO } from '../../../data/sdk/model';
-import { Route } from '../../../routes';
-import { UISpeciesImgSkeleton } from '../../../ui/sprite-img/species-img/ui-species-img-skeleton';
-import { UISpriteSizeWrapper } from '../../../ui/sprite-img/ui-sprite-size-wrapper';
-import { UIDetailsLevel } from '../../../ui/storage/storage-details/ui-details-level';
-import { UIStorageItemBase, type UIStorageItemBaseProps } from '../../../ui/storage/storage-item/base/ui-storage-item-base';
+import { BoxType, Gender, type PkmBaseDTO } from '../../../data/sdk/model';
+import { useSaveInfosGetAll } from '../../../data/sdk/save-infos/save-infos.gen';
+import { useStorageGetBoxes } from '../../../data/sdk/storage/storage.gen';
+import { useStaticData } from '../../../hooks/use-static-data';
 import { SpeciesImg } from '../../../img/species-img';
+import { useTranslate } from '../../../translate/i18n';
+import { UIButton } from '../../../ui/form/button/ui-button';
+import { UISpriteSizeWrapper } from '../../../ui/sprite-img/ui-sprite-size-wrapper';
+import { useOpenInStorage, useOwnedPkms } from '../hooks/use-owned-pkms';
+import classes from './pokedex-details-owned.module.css';
 
 export type PokedexDetailsOwnedProps = {
     saveId: number | null;
     species: number;
+    speciesName: string;
 };
 
-export const PokedexDetailsOwned: React.FC<PokedexDetailsOwnedProps> = ({ saveId, species }) => {
-    const navigate = Route.useNavigate();
+export const PokedexDetailsOwned: React.FC<PokedexDetailsOwnedProps> = ({ saveId, species, speciesName }) => {
+    const { t } = useTranslate();
 
-    const storageHistoryValue = HistoryContext.useValue()[ '/storage' ];
+    const staticData = useStaticData();
 
-    const pkmsQuery = usePkmIndex(saveId, data => data.data.bySpecies[ species ]);
+    const { pkms } = useOwnedPkms(saveId, species);
+    const openInStorage = useOpenInStorage(saveId);
 
-    const renderItem = (pkm: PkmBaseDTO, onClick: UIStorageItemBaseProps[ 'onClick' ]) => <UIStorageItemBase
-        key={pkm.id}
-        label={<>
-            {pkm.nickname}
-            <UIDetailsLevel level={pkm.level} showBar />
-        </>}
-        onClick={onClick}
-    >
-        <SpeciesImg species={species} context={pkm.context} form={pkm.form} isFemale={pkm.gender === Gender.Female}
-            isShiny={pkm.isShiny} isEgg={pkm.isEgg} isShadow={pkm.isShadow} />
-    </UIStorageItemBase>;
+    const boxes = useStorageGetBoxes().data?.data ?? [];
+    const savesInfos = useSaveInfosGetAll().data?.data ?? {};
+    const saveInfos = saveId ? savesInfos[ saveId ] : undefined;
+    const saveName = saveInfos ? `${staticData.versions[ saveInfos.version ]?.name ?? ''} (${saveInfos.trainerName})` : '';
 
-    return <UISpriteSizeWrapper component={Group}
-        speciesSize='sm'
-        itemSize='1lh'
-    >
-        {pkmsQuery.isPending && <UIStorageItemBase loading>
-            <UISpeciesImgSkeleton />
-        </UIStorageItemBase>}
+    const getWhere = (pkm: PkmBaseDTO) => !saveId
+        ? t('details.location.storage', { box: boxes.find(box => box.idInt === pkm.boxId)?.name ?? `#${pkm.boxId + 1}`, slot: pkm.boxSlot + 1 })
+        : pkm.boxId === BoxType.Party
+            ? t('details.location.save-party', { save: saveName, slot: pkm.boxSlot + 1 })
+            : t('details.location.save', { save: saveName, box: pkm.boxId + 1, slot: pkm.boxSlot + 1 });
 
-        {pkmsQuery.data
-            ?.filter(pkm => !('isMain' in pkm) || pkm.isMain)
-            .map(pkm => {
-                const onClick = saveId && 'saveId' in pkm
-                    ? (() => navigate({
-                        to: '/storage',
-                        search: {
-                            storages: [
-                                storageHistoryValue?.search.storages?.[ 0 ] ?? { saveId: null },
-                                { saveId, boxId: pkm.boxId },
-                            ],
-                            selected: {
-                                storage: 1,
-                                saveId,
-                                id: pkm.id,
-                            },
-                        },
-                    }))
-                    : (() => navigate({
-                        to: '/storage',
-                        search: {
-                            storages: [
-                                {
-                                    saveId: null,
-                                    boxId: pkm.boxId,
-                                },
-                                storageHistoryValue?.search.storages?.[ 1 ],
-                            ].filter(v => typeof v !== 'undefined'),
-                            selected: {
-                                storage: 0,
-                                saveId: undefined,
-                                id: pkm.id,
-                            },
-                        },
-                    }));
+    if (pkms.length === 0)
+        return <Text size='sm' c='dimmed'>{t('dex.details.owned.empty', { species: speciesName })}</Text>;
 
-                return renderItem(pkm, onClick);
-            })}
-    </UISpriteSizeWrapper>;
+    return <Stack gap='sm'>
+        <Text size='sm' c='dimmed'>{t('dex.details.owned.help')}</Text>
+
+        <UISpriteSizeWrapper component='div' speciesSize='sm' itemSize='1lh' className={classes.grid}>
+            {pkms.map(pkm => <UIButton
+                key={pkm.id}
+                name={`dex-owned-${pkm.id}`}
+                controlLabel={t('dex.details.open-storage')}
+                variant='default'
+                className={classes.card}
+                onClick={() => openInStorage(pkm)}
+            >
+                <span className={classes.sprite}>
+                    <SpeciesImg species={species} context={pkm.context} form={pkm.form} isFemale={pkm.gender === Gender.Female}
+                        isShiny={pkm.isShiny} isEgg={pkm.isEgg} isShadow={pkm.isShadow} />
+                </span>
+                <span className={classes.text}>
+                    <Text component='strong' size='sm' truncate>{pkm.nickname} · {t('details.level')} {pkm.level}</Text>
+                    <span className={classes.where}>{getWhere(pkm)}</span>
+                </span>
+            </UIButton>)}
+        </UISpriteSizeWrapper>
+    </Stack>;
 };

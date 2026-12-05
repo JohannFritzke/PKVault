@@ -1,39 +1,35 @@
 import React from 'react';
 import { Route } from '../../routes/pokedex';
-import type { PopoverContext } from '../../ui/interaction/focus-controls/components/popover/context/popover-context';
-import { UIPokedexMainWrapperDetails, type UIPokedexMainWrapperDetailsProps } from '../../ui/pokedex/main/ui-pokedex-main-wrapper-details';
-import { usePokedexSelectExpanded } from './hooks/use-pokedex-select-expanded';
+import { UIStorageDetailsDialog } from '../../ui/storage/storage-details/dialog/ui-storage-details-dialog';
 import { PokedexDetails } from './pokedex-details';
 
-export const PokedexMainWrapperDetails: React.FC<Pick<UIPokedexMainWrapperDetailsProps, 'children'>> = ({ children }) => {
-    const opened = Route.useSearch({ select: search => search.selected !== undefined });
+/** The Pokédex list, and the details of the selected species in a dialog (like the storage pokémon dialog). */
+export const PokedexMainWrapperDetails: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const selected = Route.useSearch({ select: search => search.selected });
 
     const navigate = Route.useNavigate();
 
-    const { expanded } = usePokedexSelectExpanded();
+    // closing plays the animation first; the selection (which the content reads) is cleared after it
+    const [ closingSpecies, setClosingSpecies ] = React.useState<number>();
+    const closing = selected !== undefined && closingSpecies === selected;
+    const close = React.useCallback(() => setClosingSpecies(selected), [ selected ]);
 
-    const stateRef = React.useRef({ opened });
-
-    React.useEffect(() => {
-        stateRef.current = { opened };
-    }, [ opened ])
-
-    const setOpened: PopoverContext[ 'setOpened' ] = opened => {
-        if (!opened) {
-            navigate({
-                search: {
-                    selected: undefined,
-                },
-            });
-        }
-    };
-
-    return <UIPokedexMainWrapperDetails
-        opened={opened}
-        setOpened={setOpened}
-        expanded={expanded}
-        details={<PokedexDetails />}
-    >
+    return <>
         {children}
-    </UIPokedexMainWrapperDetails>;
+
+        <UIStorageDetailsDialog
+            opened={selected !== undefined && !closing}
+            onClose={close}
+            onExited={() => {
+                if (closing) {
+                    setClosingSpecies(undefined);
+                    void navigate({
+                        search: search => ({ ...search, selected: undefined }),
+                    });
+                }
+            }}
+        >
+            {selected !== undefined && <PokedexDetails key={selected} onClose={close} />}
+        </UIStorageDetailsDialog>
+    </>;
 };

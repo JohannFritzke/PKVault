@@ -1,0 +1,57 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+/* the whole card is the button */
+.card {
+    width: 100%;
+    height: auto;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+/* Mantine button: inner > label */
+.card > span {
+    justify-content: flex-start;
+}
+
+.card > span > span {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.sprite {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    background-color: var(--mantine-color-default-hover);
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    text-align: left;
+}
+
+.where {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--mantine-color-dimmed);
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}

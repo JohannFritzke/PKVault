@@ -11,9 +11,6 @@ import { Primary as UIPokedexFiltersStory } from '../../pokedex/filters/ui-poked
 import { UIPokedexMainSection } from '../../pokedex/main/section/ui-pokedex-main-section';
 import { UIPokedexMainSectionHeader } from '../../pokedex/main/section/ui-pokedex-main-section-header';
 import { UIPokedexMain } from '../../pokedex/main/ui-pokedex-main';
-import { UIPokedexMainWrapperDetails } from '../../pokedex/main/ui-pokedex-main-wrapper-details';
-import { UIPokedexDetails } from '../../pokedex/pokedex-details/ui-pokedex-details';
-import { Primary as UIPokedexDetailsStory } from '../../pokedex/pokedex-details/ui-pokedex-details.stories';
 import { UIPokedexItem } from '../../pokedex/pokedex-item/ui-pokedex-item';
 import { Primary as UIPokedexItemStory } from '../../pokedex/pokedex-item/ui-pokedex-item.stories';
 import { UIPokedexContent } from '../../pokedex/ui-pokedex-content';
@@ -74,11 +71,6 @@ export const Primary: Story = {
                     mah='100%' miw={300}
                 />
 
-                <UIPokedexMainWrapperDetails
-                    details={<UIPokedexDetails
-                        {...UIPokedexDetailsStory.args}
-                    />}
-                >
                     <Stack h='100%' style={{ flexGrow: 1 }}>
                         <UIPokedexMain mah='100%'>
                             <Card.Section inheritPadding withBorder>
@@ -148,7 +140,6 @@ export const Primary: Story = {
                             </Card.Section>
                         </UIPokedexMain>
                     </Stack>
-                </UIPokedexMainWrapperDetails>
             </Group>
         </UIPokedexContent>}
     />,
