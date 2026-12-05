@@ -39,7 +39,9 @@ public class DexLoader : EntityLoader<DexItemForm, DexFormEntity>, IDexLoader
         IsCaught: entity.IsCaught,
         IsOwned: dynamicInfos?.IsOwned ?? false,
         IsOwnedShiny: dynamicInfos?.IsOwnedShiny ?? false,
-        IsOwnedGigantamax: dynamicInfos?.IsOwnedGigantamax ?? false
+        IsOwnedGigantamax: dynamicInfos?.IsOwnedGigantamax ?? false,
+        EvYield: dynamicInfos?.EvYield,
+        EggGroups: dynamicInfos?.EggGroups
     );
 
     public async Task<Dictionary<ushort, DexFormEntity[]>> GetEntitiesBySpecies()

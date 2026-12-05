@@ -211,12 +211,12 @@ public abstract class DexGenService(SaveFile save) //where Save : SaveFile
                 IsSeenAlpha = false,
             };
 
-        return value with
+        return (value with
         {
             Context = save.Context,
             Generation = save.Generation,
             IsSeenAlpha = value.IsSeenAlpha || isOwnedAlpha,
-        };
+        }).WithExtraInfos(save, species, form);
     }
 
     protected LanguageID GetSaveLanguage()

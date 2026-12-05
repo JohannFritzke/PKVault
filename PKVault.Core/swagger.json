@@ -4765,6 +4765,20 @@
           "generation": {
             "type": "integer",
             "format": "byte"
+          },
+          "evYield": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "eggGroups": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
           }
         }
       },

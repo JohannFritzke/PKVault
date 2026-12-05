@@ -28,5 +28,8 @@ public record DexItemForm(
     bool IsOwnedShiny,
     bool IsOwnedGigantamax,
     EntityContext Context = default,
-    byte Generation = default
+    byte Generation = default,
+    // fork: Pokédex details dialog (dex-extra/DexExtraInfos.cs)
+    int[]? EvYield = null,
+    int[]? EggGroups = null
 ) : IWithId;
