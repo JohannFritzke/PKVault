@@ -1,13 +1,18 @@
-import { getTreeExpandedState, Loader, Tree, useTree } from '@mantine/core';
+import { Loader } from '@mantine/core';
+import { ArrowRightIcon } from 'lucide-react';
 import React from 'react';
 import { useDexGetEvolves } from '../../../../data/sdk/dex/dex.gen';
-import { type StaticEvolveRichItem } from '../../../../data/sdk/model';
+import { type EntityContext, type StaticEvolveRichItem } from '../../../../data/sdk/model';
 import { useStaticData } from '../../../../hooks/use-static-data';
 import { UISpriteSizeWrapper } from '../../../../ui/sprite-img/ui-sprite-size-wrapper';
-import { DexEvolutionLeaf, type DexEvolutionLeafProps, type TreeNodeDataRich } from './dex-evolution-leaf';
+import { DexEvolutionCard } from './dex-evolution-card';
+import { DexEvolutionTriggerLine } from './dex-evolution-trigger-line';
 import classes from './pokedex-details-evolutions.module.css';
 
-type PokedexDetailsEvolutionsProps = Pick<DexEvolutionLeafProps, 'saveId' | 'context' | 'onSelect'> & {
+type PokedexDetailsEvolutionsProps = {
+    saveId: number;
+    context: EntityContext;
+    onSelect: (species: number, formIndex: number) => void;
     species: number;
     formIndex: number;
 };
@@ -39,85 +44,64 @@ export const PokedexDetailsEvolutions: React.FC<PokedexDetailsEvolutionsProps> =
 
     const getFormName = (species: number, formIndex: number) => staticData.species[ species ]?.forms[ context ]?.[ formIndex ]?.name;
 
-    const getTreeData = (baseSpecies: number, baseFormId: number, evolveObj?: StaticEvolveRichItem): TreeNodeDataRich[] => {
-        const baseFormIndex = getFormIndex(baseSpecies, baseFormId);
-        if (baseFormIndex === -1) {
-            // console.log('unexpected baseFormIndex', baseFormId,);
-            return [];
-        }
-
-        const evolve = data[ baseSpecies ]?.[ baseFormId ];
-        if (!evolve) {
-            // console.log('unexpected evolve', baseSpecies, baseFormId, data);
-            return [];
-        }
-
-        const children = evolve.evolves.flatMap(evolveObj => {
-            return getTreeData(evolveObj.evolveSpecies, evolveObj.evolveForm, evolveObj);
-        });
-
-        const baseData: TreeNodeDataRich = {
-            value: `${baseSpecies}-${baseFormIndex}`,
-            label: getFormName(baseSpecies, baseFormIndex),
-            hasChildren: children.length > 0,
-            children,
-            nodeProps: {
-                species: baseSpecies,
-                formIndex: baseFormIndex,
-                triggers: evolveObj?.triggers ?? [],
-            },
-        };
-
-        return [ baseData ];
+    type ChainNode = {
+        species: number;
+        formIndex: number;
+        triggers: StaticEvolveRichItem[ 'triggers' ];
+        children: ChainNode[];
     };
 
-    const treeData = firstSpeciesForms.flatMap(f => getTreeData(f.species, f.form));
+    const getChain = (baseSpecies: number, baseFormId: number, evolveObj?: StaticEvolveRichItem): ChainNode[] => {
+        const baseFormIndex = getFormIndex(baseSpecies, baseFormId);
+        const evolve = data[ baseSpecies ]?.[ baseFormId ];
+        if (baseFormIndex === -1 || !evolve)
+            return [];
 
-    const tree = useTree({
-        expandedState: getTreeExpandedState(treeData, '*'),
-    });
+        return [ {
+            species: baseSpecies,
+            formIndex: baseFormIndex,
+            triggers: evolveObj?.triggers ?? [],
+            children: evolve.evolves.flatMap(e => getChain(e.evolveSpecies, e.evolveForm, e)),
+        } ];
+    };
+
+    const chain = firstSpeciesForms.flatMap(f => getChain(f.species, f.form));
 
     if (dexEvolves.isPending)
         return <Loader />;
 
-    // if (treeData.length === 0)
-    //     console.log('EMPTY', species, staticData.species[ species ]);
+    const renderCard = (node: ChainNode) => <DexEvolutionCard
+        saveId={saveId}
+        context={context}
+        species={node.species}
+        formIndex={node.formIndex}
+        name={getFormName(node.species, node.formIndex)}
+        current={node.species === species && node.formIndex === formIndex}
+        onSelect={onSelect}
+    />;
 
-    // if (new Set(treeData.map(d => d.value)).size !== treeData.length)
-    //     console.log('DUPLICATES', treeData, staticData.species[ species ]);
+    const renderBranch = (node: ChainNode): React.ReactNode => <div key={`${node.species}-${node.formIndex}`} className={classes.branch}>
+        {renderCard(node)}
 
-    return <>
-        <UISpriteSizeWrapper
-            component={'div'}
-            speciesSize='sm'
-        >
-            <Tree
-                data={treeData}
-                tree={tree}
-                withLines
-                levelOffset='lg'
-                expandOnClick={false}
-                expandOnSpace={false}
-                allowRangeSelection={false}
-                renderNode={({ elementProps, node }) => {
-                    const richNode = node as TreeNodeDataRich;
-
-                    return <DexEvolutionLeaf
-                        saveId={saveId}
+        {node.children.length > 0 && <div className={classes.children}>
+            {node.children.map(child => <div key={`${child.species}-${child.formIndex}`} className={classes.edge}>
+                <div className={classes.trigger}>
+                    <ArrowRightIcon size={16} />
+                    {child.triggers.map((triggerData, i) => <DexEvolutionTriggerLine
+                        key={i}
+                        {...triggerData}
                         context={context}
-                        onSelect={onSelect}
-                        selected={richNode.nodeProps.species === species && richNode.nodeProps.formIndex === formIndex}
-                        {...richNode}
-                        {...elementProps}
-                    />;
-                }}
-                classNames={{
-                    subtree: classes.evolutionsSubtree,
-                    label: classes.evolutionsLabel,
-                    node: classes.evolutionsNode,
-                }}
-                pr={2}
-            />
-        </UISpriteSizeWrapper>
-    </>;
+                        showContexts={child.triggers.length > 1}
+                    />)}
+                </div>
+                {renderBranch(child)}
+            </div>)}
+        </div>}
+    </div>;
+
+    return <UISpriteSizeWrapper component='div' speciesSize='sm' className={classes.chain}>
+        <div className={classes.children}>
+            {chain.map(renderBranch)}
+        </div>
+    </UISpriteSizeWrapper>;
 };

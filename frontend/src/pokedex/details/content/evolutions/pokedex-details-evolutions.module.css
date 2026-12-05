@@ -1,21 +1,69 @@
-
-.evolutions-node {
-    cursor: default;
-}
-
-.evolutions-node:not([data-level='1'])::before {
-    top: calc(0.75rem + var(--mantine-spacing-md));
-}
-
-.evolutions-subtree > .evolutions-node:last-child::after {
-    height: calc(0.75rem + var(--mantine-spacing-md));
-}
-
-.evolutions-label {
+/* evolution chain, left to right like the prototype; branches stack vertically */
+.chain {
     display: flex;
-    padding-top: var(--mantine-spacing-md);
+    justify-content: center;
+    min-width: min-content;
+    padding: var(--mantine-spacing-md) 0;
+    overflow-x: auto;
 }
 
-ul:first-child > .evolutions-node:first-child > .evolutions-label {
-    padding-top: 0;
+.branch {
+    display: flex;
+    align-items: center;
+}
+
+.children {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edge {
+    display: flex;
+    align-items: center;
+}
+
+.trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 140px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+    text-align: center;
+}
+
+.trigger > :not(svg) {
+    justify-content: center;
+}
+
+.card {
+    width: 116px;
+    height: auto;
+    padding: 10px 8px 12px;
+    border-radius: 6px;
+}
+
+/* the species on screen */
+.card[data-current='true'] {
+    border-color: var(--mantine-color-text);
+}
+
+.card > span {
+    justify-content: center;
+}
+
+.card > span > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+}
+
+.number {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--mantine-color-dimmed);
 }

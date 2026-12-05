@@ -1,4 +1,4 @@
-import { Card, EmptyState, Loader, Stack, Table, Text, Title } from '@mantine/core';
+import { EmptyState, Loader } from '@mantine/core';
 import type React from 'react';
 import { useDexGetAll, useDexGetLocations } from '../../../data/sdk/dex/dex.gen';
 import { AbilityPermission, type EntityContext, type GameVersion } from '../../../data/sdk/model';
@@ -6,9 +6,9 @@ import { useStaticData } from '../../../hooks/use-static-data';
 import { SpeciesImg } from '../../../img/species-img';
 import { useTranslate } from '../../../translate/i18n';
 import { UISpriteSizeWrapper } from '../../../ui/sprite-img/ui-sprite-size-wrapper';
-import { UICardSectionControl } from '../../../ui/storage/storage-panel/card-section-control/ui-card-section-control';
 import { switchUtil } from '../../../util/switch-util';
-import { PackageOpenIcon } from 'lucide-react';
+import { MapPinIcon, PackageOpenIcon } from 'lucide-react';
+import classes from './pokedex-details-locations.module.css';
 
 type PokedexDetailsLocationsProps = {
     saveId: number;
@@ -33,104 +33,86 @@ export const PokedexDetailsLocations: React.FC<PokedexDetailsLocationsProps> = (
 
     const dexData = dex.data?.data[ species ]?.[ saveId ]?.forms ?? [];
 
-    const cards = Object.entries(dexLocations.data?.data.locations ?? {}).map(([ locationName, locationsByMethod ]) => {
+    const getAbilities = (forms: number[], abilitiesAllowed: AbilityPermission) => {
+        type Abilities = [ number?, number?, number?];
 
-        return <Card key={locationName}>
-            <Card.Section component={UICardSectionControl} withBorder inheritPadding py='sm'>
-                <Title order={5} ta='center'>
-                    {locationName}
-                </Title>
-            </Card.Section>
+        const abilities = forms.reduce<Abilities>((acc, form) => {
+            const formItem = dexData[ form ];
+            if (!formItem)
+                return acc;
 
-            <Card.Section withBorder inheritPadding py='md'>
-                <UISpriteSizeWrapper
-                    speciesSize='sm'
-                    component={'div'}
-                >
-                    {Object.entries(locationsByMethod).map(([ encounterMethodName, locations ]) => {
+            const abilities: Abilities = [ ...acc ];
 
-                        return <Table key={encounterMethodName} verticalSpacing='xs' horizontalSpacing='xs'>
-                            <Table.Thead>
-                                <Table.Tr>
-                                    <Table.Th colSpan={2} ta='center'>{encounterMethodName}</Table.Th>
-                                </Table.Tr>
-                            </Table.Thead>
+            formItem.abilities.forEach((a, i) => {
+                if (a === formItem.abilityHidden)
+                    abilities[ 2 ] = a;
+                else
+                    abilities[ i ] = a;
+            });
 
-                            <Table.Tbody>
-                                {locations.map((l, i) => {
+            return abilities;
+        }, []);
 
-                                    type Abilities = [ number?, number?, number?];
+        const getName = (index: 0 | 1 | 2) => {
+            const ability = abilities[ index ];
+            if (ability === undefined)
+                return;
 
-                                    const abilities = l.forms.reduce<Abilities>((acc, form) => {
-                                        const formItem = dexData[ form ];
-                                        if (!formItem)
-                                            return acc;
+            const name = staticData.abilities[ ability ]?.name;
+            return index === 2 ? `${name} (${t('details.ability.hidden')})` : name;
+        };
 
-                                        const abilities: Abilities = [ ...acc ];
+        const names: (string | undefined)[] = switchUtil(abilitiesAllowed, {
+            [ AbilityPermission.Any12 ]: [ getName(0), getName(1) ],
+            [ AbilityPermission.Any12H ]: [ getName(0), getName(1), getName(2) ],
+            [ AbilityPermission.OnlyFirst ]: [ getName(0) ],
+            [ AbilityPermission.OnlySecond ]: [ getName(1) ],
+            [ AbilityPermission.OnlyHidden ]: [ getName(2) ],
+        });
 
-                                        formItem.abilities.forEach((a, i) => {
-                                            if (a === formItem.abilityHidden)
-                                                abilities[ 2 ] = a;
-                                            else
-                                                abilities[ i ] = a;
-                                        });
+        return names.filter(Boolean).join(' / ');
+    };
 
-                                        return abilities;
-                                    }, []);
+    const rows = Object.entries(dexLocations.data?.data.locations ?? {}).flatMap(([ locationName, locationsByMethod ]) =>
+        Object.entries(locationsByMethod).flatMap(([ encounterMethodName, locations ]) =>
+            locations.map((l, i) => <tr key={`${locationName}-${encounterMethodName}-${i}`}>
+                <td>
+                    <span className={classes.place}><MapPinIcon size={14} />{locationName}</span>
+                </td>
+                <td className={classes.method}>{encounterMethodName}</td>
+                <td>
+                    <span className={classes.forms}>
+                        {l.forms.map(form => <SpeciesImg key={form} context={context} species={species} form={form} isEgg={l.isEgg} isShiny={l.isShiny} />)}
+                    </span>
+                </td>
+                <td>
+                    {t('details.level')} {[ ...l.levels ]
+                        .sort((l1, l2) => (l1.levelMin + l1.levelMax) / 2 - (l2.levelMin + l2.levelMax) / 2)
+                        .map(({ levelMin, levelMax }) => `${levelMin}${levelMax === levelMin ? '' : '–' + levelMax}`)
+                        .join(', ')}
+                    {l.abilitiesAllowed !== AbilityPermission.Any12 && <div className={classes.ability}>
+                        {t('details.ability')}: {getAbilities(l.forms, l.abilitiesAllowed)}
+                    </div>}
+                </td>
+            </tr>)
+        )
+    );
 
-                                    const getFormName = (index: 0 | 1 | 2) => {
-                                        const ability = abilities[ index ];
-                                        if (ability === undefined)
-                                            return;
+    if (rows.length === 0)
+        return <EmptyState size='xs' icon={<PackageOpenIcon />} />;
 
-                                        const name = staticData.abilities[ ability ]?.name;
-                                        if (index === 2) {
-                                            return `${name} (${t('details.ability.hidden')})`;
-                                        }
-                                        return name;
-                                    };
-
-                                    return <Table.Tr key={i}>
-                                        <Table.Td>
-                                            {l.forms.map(form =>
-                                                <SpeciesImg key={form} context={context} species={species} form={form} isEgg={l.isEgg} isShiny={l.isShiny} />
-                                            )}
-                                        </Table.Td>
-                                        <Table.Td ta='right' miw={98}>
-                                            <Text size='sm'>
-                                                {t('details.level')} {[ ...l.levels ]
-                                                    .sort((l1, l2) => {
-                                                        return (l1.levelMin + l1.levelMax) / 2 - (l2.levelMin + l2.levelMax) / 2;
-                                                    })
-                                                    .map(({ levelMin, levelMax }) =>
-                                                        `${levelMin}${levelMax === levelMin ? '' : '-' + levelMax}`
-                                                    ).join(' ')}
-                                            </Text>
-                                            {l.abilitiesAllowed !== AbilityPermission.Any12 && <Text size='sm' lh={1} c='dimmed'>
-                                                {t('details.ability')}: {switchUtil(l.abilitiesAllowed, {
-                                                    [ AbilityPermission.Any12H ]: [ getFormName(0), getFormName(1), getFormName(2) ],
-                                                    [ AbilityPermission.OnlyFirst ]: [ getFormName(0) ],
-                                                    [ AbilityPermission.OnlySecond ]: [ getFormName(1) ],
-                                                    [ AbilityPermission.OnlyHidden ]: [ getFormName(2) ],
-                                                }).filter(Boolean).join(' / ')}
-                                            </Text>}
-                                        </Table.Td>
-                                    </Table.Tr>;
-                                })}
-                            </Table.Tbody>
-                        </Table>;
-                    })}
-                </UISpriteSizeWrapper>
-            </Card.Section>
-        </Card>;
-    });
-
-    return <Stack>
-        {cards.length === 0 && <EmptyState
-            size='xs'
-            icon={<PackageOpenIcon />}
-        />}
-
-        {cards}
-    </Stack>;
+    return <UISpriteSizeWrapper speciesSize='sm' component='div'>
+        <table className={classes.table}>
+            <thead>
+                <tr>
+                    <th>{t('dex.locations.place')}</th>
+                    <th>{t('dex.locations.method')}</th>
+                    <th />
+                    <th>{t('dex.locations.level')}</th>
+                </tr>
+            </thead>
+            <tbody>{rows}</tbody>
+        </table>
+        <div className={classes.note}>{t('dex.locations.note')}</div>
+    </UISpriteSizeWrapper>;
 };

@@ -1,0 +1,49 @@
+/* locations of the chosen game, one row per encounter, like the prototype table */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mantine-color-dimmed);
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.table td {
+    padding: 8px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.place {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 700;
+}
+
+.method {
+    color: var(--mantine-color-dimmed);
+}
+
+.forms {
+    display: flex;
+    align-items: center;
+}
+
+.ability {
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+}
+
+.note {
+    padding-top: 10px;
+    font-size: 12px;
+    color: var(--mantine-color-dimmed);
+}
