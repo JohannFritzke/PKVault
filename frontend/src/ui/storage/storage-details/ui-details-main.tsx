@@ -60,7 +60,7 @@ export const UIDetailsMain: React.FC<UIDetailsMainProps> = ({
     const hasFlags = isAlpha || canGigantamax || isShiny || isN || !!pokerusDays || isPokerusCured || canEvolve || isDuplicate;
 
     return <div className={classes.root}>
-        <UISpriteSizeWrapper component='div' speciesSize='lg' itemSize='md' className={classes.sprite}>
+        <UISpriteSizeWrapper component='div' speciesSize='md' itemSize='md' className={classes.sprite}>
             {children}
 
             {isEnabled && heldItem && <span className={classes.heldItem}>{heldItem}</span>}

@@ -30,7 +30,7 @@ export const UIPokedexDetailsHeader: React.FC<UIPokedexDetailsHeaderProps> = ({
     species, speciesName, gender, isMega, types, flags, forms, dataFrom, shinyToggle, children,
 }) => {
     return <div className={mainClasses.root}>
-        <UISpriteSizeWrapper component='div' speciesSize='lg' itemSize='md' className={mainClasses.sprite}>
+        <UISpriteSizeWrapper component='div' speciesSize='md' itemSize='md' className={mainClasses.sprite}>
             {children}
 
             {shinyToggle && <span className={classes.shiny}>{shinyToggle}</span>}
