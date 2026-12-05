@@ -1,23 +1,23 @@
-import type { TFunction } from 'i18next';
-
-/** PKHeX egg group ids (1 Monster ... 15 Undiscovered). */
-export const getEggGroupName = (t: TFunction, group: number): string => {
-    switch (group) {
-        case 1: return t('dex.egg-group.monster');
-        case 2: return t('dex.egg-group.water1');
-        case 3: return t('dex.egg-group.bug');
-        case 4: return t('dex.egg-group.flying');
-        case 5: return t('dex.egg-group.field');
-        case 6: return t('dex.egg-group.fairy');
-        case 7: return t('dex.egg-group.grass');
-        case 8: return t('dex.egg-group.human-like');
-        case 9: return t('dex.egg-group.water3');
-        case 10: return t('dex.egg-group.mineral');
-        case 11: return t('dex.egg-group.amorphous');
-        case 12: return t('dex.egg-group.water2');
-        case 13: return t('dex.egg-group.ditto');
-        case 14: return t('dex.egg-group.dragon');
-        case 15: return t('dex.egg-group.undiscovered');
-        default: return '-';
-    }
+/**
+ * PKHeX egg group ids (1 Monster ... 15 Undiscovered).
+ * Kept in English in every language, by choice (names players know from the games' data).
+ */
+const EGG_GROUPS: Record<number, string> = {
+    1: 'Monster',
+    2: 'Water 1',
+    3: 'Bug',
+    4: 'Flying',
+    5: 'Field',
+    6: 'Fairy',
+    7: 'Grass',
+    8: 'Human-Like',
+    9: 'Water 3',
+    10: 'Mineral',
+    11: 'Amorphous',
+    12: 'Water 2',
+    13: 'Ditto',
+    14: 'Dragon',
+    15: 'Undiscovered',
 };
+
+export const getEggGroupName = (group: number): string => EGG_GROUPS[ group ] ?? '-';

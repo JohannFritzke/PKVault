@@ -139,7 +139,7 @@ export const PokedexDetails: React.FC<PokedexDetailsProps> = ({ onClose }) => {
     .filter(Boolean)
     .join(', ');
 
-  const eggGroups = selectedForm.eggGroups?.map(group => getEggGroupName(t, group)).join(', ');
+  const eggGroups = selectedForm.eggGroups?.map(getEggGroupName).join(', ');
 
   const abilities = selectedForm.abilities.filter(ability => ability !== selectedForm.abilityHidden);
 
