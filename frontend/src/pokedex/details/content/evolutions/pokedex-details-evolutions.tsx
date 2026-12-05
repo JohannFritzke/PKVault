@@ -99,7 +99,7 @@ export const PokedexDetailsEvolutions: React.FC<PokedexDetailsEvolutionsProps> =
         </div>}
     </div>;
 
-    return <UISpriteSizeWrapper component='div' speciesSize='sm' className={classes.chain}>
+    return <UISpriteSizeWrapper component='div' speciesSize='md' className={classes.chain}>
         <div className={classes.children}>
             {chain.map(renderBranch)}
         </div>
