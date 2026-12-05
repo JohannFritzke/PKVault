@@ -22,16 +22,38 @@ The server is private. The administrator can refuse or block accounts. What is s
 
 <img src="../img/cloud.png" alt="Cloud settings" />
 
-## Backup and sync
+## Sync
 
-With an approved account:
+With an approved account, PKVault syncs the **Storage** and the **saves** between your computers. It checks when the app opens, every 2 minutes and after each **Save**. Only you can see your data.
 
-- after each **Save**, a copy of PKVault (storage and saves) is sent to the server. Only you can see your copies;
-- when the app opens, and every few minutes, PKVault brings the newest version saved on **another computer**. Before that it creates a local backup (**before syncing**);
-- if there are pending actions, the sync waits until you save or discard them;
-- saves that exist on the other computer but not on this one are not copied.
+- **Save files**: every time the game writes the file, PKVault sends a new version. On your other computers, the file is updated where it is.
+- **Storage**: a **Save** sends the Storage together with the saves it changed. On your other computers they arrive together, so no pokémon is lost or doubled.
+- Before replacing anything on this PC, PKVault makes a local backup (**before_cloud_sync**). The cloud keeps the last 5 versions of each save.
+- With pending actions, nothing is downloaded: the save stays **Waiting** until you save or undo.
 
-**Sync now** checks right away. The backups of this PC stay the same: the cloud is one more copy.
+### Conflicts
+
+If the same save changed **on this PC and on another one** since the last sync, PKVault does not pick one by itself. The card turns amber, with **Resolve**. The dialog shows both versions (play time, date, pokémon and what changed it) and you choose which one stays. The other one goes to the backups.
+
+These are conflicts too:
+
+- a save with **less play time** than the cloud version (for example, an old backup that was restored);
+- the **first sync** of a save that already exists on this PC and differs from the cloud one;
+- the **Storage** saved on both computers.
+
+While a save is in conflict it is **read only**. If the conflict involves the Storage, **Save** is blocked until you resolve it.
+
+### Saves coming from another computer
+
+If a save is in the cloud but not on this PC, PKVault looks in this PC's emulators. If it finds it, it asks **Use this file?**. If not, it puts the save in the `PKVault/saves` folder and tells you. To play, point your emulator there or move the file.
+
+### Turning it on and off
+
+Every save starts on. Click the cloud on the card to see its state or **Stop sending to the cloud**. Turning it off only stops sending: the cloud versions stay. When a save is off, the balloon shows **Delete cloud copies…**.
+
+Deleting a save on this PC does **not** delete the cloud copy: with the cloud on, it comes back on the next sync. To remove it for good, turn its cloud off, then delete the file.
+
+**Sync now** checks right away. This PC's backups stay the same: the cloud is an extra copy.
 
 ## Notifications
 

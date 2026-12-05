@@ -22,14 +22,36 @@ O servidor é particular. O administrador pode recusar ou bloquear contas. Os da
 
 <img src="../img/cloud.png" alt="Configurações da nuvem" />
 
-## Backup e sincronização
+## Sincronização
 
-Com a conta aprovada:
+Com a conta aprovada, o PKVault sincroniza o **Armazenamento** e os **saves** entre os seus computadores. Ele confere ao abrir o app, a cada 2 minutos e depois de cada **Salvar**. Só você vê os seus dados.
 
-- depois de cada **Salvar**, uma cópia do PKVault (armazenamento e saves) é enviada ao servidor. Só você vê as suas cópias;
-- ao abrir o app, e a cada poucos minutos, o PKVault traz a versão mais nova salva em **outro computador**. Antes disso ele cria um backup local (**antes de sincronizar**);
-- se houver ações pendentes, a sincronização espera você salvar ou descartar;
-- saves que existem no outro computador mas não neste não são copiados.
+- **Save**: sempre que o jogo grava o arquivo, o PKVault envia uma versão nova. Nos outros computadores, o arquivo é atualizado no lugar onde ele está.
+- **Armazenamento**: um **Salvar** envia o Armazenamento junto com os saves que ele mudou. Nos outros computadores, os dois chegam juntos, então nenhum pokémon some nem aparece em dobro.
+- Antes de trocar qualquer coisa neste PC, o PKVault cria um backup local (**before_cloud_sync**). A nuvem guarda as 5 últimas versões de cada save.
+- Com ações pendentes, nada é baixado: o save fica **Esperando** até você salvar ou desfazer.
+
+### Conflitos
+
+Se o mesmo save mudou **neste PC e em outro** desde a última sincronização, o PKVault não escolhe sozinho. O card fica âmbar, com **Resolver**. O modal mostra as duas versões (tempo de jogo, data, pokémon e quem mudou) e você escolhe qual fica. A outra vai para os backups.
+
+Também viram conflito:
+
+- um save com **menos tempo de jogo** que a versão da nuvem (por exemplo, um backup antigo restaurado);
+- a **primeira sincronização** de um save que já existe neste PC e é diferente do da nuvem;
+- o **Armazenamento** salvo nos dois computadores.
+
+Enquanto o save está em conflito, ele fica **somente leitura**. Se o conflito envolve o Armazenamento, o **Salvar** fica bloqueado até você resolver.
+
+### Saves que vêm de outro computador
+
+Se um save está na nuvem e não neste PC, o PKVault procura nos emuladores deste PC. Se encontrar, ele pergunta **Usar esse arquivo?**. Se não encontrar, coloca o save na pasta `PKVault/saves` e avisa. Para jogar, aponte o emulador para lá ou mova o arquivo.
+
+### Ligar e desligar
+
+Todo save começa ligado. Clique na nuvem do card para ver o estado ou **Parar de enviar para a nuvem**. Desligar só para os envios: as versões na nuvem ficam. Com o save desligado, o balão mostra **Apagar cópias da nuvem…**.
+
+Apagar um save neste PC **não** apaga a cópia da nuvem: com a nuvem ligada, ele volta na próxima sincronização. Para tirá-lo de vez, desligue a nuvem dele e depois exclua o arquivo.
 
 **Sincronizar agora** força a verificação na hora. Os backups deste PC continuam iguais: a nuvem é uma cópia a mais.
 

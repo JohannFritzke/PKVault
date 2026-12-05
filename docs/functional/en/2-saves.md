@@ -24,6 +24,18 @@ In the card menu:
 - **Download a copy of the file**
 - **Delete the save file**: deletes the file from the disk. It cannot be undone, but the Pokémon already in the PKVault storage stay there. Only possible without pending actions.
 
+## The save in the cloud
+
+With a cloud account, the card also shows a cloud button and a bottom line with the save's state:
+
+- **In the cloud** (green): synced with your other computers;
+- **Only on this PC**: the cloud is off for this save;
+- **Waiting**: a newer version waits until you save or undo the pending actions;
+- **Changes detected on this PC and on another device** (amber): choose which version stays with **Resolve**. Until then the save is **read only**;
+- **from the cloud**: the save came from another computer and was put in the `PKVault/saves` folder.
+
+Details in [Cloud and backups](./6-cloud-backups.md#sync).
+
 ## When the game and PKVault use the same save
 
 PKVault only writes to the save when you click **Save**. To avoid losing progress:

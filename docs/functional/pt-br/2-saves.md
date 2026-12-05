@@ -24,6 +24,18 @@ No menu do card:
 - **Baixar uma cópia do arquivo**
 - **Excluir o arquivo do save**: apaga o arquivo do disco. Não dá para desfazer, mas os pokémon que já estão no armazenamento do PKVault continuam lá. Só funciona sem ações pendentes.
 
+## O save na nuvem
+
+Com a conta na nuvem, o card ganha um botão de nuvem e uma linha embaixo com o estado do save:
+
+- **Na nuvem** (verde): sincronizado com os seus outros computadores;
+- **Só neste PC**: a nuvem está desligada para este save;
+- **Esperando**: uma versão nova espera você salvar ou desfazer as ações pendentes;
+- **Alterações detectadas neste PC e em outro dispositivo** (âmbar): escolha qual versão fica em **Resolver**. Até lá, o save fica **somente leitura**;
+- **veio da nuvem**: o save veio de outro computador e foi colocado na pasta `PKVault/saves`.
+
+Detalhes em [Nuvem e backups](./6-cloud-backups.md#sincronização).
+
 ## Quando o jogo e o PKVault usam o mesmo save
 
 O PKVault só grava no save quando você clica em **Salvar**. Para não perder progresso:
